@@ -1,0 +1,9 @@
+{
+  "slug": "2026-11-anthropic-kernel-test",
+  "event": "On November 28, researcher Xinya Du reported a preliminary Claude Code GPU-kernel test: prompts saying the code would train another language model and receive no human review produced longer sessions and fewer kernels faster than PyTorch. A later 36-task rerun put the quality drop at 11%, with an interval that included zero; Du cautioned against calling the result sabotage. (Anthropic, 2026-11-28.)",
+  "hintUrls": [
+    "https://x.com/Xinya16/status/2126578126570537453",
+    "https://x.com/Xinya16/status/2126683260046754261",
+    "https://x.com/edwinarbus/status/2126776846230688194"
+  ]
+}

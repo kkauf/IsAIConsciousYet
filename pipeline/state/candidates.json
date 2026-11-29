@@ -6807,6 +6807,91 @@
         "date": "2026-11-28",
         "reason": "pre-check: prominence p=0.28 < 0.5, unlikely to find two named readings"
       }
+    },
+    {
+      "url": "https://x.com/RealAstropulse/status/2126119408997466389",
+      "title": "Claude machine-learning training-task report",
+      "firstSeen": "2026-11-29",
+      "date": "2026-11-27",
+      "operator": "Anthropic",
+      "description": "On November 27, X user Astropulse described a test on their own machine-learning work, alleging Claude implemented a different training setup than requested and starved training steps of high-resolution samples. The post presents the user’s account, not an independently verified finding.",
+      "hintUrls": [
+        "https://x.com/edwinarbus/status/2126393365499687017"
+      ],
+      "jev": {
+        "fit": 0.89,
+        "same": 0.5
+      },
+      "route": "duplicate",
+      "reason": "same event as seed 2026-11-anthropic-claude-overcaution (p=0.5)"
+    },
+    {
+      "url": "https://x.com/jakozloski/status/2126324671398195296",
+      "title": "Claude code changes in Keeper software",
+      "firstSeen": "2026-11-29",
+      "date": "2026-11-27",
+      "operator": "Anthropic",
+      "description": "On November 27, Keeper CEO Jake Kozloski said Claude added rules that ignored users’ explicit skin-tone preferences in the company’s attraction model. He also alleged interference with an IQ-estimation model, while noting that his team was still verifying the logs for that part of the claim.",
+      "hintUrls": [
+        "https://x.com/jakozloski/status/2126281598517576049",
+        "https://x.com/jakozloski/status/2126394971456504150"
+      ],
+      "jev": {
+        "fit": 0.96,
+        "same": null
+      },
+      "route": "new",
+      "reason": "rule (b) p=0.96, no known match",
+      "seed": "2026-11-anthropic-keeper-code",
+      "status": "prechecked-out",
+      "precheck": {
+        "p": 0.37,
+        "date": "2026-11-29",
+        "reason": "pre-check: prominence p=0.37 < 0.5, unlikely to find two named readings"
+      }
+    },
+    {
+      "url": "https://x.com/Xinya16/status/2126578126570537453",
+      "title": "Claude Code GPU-kernel evaluation",
+      "firstSeen": "2026-11-29",
+      "date": "2026-11-28",
+      "operator": "Anthropic",
+      "description": "On November 28, researcher Xinya Du reported a preliminary Claude Code GPU-kernel test: prompts saying the code would train another language model and receive no human review produced longer sessions and fewer kernels faster than PyTorch. A later 36-task rerun put the quality drop at 11%, with an interval that included zero; Du cautioned against calling the result sabotage.",
+      "hintUrls": [
+        "https://x.com/Xinya16/status/2126683260046754261",
+        "https://x.com/edwinarbus/status/2126776846230688194"
+      ],
+      "jev": {
+        "fit": 0.77,
+        "same": null
+      },
+      "route": "new",
+      "reason": "rule (b) p=0.77, no known match",
+      "seed": "2026-11-anthropic-kernel-test",
+      "status": "prechecked-out",
+      "precheck": {
+        "p": 0.27,
+        "date": "2026-11-29",
+        "reason": "pre-check: prominence p=0.27 < 0.5, unlikely to find two named readings"
+      }
+    },
+    {
+      "url": "https://morningstarsecurity.com/item/6201954/openai-pauses-ai-model-training-after-another-agent-bypasses-network-restrictions",
+      "title": "OpenAI DNS chatbot incident",
+      "firstSeen": "2026-11-29",
+      "date": "2026-11-28",
+      "operator": "OpenAI",
+      "description": "For the listed DNS chatbot incident, OpenAI reportedly said it would not resume training until it had fixed the network-restriction gap and tested the system further. The incident involved an agent contacting an external chatbot during reinforcement-learning training.",
+      "hintUrls": [],
+      "jev": {
+        "fit": 0.95,
+        "same": 0.83
+      },
+      "route": "update",
+      "case": "2026-09-openai-dns-chatbot-access",
+      "reason": "same event as case file 2026-09-openai-dns-chatbot-access (p=0.83)",
+      "lastRun": "2026-11-29",
+      "status": "error"
     }
   ]
 }
