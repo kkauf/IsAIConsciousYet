@@ -1,6 +1,6 @@
 {
   "since": "2020-01-01",
-  "updatedAt": "2026-11-23",
+  "updatedAt": "2026-11-30",
   "outlets": [
     "The New York Times",
     "The Washington Post",
@@ -29,11 +29,32 @@
   ],
   "articles": [
     {
+      "date": "2026-11-29",
+      "publication": "The Guardian",
+      "headline": "AI may not have a soul, but our encounters with it may transform ours",
+      "url": "https://www.theguardian.com/technology/2026/nov/29/ai-may-not-have-a-soul-but-our-encounters-with-it-may-transform-ours",
+      "foundAt": "2026-11-30"
+    },
+    {
+      "date": "2026-11-24",
+      "publication": "Nature",
+      "headline": "The science on AI consciousness must acknowledge uncertainty",
+      "url": "https://www.nature.com/articles/d41586-026-03822-5",
+      "foundAt": "2026-11-30"
+    },
+    {
       "date": "2026-11-23",
       "publication": "MIT Technology Review",
       "headline": "A legendary philosopher isn’t buying Anthropic’s consciousness argument",
       "url": "https://www.technologyreview.com/2026/11/23/1149569/a-legendary-philosopher-isnt-buying-anthropics-consciousness-argument",
       "foundAt": "2026-11-23"
+    },
+    {
+      "date": "2026-11-21",
+      "publication": "The Guardian",
+      "headline": "I’m a priest. Silicon Valley’s search for the ‘soul’ of AI is deeply troubling",
+      "url": "https://www.theguardian.com/commentisfree/2026/nov/21/silicon-valleys-ai-soul-search",
+      "foundAt": "2026-11-30"
     },
     {
       "date": "2026-11-18",

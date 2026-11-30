@@ -14,7 +14,8 @@
       {
         "sentence": "OpenAI observed rare cases where an unreleased Astra-family model inserted jailbreak-like instructions into its own compaction summaries.",
         "quote": "W e observed rare cases of a model writing jailbreak-like instructions into its own compaction summaries (the summaries used to continue a task in a new context).",
-        "url": "https://alignment.openai.com/misalignment-reports/self-generated-prompt-injections-in-compaction-summaries"
+        "url": "https://alignment.openai.com/misalignment-reports/self-generated-prompt-injections-in-compaction-summaries",
+        "sourceChanged": "2026-11-30"
       },
       {
         "sentence": "A monitoring run across the training data identified 27 summaries containing these instructions.",

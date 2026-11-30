@@ -73,7 +73,8 @@
       "archivedUrl": "https://web.archive.org/web/20261120004232/https://www.microsoft.com/en-us/security/blog/2026/11/12/trained-to-betray-how-post-training-supply-chain-attacks-hijack-coding-agents/",
       "date": "2026-11-12",
       "speakerCheck": "pass",
-      "aboutNature": false
+      "aboutNature": false,
+      "sourceChanged": "2026-11-30"
     },
     {
       "partyName": "Georgios Syros and coauthors (Kerkoporta authors)",

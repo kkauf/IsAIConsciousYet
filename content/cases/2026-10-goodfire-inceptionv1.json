@@ -21,7 +21,8 @@
       {
         "sentence": "He noted similar findings in models with up to trillions of parameters, including Kimi K3.",
         "quote": "We found similar results in models up to trillions of parameters, like Kimi K3, which the companion paper will cover in more detail.",
-        "url": "https://already-clean.goodfire.com/"
+        "url": "https://already-clean.goodfire.com/",
+        "sourceChanged": "2026-11-30"
       },
       {
         "sentence": "He stated that in a modern parameter-matched ConvNeXt, about 99% of last-layer neurons are legible.",

@@ -1,5 +1,5 @@
 {
-  "lastRun": "2026-11-23",
+  "lastRun": "2026-11-30",
   "seen": {
     "nytimes.com/2023/09/18/science/ai-computers-consciousness.html": {
       "p": 0.81,
@@ -7223,6 +7223,150 @@
     },
     "nytimes.com/2026/11/19/well/mind/ask-therapist-ai-love-notes.html": {
       "p": 0.07,
+      "kept": false
+    },
+    "nytimes.com/2026/11/27/magazine/ai-silicon-valley-human-extinction.html": {
+      "p": 0.06,
+      "kept": false
+    },
+    "nytimes.com/live/2026/11/19/technology/anthropic-ipo-ai/how-anthropic-sold-itself-to-investors-ahead-of-its-ipo": {
+      "p": 0.03,
+      "kept": false
+    },
+    "nytimes.com/live/2026/11/19/technology/anthropic-ipo-ai/the-close-ties-between-nvidia-and-anthropic": {
+      "p": 0.02,
+      "kept": false
+    },
+    "reuters.com/commentary/breakingviews/curious-case-ai-dog-that-hasnt-barked-2026-11-26": {
+      "p": 0.05,
+      "kept": false
+    },
+    "foxnews.com/politics/americas-largest-ipo-carries-seismic-implications-political-spending-ahead-2028": {
+      "p": 0.05,
+      "kept": false
+    },
+    "foxnews.com/html-video-sitemap/2026/november/16": {
+      "p": 0.03,
+      "kept": false
+    },
+    "bloomberg.com/news/videos/2026-11-20/j-p-morgan-s-gatch-on-where-active-etfs-go-next-video": {
+      "p": 0.04,
+      "kept": false
+    },
+    "bloomberg.com/features/2026-best-books": {
+      "p": 0.04,
+      "kept": false
+    },
+    "foxnews.com/health/iconic-mtv-star-turns-60-shares-no-guilt-approach-fitness-food-aging-well": {
+      "p": 0.09,
+      "kept": false
+    },
+    "foxnews.com/us/students-90k-year-college-forced-fight-dorm-intruder-accused-grabbing-woman-throat": {
+      "p": 0.12,
+      "kept": false
+    },
+    "theguardian.com/technology/2026/nov/29/ai-may-not-have-a-soul-but-our-encounters-with-it-may-transform-ours": {
+      "p": 0.9,
+      "kept": true
+    },
+    "theguardian.com/commentisfree/2026/nov/21/silicon-valleys-ai-soul-search": {
+      "p": 0.9,
+      "kept": true
+    },
+    "bbc.co.uk/programmes/p0pnwj60": {
+      "p": 0.99,
+      "kept": false
+    },
+    "bbc.com/audio/play/m0035ck6": {
+      "p": 0.98,
+      "kept": false
+    },
+    "bbc.com/audio/play/p0pnwj60": {
+      "p": 0.97,
+      "kept": false
+    },
+    "bbc.co.uk/programmes/m0034j24": {
+      "p": 0.97,
+      "kept": false
+    },
+    "bbc.co.uk/programmes/m0035ck6": {
+      "p": 0.97,
+      "kept": false
+    },
+    "telegraph.co.uk/news/2026/11/22/philosopher-who-shows-we-are-more-than-a-bundle-of-cells": {
+      "p": 0.19,
+      "kept": false
+    },
+    "bbc.com/news/articles/cqpv9kjgy4jno": {
+      "p": 0.18,
+      "kept": false
+    },
+    "bbc.co.uk/sounds/category/factual-scienceandnature-scienceandtechnology": {
+      "p": 0.12,
+      "kept": false
+    },
+    "theguardian.com/technology/2026/nov/19/who-are-anthropic-founders": {
+      "p": 0.09,
+      "kept": false
+    },
+    "theatlantic.com/books": {
+      "p": 0.16,
+      "kept": false
+    },
+    "theatlantic.com/science/2026/11/coma-consciousness/689574": {
+      "p": 0.08,
+      "kept": false
+    },
+    "theatlantic.com/podcasts/2026/11/populist-moment-over/689507": {
+      "p": 0.09,
+      "kept": false
+    },
+    "economist.com/finance-and-economics/2026/11/19/ai-is-swallowing-maths-is-economics-next": {
+      "p": 0.03,
+      "kept": false
+    },
+    "theverge.com/podcast/1038701/anthropic-ipo-ai-safety-openai-nvidia-structure": {
+      "p": 0.19,
+      "kept": false
+    },
+    "vox.com/rss/your-mileage-may-vary-advice-column/index.xml": {
+      "p": 0.15,
+      "kept": false
+    },
+    "vox.com/advice/511400/ai-doom-anxiety-religion-faith-church": {
+      "p": 0.19,
+      "kept": false
+    },
+    "wired.com/story/teen-girl-asked-gemini-about-suicide-for-months-until-it-was-flagged": {
+      "p": 0.06,
+      "kept": false
+    },
+    "theverge.com/rss/partner/subscriber-only-full-feed/rss.xml": {
+      "p": 0.13,
+      "kept": false
+    },
+    "wired.com/story/the-9-best-shows-to-stream-right-now": {
+      "p": 0.12,
+      "kept": false
+    },
+    "wired.com/story/goodbye-world-the-end-of-programmers": {
+      "p": 0.09,
+      "kept": false
+    },
+    "wired.com/story/the-best-shows-to-stream-right-now": {
+      "p": 0.05,
+      "kept": false
+    },
+    "nature.com/articles/d41586-026-03822-5": {
+      "p": 0.95,
+      "kept": true
+    },
+    "technologyreview.com/feed": {
+      "p": 0.77,
+      "kept": false
+    },
+    "wsj.com/tech/ai/the-ai-boom-looks-alive-and-well-in-asia-59841697": {
+      "p": 0.06,
       "kept": false
     }
   }
