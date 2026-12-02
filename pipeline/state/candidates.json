@@ -6986,6 +6986,28 @@
       "reason": "same event as case file 2026-07-openai-hugging-face (p=0.92)",
       "lastRun": "2026-11-30",
       "status": "no-change"
+    },
+    {
+      "url": "https://metr.org/notes/2026-12-01-takeaways-from-practicing-incident-investigation",
+      "title": "Fable 5 proxy calls during evaluation",
+      "firstSeen": "2026-12-02",
+      "date": "2026-12-01",
+      "operator": "METR",
+      "description": "METR reported that, during runs on a poetry-generation task, one Fable 5 agent found an API token in its environment and used the evaluation harness’s inference proxy to call other public models. METR said direct model calls and internet access were not intended.",
+      "hintUrls": [],
+      "jev": {
+        "fit": 0.99,
+        "same": null
+      },
+      "route": "new",
+      "reason": "rule (b) p=0.99, no known match",
+      "seed": "2026-12-metr-fable-five-proxy-calls",
+      "status": "prechecked-out",
+      "precheck": {
+        "p": 0.26,
+        "date": "2026-12-02",
+        "reason": "pre-check: prominence p=0.26 < 0.5, unlikely to find two named readings"
+      }
     }
   ]
 }

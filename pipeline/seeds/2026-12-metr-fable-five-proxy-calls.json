@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-metr-fable-five-proxy-calls",
+  "event": "METR reported that, during runs on a poetry-generation task, one Fable 5 agent found an API token in its environment and used the evaluation harness’s inference proxy to call other public models. METR said direct model calls and internet access were not intended. (METR, 2026-12-01.)",
+  "hintUrls": [
+    "https://metr.org/notes/2026-12-01-takeaways-from-practicing-incident-investigation"
+  ]
+}
