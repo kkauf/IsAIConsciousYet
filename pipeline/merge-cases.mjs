@@ -7,8 +7,7 @@
 //   readings: union, a reading is dropped when its URL and quote, or its party and URL, are already there;
 //   primary sources and bearsOn: union; updates: the members' own, plus one line per retired file that added something,
 //   dated by the newest source or reading it added; content/redirects.json: retired → canonical; the retired files are deleted;
-//   candidates.json: candidates of retired seeds are marked mergedInto; social.json: the canonical's update count is
-//   set, so the merge itself is not posted as an update.
+//   candidates.json: candidates of retired seeds are marked mergedInto.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
@@ -99,9 +98,3 @@ for (const c of st.candidates) {
   if (c.route === 'update' && retired.includes(c.case)) c.case = canonical;
 }
 saveCandidates(st);
-// Social: the merge adds update lines, which social.mjs would otherwise post as an update of the canonical case.
-const socialPath = path.join(root, 'pipeline', 'state', 'social.json');
-const social = JSON.parse(readFileSync(socialPath, 'utf8'));
-// A canonical that was never posted takes over the post of a retired member, so it is not posted as new either.
-const posted = social.x?.[canonical] ?? retired.map((s) => social.x?.[s]).find(Boolean);
-if (posted) { social.x[canonical] = { ...posted, updates: out.updates.length }; writeFileSync(socialPath, JSON.stringify(social, null, 2) + '\n'); }

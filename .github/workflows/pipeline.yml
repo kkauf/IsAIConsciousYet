@@ -1,6 +1,6 @@
 # Case-file pipeline, twice a day: detect + triage since the last run, research and gates on new events,
 # updates to case files; weekly also press coverage and a re-check of every live quote. Publishes by pushing
-# to main (Vercel deploys main). Posting to X is its own workflow, social.yml. Design: docs/pipeline.md.
+# to main (Vercel deploys main). Design: docs/pipeline.md.
 # No human approval (Konstantin, 2026-09-21); the gates and `npm run build` are the check.
 # Logs are public: the scripts print titles, URLs and reasons, never keys or page text.
 name: Pipeline

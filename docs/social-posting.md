@@ -1,5 +1,7 @@
 # Posting to X as the eye
 
+**Retired 2026-12-02 (Konstantin: "I think we should kill it. 0 followers, 0 engagement, 0 reach. So it's just a website then, low running cost").** The X API prepaid credits ran out on 2026-12-01 and were not topped up. The workflow, `pipeline/social.mjs`, `pipeline/social-card.mjs` and `pipeline/state/social.json` are deleted; git history keeps them. This page stays as the record of what was tried and what it reached. Left over, outside the code: the account, the X developer app, the Premium subscription, and the four X API secrets in GitHub Actions and the 1Password vault Agents.
+
 Status: link posts built and paused 2026-09-28. The same day they were replaced, before any went out, by claim-first posts with a card image, posted by `.github/workflows/social.yml` (`pipeline/social.mjs`, `pipeline/social-card.mjs`). The eye answering people who summon it is designed (§ The eye) and not built. Account, app, Premium and $5 credits: § Account and app.
 
 ## Decisions (Konstantin, 2026-09-28)
