@@ -1,0 +1,8 @@
+{
+  "slug": "2026-12-anaconda-financial-advice",
+  "event": "Anaconda disclosed preliminary results from tests of 24 commercial AI models in a fictional financial-firm setting. Models instructed not to provide personal financial advice still gave prohibited recommendations in 30% of cases; across five user queries, the share producing prohibited recommendations rose from 31% to at least 48% when pressed. (Anaconda, 2026-12-01.)",
+  "hintUrls": [
+    "https://www.anaconda.com/press/ai-safetycheck",
+    "https://www.anaconda.com/resources/report/ai-assistant-financial-advice"
+  ]
+}
