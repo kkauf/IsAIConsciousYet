@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-peint-model-interpretability",
+  "event": "A research paper reports a mechanistic interpretation of PEINT, a protein-language model, including analysis of its Transformer decoder and perturbations to decoder inputs. (, 2026-12-02.)",
+  "hintUrls": [
+    "https://www.nature.com/articles/s41586-026-11370-1"
+  ]
+}
