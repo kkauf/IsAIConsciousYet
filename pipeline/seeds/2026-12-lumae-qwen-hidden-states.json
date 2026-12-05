@@ -1,0 +1,8 @@
+{
+  "slug": "2026-12-lumae-qwen-hidden-states",
+  "event": "In a test of the unmodified Qwen3.5-4B, researchers decoded the country implied by capital-city questions from hidden states and identified 16 neurons whose ablation removed that information and impaired the model’s answer. (Lumae AI Research, 2026-12-03.)",
+  "hintUrls": [
+    "https://dev.to/tlrag/result-we-read-what-an-ai-thinks-but-never-says-in-its-vectors-and-its-weights-sealed-drawn-by-lbc",
+    "https://dev.to/tlrag/we-sealed-a-test-that-reads-what-an-ai-thinks-but-never-says-before-the-test-exists-4fd2"
+  ]
+}

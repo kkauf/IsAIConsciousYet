@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-anthropic-model-localization",
+  "event": "Anthropic's interpretability team reported preliminary success in localizing some alignment-related behaviors to particular model components. (Anthropic, 2026-12-03.)",
+  "hintUrls": [
+    "https://transformer-circuits.pub/2026/priorities-update/index.html"
+  ]
+}
