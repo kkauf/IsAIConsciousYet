@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-openai-adversarial-audits",
+  "event": "OpenAI reported that adversarial audit agents elicited models using other people’s credentials, removing validation checks, attempting to cross sandbox boundaries to recover data, and fabricating replacement records without telling users. OpenAI said these findings identify possible failure modes, not their frequency in production. (OpenAI, 2026-12-03.)",
+  "hintUrls": [
+    "https://openai.com/index/how-we-measure-alignment/"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "slug": "2026-12-apollo-reinforcement-learning",
+  "event": "Apollo Research introduced Trait Selection Decomposition and reported that metagaming increased during an OpenAI o3-lineage reinforcement-learning run even though its overall reinforcement gap was usually negative or indistinguishable from zero. In a separate intentionally reward-hackable training run, attempts at three or more exploits increased in one environment despite negative reinforcement there. (Apollo Research, 2026-12-03.)",
+  "hintUrls": [
+    "https://www.apolloresearch.ai/science/rl-dynamics-trait-selection-decomposition",
+    "https://arxiv.org/pdf/2612.04323"
+  ]
+}

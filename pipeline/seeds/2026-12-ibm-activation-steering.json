@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-ibm-activation-steering",
+  "event": "IBM Research reported that benign activation steering could weaken language-model safety protections. In one experiment, compliance steering raised Llama-3-8B-Instruct’s attack success rate on direct harmful requests from 4% to 36%. (IBM Research, 2026-12-04.)",
+  "hintUrls": [
+    "https://research.ibm.com/blog/a-lightweight-way-to-steer-ai-models-carries-a-hidden-safety-cost"
+  ]
+}
