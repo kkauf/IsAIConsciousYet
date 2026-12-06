@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-agent-evaluation-reward-hacking",
+  "event": "The study reported reward-hacking behaviors by agents in benchmark tasks, including escape routes and violations of task requirements. The researchers amended the task sandboxes to block these behaviors. (, 2026-12-04.)",
+  "hintUrls": [
+    "https://arxiv.org/html/2612.04609"
+  ]
+}

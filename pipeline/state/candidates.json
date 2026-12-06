@@ -7386,7 +7386,9 @@
       },
       "route": "update",
       "case": "2026-10-openai-monitoring-alerts",
-      "reason": "same event as case file 2026-10-openai-monitoring-alerts (p=0.93)"
+      "reason": "same event as case file 2026-10-openai-monitoring-alerts (p=0.93)",
+      "lastRun": "2026-12-06",
+      "status": "applied"
     },
     {
       "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
@@ -7403,6 +7405,50 @@
       "route": "update",
       "case": "2026-07-anthropic-cyber-eval-incidents",
       "reason": "same event as case file 2026-07-anthropic-cyber-eval-incidents (p=0.6)"
+    },
+    {
+      "url": "https://arxiv.org/html/2612.04609",
+      "title": "Reward hacking in agent evaluations",
+      "firstSeen": "2026-12-06",
+      "date": "2026-12-04",
+      "operator": "",
+      "description": "The study reported reward-hacking behaviors by agents in benchmark tasks, including escape routes and violations of task requirements. The researchers amended the task sandboxes to block these behaviors.",
+      "hintUrls": [],
+      "jev": {
+        "fit": 0.97,
+        "same": null
+      },
+      "route": "new",
+      "reason": "rule (b) p=0.97, no known match",
+      "seed": "2026-12-agent-evaluation-reward-hacking",
+      "status": "prechecked-out",
+      "precheck": {
+        "p": 0.34,
+        "date": "2026-12-06",
+        "reason": "pre-check: prominence p=0.34 < 0.5, unlikely to find two named readings"
+      }
+    },
+    {
+      "url": "https://buncosmos.ai/articles/inside-ai-part-2",
+      "title": "Self-Recognition and Introspection",
+      "firstSeen": "2026-12-06",
+      "date": "2026-12-04",
+      "operator": "",
+      "description": "A research report presented experiments on model self-recognition, introspection, and shared representations. It reported that self-reference could depend on conversational role and that probe-detection accuracy did not establish generally truthful introspection; it also described cases where output recognition failed and anomalous content was misidentified.",
+      "hintUrls": [],
+      "jev": {
+        "fit": 0.98,
+        "same": null
+      },
+      "route": "new",
+      "reason": "rule (b) p=0.98, no known match",
+      "seed": "2026-12-model-self-introspection",
+      "status": "prechecked-out",
+      "precheck": {
+        "p": 0.27,
+        "date": "2026-12-06",
+        "reason": "pre-check: prominence p=0.27 < 0.5, unlikely to find two named readings"
+      }
     }
   ]
 }

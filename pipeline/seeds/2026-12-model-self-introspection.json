@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-model-self-introspection",
+  "event": "A research report presented experiments on model self-recognition, introspection, and shared representations. It reported that self-reference could depend on conversational role and that probe-detection accuracy did not establish generally truthful introspection; it also described cases where output recognition failed and anomalous content was misidentified. (, 2026-12-04.)",
+  "hintUrls": [
+    "https://buncosmos.ai/articles/inside-ai-part-2"
+  ]
+}
