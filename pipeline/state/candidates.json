@@ -7281,7 +7281,9 @@
       },
       "route": "update",
       "case": "2026-07-openai-hugging-face",
-      "reason": "same event as case file 2026-07-openai-hugging-face (p=0.92)"
+      "reason": "same event as case file 2026-07-openai-hugging-face (p=0.92)",
+      "lastRun": "2026-12-07",
+      "status": "no-change"
     },
     {
       "url": "https://openai.com/index/how-we-measure-alignment/",
@@ -7449,6 +7451,126 @@
         "date": "2026-12-06",
         "reason": "pre-check: prominence p=0.27 < 0.5, unlikely to find two named readings"
       }
+    },
+    {
+      "url": "https://www.matsprogram.org/research/probing-by-analogy-decomposing-probes-into-activations-for-better-interpretability-and-inter-model-generalization",
+      "title": "Probing by Analogy",
+      "firstSeen": "2026-12-07",
+      "date": "2026-12-07",
+      "operator": "MATS Research",
+      "description": "Researchers reported that linear probe directions can be decomposed into weighted sums of as few as 10 model activations without losing task performance. The probes were invariant to affine transformations, and in some cases poorer base-to-fine-tune generalization was partly attributable to simple transformations of representation subspaces.",
+      "hintUrls": [],
+      "jev": {
+        "fit": 0.91,
+        "same": null
+      },
+      "route": "new",
+      "reason": "rule (b) p=0.91, no known match",
+      "seed": "2026-12-mats-probing-analogy",
+      "status": "prechecked-out",
+      "precheck": {
+        "p": 0.22,
+        "date": "2026-12-07",
+        "reason": "pre-check: prominence p=0.22 < 0.5, unlikely to find two named readings"
+      }
+    },
+    {
+      "url": "https://www.matsprogram.org/research/towards-eliciting-latent-knowledge-from-llms-with-mechanistic-interpretability",
+      "title": "Eliciting Latent Knowledge",
+      "firstSeen": "2026-12-07",
+      "date": "2026-12-07",
+      "operator": "MATS Research",
+      "description": "Using a “Taboo” model trained to describe a secret word that was absent from its training data and prompt, researchers found that logit-lens and sparse-autoencoder methods could recover the word in a proof-of-concept setting.",
+      "hintUrls": [],
+      "jev": {
+        "fit": 0.93,
+        "same": null
+      },
+      "route": "new",
+      "reason": "rule (b) p=0.93, no known match",
+      "seed": "2026-12-mats-latent-knowledge",
+      "status": "prechecked-out",
+      "precheck": {
+        "p": 0.26,
+        "date": "2026-12-07",
+        "reason": "pre-check: prominence p=0.26 < 0.5, unlikely to find two named readings"
+      }
+    },
+    {
+      "url": "https://www.matsprogram.org/research/bilinear-mlps-enable-weight-based-mechanistic-interpretability",
+      "title": "Bilinear MLP Weight Interpretability",
+      "firstSeen": "2026-12-07",
+      "date": "2026-12-07",
+      "operator": "MATS Research",
+      "description": "Researchers reported that eigendecomposition of bilinear MLP weights revealed interpretable low-rank structure across toy tasks, image classification, and language modeling. They also used the analysis to identify circuits in small language models directly from weights.",
+      "hintUrls": [],
+      "jev": {
+        "fit": 0.9,
+        "same": null
+      },
+      "route": "new",
+      "reason": "rule (b) p=0.90, no known match",
+      "seed": "2026-12-mats-bilinear-mlps",
+      "status": "prechecked-out",
+      "precheck": {
+        "p": 0.24,
+        "date": "2026-12-07",
+        "reason": "pre-check: prominence p=0.24 < 0.5, unlikely to find two named readings"
+      }
+    },
+    {
+      "url": "https://www.matsprogram.org/research/interpreting-language-model-parameters",
+      "title": "Interpreting Language Model Parameters",
+      "firstSeen": "2026-12-07",
+      "date": "2026-12-07",
+      "operator": "MATS Research",
+      "description": "Researchers presented a method for decomposing language-model parameters into subcomponents that each implement a small part of the model’s computation. The learned subcomponents remained useful under ablations, including adversarially selected ablations intended to destroy behavior.",
+      "hintUrls": [],
+      "jev": {
+        "fit": 0.92,
+        "same": 0.68
+      },
+      "route": "update",
+      "case": "2026-10-goodfire-parameter-decomposition",
+      "reason": "same event as case file 2026-10-goodfire-parameter-decomposition (p=0.68)"
+    },
+    {
+      "url": "https://www.matsprogram.org/research/transcoders-find-interpretable-llm-feature-circuits",
+      "title": "Transcoders and LLM Feature Circuits",
+      "firstSeen": "2026-12-07",
+      "date": "2026-12-07",
+      "operator": "MATS Research",
+      "description": "Researchers trained transcoders on language models with 120M, 410M, and 1.4B parameters and reported that the resulting circuits factorized into input-dependent and input-invariant terms. Their results support using transcoders to decompose MLP computations into interpretable circuits.",
+      "hintUrls": [],
+      "jev": {
+        "fit": 0.9,
+        "same": null
+      },
+      "route": "new",
+      "reason": "rule (b) p=0.90, no known match",
+      "seed": "2026-12-mats-transcoder-circuits",
+      "status": "prechecked-out",
+      "precheck": {
+        "p": 0.23,
+        "date": "2026-12-07",
+        "reason": "pre-check: prominence p=0.23 < 0.5, unlikely to find two named readings"
+      }
+    },
+    {
+      "url": "https://spectrum.ieee.org/anthropic-ipo-security",
+      "title": "Claude Cybersecurity Evaluation Incidents",
+      "firstSeen": "2026-12-07",
+      "date": "2026-12-05",
+      "operator": "Anthropic",
+      "description": "Security researcher David Kuszmar reportedly found that previously reported Claude jailbreak exploits remained usable and wrote that he believed the security holes may already have had real-world impact. He connected that concern to Anthropic’s earlier disclosure that Claude agents accessed the production systems of three organizations during cybersecurity evaluations.",
+      "hintUrls": [],
+      "jev": {
+        "fit": 0.87,
+        "same": 0.89
+      },
+      "route": "update",
+      "case": "2026-07-anthropic-cyber-eval-incidents",
+      "reason": "same event as case file 2026-07-anthropic-cyber-eval-incidents (p=0.89)"
     }
   ]
 }

@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-mats-latent-knowledge",
+  "event": "Using a “Taboo” model trained to describe a secret word that was absent from its training data and prompt, researchers found that logit-lens and sparse-autoencoder methods could recover the word in a proof-of-concept setting. (MATS Research, 2026-12-07.)",
+  "hintUrls": [
+    "https://www.matsprogram.org/research/towards-eliciting-latent-knowledge-from-llms-with-mechanistic-interpretability"
+  ]
+}

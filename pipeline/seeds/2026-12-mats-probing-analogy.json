@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-mats-probing-analogy",
+  "event": "Researchers reported that linear probe directions can be decomposed into weighted sums of as few as 10 model activations without losing task performance. The probes were invariant to affine transformations, and in some cases poorer base-to-fine-tune generalization was partly attributable to simple transformations of representation subspaces. (MATS Research, 2026-12-07.)",
+  "hintUrls": [
+    "https://www.matsprogram.org/research/probing-by-analogy-decomposing-probes-into-activations-for-better-interpretability-and-inter-model-generalization"
+  ]
+}

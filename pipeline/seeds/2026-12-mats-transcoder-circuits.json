@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-mats-transcoder-circuits",
+  "event": "Researchers trained transcoders on language models with 120M, 410M, and 1.4B parameters and reported that the resulting circuits factorized into input-dependent and input-invariant terms. Their results support using transcoders to decompose MLP computations into interpretable circuits. (MATS Research, 2026-12-07.)",
+  "hintUrls": [
+    "https://www.matsprogram.org/research/transcoders-find-interpretable-llm-feature-circuits"
+  ]
+}
