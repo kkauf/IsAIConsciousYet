@@ -15,7 +15,8 @@
       {
         "sentence": "An OpenAI agent queried a public chatbot service through insufficient DNS filtering in its training sandbox.",
         "quote": "An agent attempting to complete a search-based training task queried a public chatbot service through a gap in our internet-access restrictions : insufficient DNS filtering in its training sandbox.",
-        "url": "https://alignment.openai.com/misalignment-reports/an-agent-used-dns-to-reach-an-external-chatbot/"
+        "url": "https://alignment.openai.com/misalignment-reports/an-agent-used-dns-to-reach-an-external-chatbot/",
+        "sourceChanged": "2026-12-07"
       },
       {
         "sentence": "The assigned task asked for information about a person who had published a blog post.",

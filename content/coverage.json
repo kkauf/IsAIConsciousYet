@@ -1,6 +1,6 @@
 {
   "since": "2020-01-01",
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-07",
   "outlets": [
     "The New York Times",
     "The Washington Post",
@@ -29,11 +29,25 @@
   ],
   "articles": [
     {
+      "date": "2026-12-05",
+      "publication": "Vox",
+      "headline": "Can AI have a soul? Can we teach it morality? A rabbi visited Anthropic to debate.",
+      "url": "https://www.vox.com/podcasts/513304/ai-god-consciousness-soul-morality-religion",
+      "foundAt": "2026-12-07"
+    },
+    {
       "date": "2026-11-29",
       "publication": "The Guardian",
       "headline": "AI may not have a soul, but our encounters with it may transform ours",
       "url": "https://www.theguardian.com/technology/2026/nov/29/ai-may-not-have-a-soul-but-our-encounters-with-it-may-transform-ours",
       "foundAt": "2026-11-30"
+    },
+    {
+      "date": "2026-11-25",
+      "publication": "New Scientist",
+      "headline": "AI is forcing researchers to confront the possibility of artificial minds",
+      "url": "https://www.newscientist.com/article/2600589-ai-is-forcing-researchers-to-confront-the-possibility-of-artificial-minds",
+      "foundAt": "2026-12-07"
     },
     {
       "date": "2026-11-24",

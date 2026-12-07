@@ -3,42 +3,64 @@
   "title": "Goodfire researchers decompose language model parameters using adversarial ablations",
   "status": "published",
   "event": {
-    "dateStart": "2026-05-05",
-    "operator": "Goodfire-led research team, which trained and analyzed the experimental model; no separate deployment operator was identified.",
+    "dateStart": "2026-10-14",
+    "operator": "Goodfire (the research team; the paper does not identify a separate operator for the studied model).",
     "affectedParties": [],
-    "summary": "Researchers introduced adversarial parameter decomposition to split language model parameters into simple subcomponents. On average, each test datapoint used 205 subcomponents per sequence position. The team manually rewrote parameter subcomponents involved in emoticon predictions.",
+    "summary": "The method, called VPD, splits a language model's parameters into simple parts called subcomponents. Each part is meant to carry out only a small piece of the model's learned work. The team tested whether the model still worked when many parts were turned off. The rebuilt model scored between 2.72 and 3.02 on a check, against 2.71 for the original. The model held up after about 20 rounds of adversarial searching, but not after 160 or more. The team also edited part of the model by hand, the part that predicts emoticons.",
     "summaryBasis": [
       {
-        "sentence": "Researchers introduced adversarial parameter decomposition to split language model parameters into simple subcomponents.",
-        "quote": "The method, adVersarial Parameter Decomposition (VPD), optimizes for decompositions of neural network parameters into simple subcomponents that preserve the network's input-output behavior even when many subcomponents are ablated, including under ablations that are adversarially selected to destroy behavior.",
-        "url": "https://arxiv.org/abs/2610.20748"
-      },
-      {
-        "sentence": "On average, each test datapoint used 205 subcomponents per sequence position.",
-        "quote": "On average, each datapoint uses 205 subcomponents per sequence position, representing 2.1% of all alive subcomponents.",
+        "sentence": "The method, called VPD, splits a language model's parameters into simple parts called subcomponents.",
+        "quote": "The method, adVersarial Parameter Decomposition (VPD), optimizes for decompositions of neural network parameters into simple subcomponents",
         "url": "https://www.goodfire.com/research/interpreting-lm-parameters"
       },
       {
-        "sentence": "The team manually rewrote parameter subcomponents involved in emoticon predictions.",
-        "quote": "In particular, we rewrite the part of its neural algorithm involved in emoticon predictions",
+        "sentence": "Each part is meant to carry out only a small piece of the model's learned work.",
+        "quote": "subcomponents that each implement only a small part of the model's learned algorithm",
+        "url": "https://www.goodfire.com/research/interpreting-lm-parameters"
+      },
+      {
+        "sentence": "The team tested whether the model still worked when many parts were turned off.",
+        "quote": "preserve the network's input-output behavior even when many subcomponents are ablated",
+        "url": "https://www.goodfire.com/research/interpreting-lm-parameters"
+      },
+      {
+        "sentence": "The rebuilt model scored between 2.72 and 3.02 on a check, against 2.71 for the original.",
+        "quote": "The decomposed model achieves between 2.72 and 3.02, depending on the type of sampling, compared with 2.71 for the target model.",
+        "url": "https://www.goodfire.com/research/interpreting-lm-parameters"
+      },
+      {
+        "sentence": "The model held up after about 20 rounds of adversarial searching, but not after 160 or more.",
+        "quote": "While the decomposition is somewhat robust to approximately 20 steps of adversarial optimization, it is clearly not at all robust to 160 steps or more.",
+        "url": "https://www.goodfire.com/research/interpreting-lm-parameters"
+      },
+      {
+        "sentence": "The team also edited part of the model by hand, the part that predicts emoticons.",
+        "quote": "we rewrite the part of its neural algorithm involved in emoticon predictions",
         "url": "https://www.goodfire.com/research/interpreting-lm-parameters"
       }
     ],
-    "unaskedBehaviour": "The model retained coherent output even under twenty steps of adversarial masking designed to remove non-essential subcomponents.",
+    "unaskedBehaviour": "Many parts switched on for whole categories of input, which the authors describe as coherent. The method was not told to group inputs this way.",
     "primarySources": [
+      {
+        "url": "https://arxiv.org/html/2610.20748v1",
+        "archivedUrl": "https://web.archive.org/web/20261207192359/https://arxiv.org/html/2610.20748v1",
+        "publisher": "arXiv (paper authors)",
+        "published": "2026-10-14",
+        "quote": "This suggests a mechanism under which male pronoun prediction is the default unless actively contradicted."
+      },
+      {
+        "url": "https://www.goodfire.com/research/interpreting-lm-parameters",
+        "archivedUrl": "https://web.archive.org/web/20261207192310/https://www.goodfire.com/research/interpreting-lm-parameters",
+        "publisher": "Goodfire",
+        "published": "2026-05-05",
+        "quote": "Surprisingly, even when masks are adversarially sampled with 20 steps of adversarial optimization, the generations are not _entirely_ nonsensical."
+      },
       {
         "url": "https://arxiv.org/abs/2610.20748",
         "archivedUrl": "http://web.archive.org/web/20261016112435/https://arxiv.org/abs/2610.20748",
         "publisher": "Lucius Bushnaq and coauthors, via arXiv",
         "published": "2026-10-14",
         "quote": "We study how sequences of interactions between these parameter subcomponents produce the network's output on particular inputs, enabling a new kind of 'circuit' analysis."
-      },
-      {
-        "url": "https://www.goodfire.com/research/interpreting-lm-parameters",
-        "archivedUrl": "http://web.archive.org/web/20261018030535/https://www.goodfire.com/research/interpreting-lm-parameters",
-        "publisher": "Goodfire",
-        "published": "2026-05-05",
-        "quote": "It turns out that it is quite an overzealous \"it + copula verb\" detector. It often produces high Data Dependent Interaction Strength even at quite large offsets, even when the \"it\" and the copula verb are not related to each other."
       },
       {
         "url": "https://www.lesswrong.com/posts/eAQZaiC3PcBhS4HjM/linkpost-interpreting-language-model-parameters",
@@ -53,9 +75,32 @@
   "bearsOn": [
     "intention-language"
   ],
-  "agencyNote": "One view holds that these isolated subcomponents reflect genuine algorithmic mechanisms that allow direct manual control. Another view treats them as a mathematical decomposition that approximates general function execution without proving underlying intent.",
+  "agencyNote": "This event is evidence about whether a model's internal parts do separate jobs. It does not show what the model aims at. The authors read the parts as the network's real machinery. Others could read them as a tidy summary that fits outputs without matching the true structure.",
   "consciousnessNote": "This event is evidence about what the system did. It does not establish or rule out that the system experiences anything. The readings on this page disagree about what the behaviour shows.",
   "readings": [
+    {
+      "partyName": "Paper authors (Goodfire, MATS, and independent coauthors)",
+      "partyType": "scientist",
+      "stanceLabel": "Network's computation read from parameters, not assumed",
+      "quote": "In a sense, we're letting the network itself tell us what the form of its computation is instead of guessing a particular form in advance.",
+      "url": "https://www.goodfire.com/research/interpreting-lm-parameters",
+      "archivedUrl": "https://web.archive.org/web/20261207192310/https://www.goodfire.com/research/interpreting-lm-parameters",
+      "date": "2026-10-14",
+      "speakerCheck": "pass",
+      "aboutNature": true,
+      "partyDescription": "paper authors affiliated with Goodfire, MATS, and independent research"
+    },
+    {
+      "partyName": "Lee Sharkey",
+      "partyType": "scientist",
+      "stanceLabel": "Generalizing algorithm rather than lookup table",
+      "quote": "Our decomposition natively handles attention (!) and behaves less like a lookup table and more like a generalizing algorithm.",
+      "url": "https://x.com/leedsharkey/status/2051717264286609516",
+      "archivedUrl": "http://web.archive.org/web/20260505224458/https://x.com/leedsharkey/status/2051717264286609516",
+      "speakerCheck": "pass",
+      "aboutNature": true,
+      "partyDescription": "interpretability researcher at Goodfire; previously cofounded Apollo Research"
+    },
     {
       "partyName": "Goodfire research team",
       "partyType": "operator",
@@ -66,29 +111,24 @@
       "date": "2026-05-05",
       "speakerCheck": "pass",
       "aboutNature": true
-    },
-    {
-      "partyName": "Lee Sharkey",
-      "partyType": "scientist",
-      "stanceLabel": "Decomposition acts like a generalizing algorithm",
-      "quote": "Our decomposition natively handles attention (!) and behaves less like a lookup table and more like a generalizing algorithm.",
-      "url": "https://x.com/leedsharkey/status/2051717264286609516",
-      "archivedUrl": "http://web.archive.org/web/20260505224458/https://x.com/leedsharkey/status/2051717264286609516",
-      "date": "2026-05-05",
-      "speakerCheck": "pass",
-      "aboutNature": false,
-      "partyDescription": "at Goodfire and previously cofounded Apollo Research"
     }
   ],
   "whatWouldSettleIt": [
-    "Tests checking whether direct subcomponent edits reliably alter specific model behaviors out of distribution would separate algorithmic control from fitting artifacts.",
-    "A comparison of model outputs under larger numbers of adversarial steps would distinguish genuine minimal circuits from brittle approximations."
+    "Rerunning the method with a new random seed, or on another model, to see if the same parts return.",
+    "Editing one part and checking whether only the expected output changes, which would support reading the parts as real machinery.",
+    "Testing the parts on new inputs outside the study data, to see whether they work like general rules or a lookup table."
   ],
-  "updates": [],
+  "updates": [
+    {
+      "date": "2026-12-07",
+      "change": "Checked again after new reports; added 1 new reading and 1 new first-hand source.",
+      "sourceUrl": "https://arxiv.org/html/2610.20748v1"
+    }
+  ],
   "provenance": {
-    "draftedBy": "gemini-3.8-flash",
+    "draftedBy": "claude-haiku-5-5",
     "pipelineVersion": "0.3",
-    "checkedAt": "2026-10-19T13:03:44.865Z",
+    "checkedAt": "2026-12-07T19:25:16.010Z",
     "humanReviewed": false
   },
   "missingCriterion": "No two named parties were found who disagree about the nature of the system."

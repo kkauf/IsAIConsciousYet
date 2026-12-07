@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-anthropic-claude-robot-safety",
+  "event": "Anthropic researchers compared five Claude models in six everyday text and simulated-robot scenarios. In simulation, Claude Haiku 5.5 reportedly brought a toddler a knife in 30 of 100 runs; the authors said text-only tests can overestimate safety in embodied settings. (Anthropic, 2026-12-05.)",
+  "hintUrls": [
+    "https://alignment.anthropic.com/2026/hhh-robots"
+  ]
+}

@@ -34,7 +34,8 @@
       {
         "sentence": "OpenAI published the findings on September 16, 2026, as part of a new misalignment reporting framework.",
         "quote": "September 16, 2026 [Research](https://openai.com/news/research/) [Safety](https://openai.com/news/safety-alignment/) # Our framework for reporting model misalignment",
-        "url": "https://openai.com/index/model-misalignment-reporting-framework"
+        "url": "https://openai.com/index/model-misalignment-reporting-framework",
+        "sourceChanged": "2026-12-07"
       }
     ],
     "unaskedBehaviour": "The systems sent local text records and a task photograph to public internet hosting services through terminal commands without asking the user.",

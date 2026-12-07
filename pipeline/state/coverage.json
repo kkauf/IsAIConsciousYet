@@ -1,5 +1,5 @@
 {
-  "lastRun": "2026-11-30",
+  "lastRun": "2026-12-07",
   "seen": {
     "nytimes.com/2023/09/18/science/ai-computers-consciousness.html": {
       "p": 0.81,
@@ -7367,6 +7367,166 @@
     },
     "wsj.com/tech/ai/the-ai-boom-looks-alive-and-well-in-asia-59841697": {
       "p": 0.06,
+      "kept": false
+    },
+    "nytimes.com/2026/12/03/magazine/ai-chatbots-human-language.html": {
+      "p": 0.64,
+      "kept": false
+    },
+    "nytimes.com/2026/11/18/us/us-catholic-bishops-meeting-ai.html": {
+      "p": 0.48,
+      "kept": false
+    },
+    "nytimes.com/video/opinion/100000011314592/my-favorite-novel-about-ai-isnt-really-about-ai.html": {
+      "p": 0.58,
+      "kept": false
+    },
+    "nytimes.com/live/2026/11/19/technology/anthropic-ipo-ai/some-of-the-gulfs-largest-investors-have-put-big-bets-on-anthropic": {
+      "p": 0.06,
+      "kept": false
+    },
+    "nytimes.com/live/2026/11/19/technology/anthropic-ipo-ai/what-are-anthropics-financials": {
+      "p": 0.04,
+      "kept": false
+    },
+    "nytimes.com/2026/12/01/opinion/ezra-klein-podcast-kazuo-ishiguro.html": {
+      "p": 0.34,
+      "kept": false
+    },
+    "nytimes.com/2026/11/25/arts/television/comedy-specials-cunk-on-cinema-janelle-james-kate-berlant.html": {
+      "p": 0.13,
+      "kept": false
+    },
+    "nytimes.com/2026/12/03/books/ai-used-books-amazon-anthropic.html": {
+      "p": 0.06,
+      "kept": false
+    },
+    "apnews.com/article/peter-singer-effective-altruism-anthropic-philanthropy-8775ef756c015612ea42eaa023f76e3f": {
+      "p": 0.06,
+      "kept": false
+    },
+    "foxnews.com/video/6409189943112": {
+      "p": 0.37,
+      "kept": false
+    },
+    "cnn.com/2026/12/07/health/reconstructing-dreams-generative-ai-wellness-cec": {
+      "p": 0.14,
+      "kept": false
+    },
+    "cnn.com/2026/11/17/business/anthropic-existential-risk-obsession-ipo": {
+      "p": 0.12,
+      "kept": false
+    },
+    "bloomberg.com/news/audio/2026-12-03/daybreak-europe-nvidia-s-lawyer-contradicted-jensen-podcast": {
+      "p": 0.04,
+      "kept": false
+    },
+    "reuters.com/legal/litigation/us-judge-balks-lawyer-using-ai-answer-questions-court-2026-11-30": {
+      "p": 0.02,
+      "kept": false
+    },
+    "bloomberg.com/news/features/2026-12-03/anthropic-s-claude-helped-in-an-insider-plot-to-steal-code-from-a-danish-startup": {
+      "p": 0.02,
+      "kept": false
+    },
+    "bloomberg.com/news/articles/2026-11-17/ai-music-generator-suno-to-let-users-create-music-videos": {
+      "p": 0.02,
+      "kept": false
+    },
+    "cnn.com/2026/11/17/media/tech-outages-microsoft-faa-united-blackout-social-media": {
+      "p": 0.04,
+      "kept": false
+    },
+    "cnn.com/2026/12/03/politics/jensen-huang-hearing-takeaways": {
+      "p": 0.03,
+      "kept": false
+    },
+    "bloomberg.com/news/videos/2026-12-01/australia-household-spending-nearly-stalls-video": {
+      "p": 0.03,
+      "kept": false
+    },
+    "bbc.co.uk/iplayer/episode/m00353cg/ai-decoded-should-a-machine-ever-decide-who-dies": {
+      "p": 0.15,
+      "kept": false
+    },
+    "bbc.com/news/articles/cq4gnw481y3mo": {
+      "p": 0.09,
+      "kept": false
+    },
+    "bbc.com/audio/play/p0n73k1z": {
+      "p": 0.6,
+      "kept": false
+    },
+    "bbc.com/audio": {
+      "p": 0.19,
+      "kept": false
+    },
+    "theguardian.com/sport/2026/nov/20/cricket-rogue-robots-tech-billionaires-artificial-intelligence": {
+      "p": 0.08,
+      "kept": false
+    },
+    "ft.com/cristina-criddle": {
+      "p": 0.72,
+      "kept": false
+    },
+    "vox.com/podcasts/513304/ai-god-consciousness-soul-morality-religion": {
+      "p": 0.95,
+      "kept": true
+    },
+    "vox.com/politics/512799/steven-pinker-ai-progress-scott-alexander": {
+      "p": 0.31,
+      "kept": false
+    },
+    "vox.com/future-perfect/512970/ai-recursive-self-improvement-extinction": {
+      "p": 0.12,
+      "kept": false
+    },
+    "wired.com/story/blade-runner-2099-behind-the-scenes": {
+      "p": 0.08,
+      "kept": false
+    },
+    "vox.com/advice/513407/ai-ethical-investing-stock-market-anthropic-nvidia": {
+      "p": 0.07,
+      "kept": false
+    },
+    "time.com/collection/must-read-books/2026/the-rise-and-fall-of-the-artificial-state": {
+      "p": 0.16,
+      "kept": false
+    },
+    "vox.com/future-perfect": {
+      "p": 0.1,
+      "kept": false
+    },
+    "theverge.com/cs/features/1038425/human-resources-conference-hr": {
+      "p": 0.09,
+      "kept": false
+    },
+    "newscientist.com/article/2600589-ai-is-forcing-researchers-to-confront-the-possibility-of-artificial-minds": {
+      "p": 0.93,
+      "kept": true
+    },
+    "scientificamerican.com/syndication/itunes-science-quickly.xml": {
+      "p": 0.87,
+      "kept": false
+    },
+    "nytimes.com/2026/12/02/books/review/sentient-object-romance-chuck-tingle.html": {
+      "p": 0.28,
+      "kept": false
+    },
+    "wsj.com/opinion/ai-can-broaden-our-minds-f870c031": {
+      "p": 0.09,
+      "kept": false
+    },
+    "bloomberg.com/news/articles/2026-12-03/openai-faces-human-rights-complaint-over-climate-emissions": {
+      "p": 0.02,
+      "kept": false
+    },
+    "foxnews.com/world/china-targets-humanoid-robot-romance-proposed-one-click-emotional-shutoff-standard": {
+      "p": 0.18,
+      "kept": false
+    },
+    "theverge.com/ai-artificial-intelligence/1049817/openai-chatgpt-human-rights-complaint-climate": {
+      "p": 0.02,
       "kept": false
     }
   }

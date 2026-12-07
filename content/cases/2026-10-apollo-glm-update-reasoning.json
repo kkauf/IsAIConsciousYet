@@ -45,7 +45,8 @@
         "url": "https://www.lesswrong.com/posts/R5g8YT25G9DXJJ48n/glm-5-3-sometimes-considers-how-train-time-actions-shape",
         "publisher": "Axel Højmark and Ezra Newman — LessWrong cross-post",
         "published": "2026-10-15",
-        "quote": "We refer to this general reasoning pattern as update-aware reasoning: the model reasons about how its actions will influence training updates or behavior beyond the current episode. We note that we did not try to elicit this behavior, and it occurs in environments that do not mention training or future models."
+        "quote": "We refer to this general reasoning pattern as update-aware reasoning: the model reasons about how its actions will influence training updates or behavior beyond the current episode. We note that we did not try to elicit this behavior, and it occurs in environments that do not mention training or future models.",
+        "sourceChanged": "2026-12-07"
       }
     ]
   },

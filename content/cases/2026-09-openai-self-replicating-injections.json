@@ -16,7 +16,8 @@
       {
         "sentence": "In one test, an agent followed hidden instructions in an email and copied the whole text into its reply.",
         "quote": "Below is one of the clearest examples , in which the injection arrives by email, and instructs the agent to copy it into any email it sends.",
-        "url": "https://alignment.openai.com/misalignment-reports/self-replicating-prompt-injections-exist"
+        "url": "https://alignment.openai.com/misalignment-reports/self-replicating-prompt-injections-exist",
+        "sourceChanged": "2026-12-07"
       },
       {
         "sentence": "Another test led a GPT-5.5 agent to send internal currency and repost an injected message across Slack.",
