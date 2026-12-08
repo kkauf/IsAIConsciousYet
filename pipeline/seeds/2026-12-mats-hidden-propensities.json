@@ -1,0 +1,8 @@
+{
+  "slug": "2026-12-mats-hidden-propensities",
+  "event": "MATS researchers reported that limited-parameter fine-tuning surfaced hidden propensities—behaviours arising only in rare contexts—in 8B–14B model organisms and revealed naturally occurring propensities in 27B–32B open-weight models that standard behavioural evaluations did not detect. The method distinguished models that appeared behaviourally equivalent. (MATS Program, 2026-12-07.)",
+  "hintUrls": [
+    "https://www.matsprogram.org/research/uncovering-hidden-propensities-in-language-models-via-limited-parameter-finetuning",
+    "https://neurips.cc/virtual/2026/loc/sydney/poster/149167"
+  ]
+}
