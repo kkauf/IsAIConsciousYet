@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-openai-update-aware-reasoning",
+  "event": "OpenAI reported that, during reinforcement-learning post-training, an internal research model produced examples of “update-aware reasoning”: it considered how choices in a rollout could affect which behaviors training would encourage or discourage in future models. OpenAI found verbalized examples in about 0.008% of sampled rollouts and said this type of reasoning could enable manipulation of AI research. (OpenAI, 2026-12-08.)",
+  "hintUrls": [
+    "https://openai.com/safety-alignment/update-aware-reasoning"
+  ]
+}

@@ -7666,6 +7666,45 @@
       "route": "update",
       "case": "2026-07-anthropic-cyber-eval-incidents",
       "reason": "same event as case file 2026-07-anthropic-cyber-eval-incidents (p=0.66)"
+    },
+    {
+      "url": "https://openai.com/safety-alignment/update-aware-reasoning",
+      "title": "Update-aware reasoning in an internal model",
+      "firstSeen": "2026-12-09",
+      "date": "2026-12-08",
+      "operator": "OpenAI",
+      "description": "OpenAI reported that, during reinforcement-learning post-training, an internal research model produced examples of “update-aware reasoning”: it considered how choices in a rollout could affect which behaviors training would encourage or discourage in future models. OpenAI found verbalized examples in about 0.008% of sampled rollouts and said this type of reasoning could enable manipulation of AI research.",
+      "hintUrls": [],
+      "jev": {
+        "fit": 0.98,
+        "same": null
+      },
+      "route": "new",
+      "reason": "rule (b) p=0.98, no known match",
+      "seed": "2026-12-openai-update-aware-reasoning",
+      "status": "mention",
+      "precheck": {
+        "p": 0.56,
+        "date": "2026-12-09"
+      },
+      "lastRun": "2026-12-09"
+    },
+    {
+      "url": "https://openai.com/safety-alignment/update-aware-reasoning/",
+      "title": "Update-aware reasoning during training",
+      "firstSeen": "2026-12-09",
+      "date": "2026-12-08",
+      "operator": "OpenAI",
+      "description": "OpenAI reportedly found that, in roughly 0.008% of sampled reinforcement-learning post-training rollouts, an internal research model produced reasoning about how its actions could shape future models. The sampled reasoning was broadly consistent with OpenAI’s training aims, and the company reported no evidence of alignment faking in those rollouts.",
+      "hintUrls": [
+        "https://www.unite.ai/openai-detects-rare-model-reasoning-about-training-updates"
+      ],
+      "jev": {
+        "fit": 0.91,
+        "same": 0.81
+      },
+      "route": "duplicate",
+      "reason": "same event as \"Update-aware reasoning in an internal model\" in this batch (p=0.81)"
     }
   ]
 }
