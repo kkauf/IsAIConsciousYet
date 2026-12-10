@@ -7031,10 +7031,11 @@
         "p": 0.64,
         "date": "2026-12-03"
       },
-      "lastRun": "2026-12-03",
+      "lastRun": "2026-12-10",
       "parkReasons": [
-        "too little survived the quote checks: 1 readings, 5 primary sources"
-      ]
+        "too little survived the quote checks: 1 readings, 2 primary sources"
+      ],
+      "retries": 1
     },
     {
       "url": "https://www-cdn.anthropic.com/abf2c73cf2c04f003491bd1cfa2ce9cb045252dd.pdf",
@@ -7051,15 +7052,16 @@
       "route": "new",
       "reason": "rule (b) p=0.97, no known match",
       "seed": "2026-12-anthropic-mythos-sandbox",
-      "status": "parked",
+      "status": "mention",
       "precheck": {
         "p": 0.56,
         "date": "2026-12-03"
       },
-      "lastRun": "2026-12-03",
+      "lastRun": "2026-12-10",
       "parkReasons": [
         "gate 1 schema: $.event.summary: empty; $.event.summaryBasis: needs at least 1 items, has 0"
-      ]
+      ],
+      "retries": 1
     },
     {
       "url": "https://www.anaconda.com/press/ai-safetycheck",
@@ -7078,15 +7080,16 @@
       "route": "new",
       "reason": "rule (b) p=0.92, no known match",
       "seed": "2026-12-anaconda-financial-advice",
-      "status": "parked",
+      "status": "mention",
       "precheck": {
         "p": 0.56,
         "date": "2026-12-03"
       },
-      "lastRun": "2026-12-03",
+      "lastRun": "2026-12-10",
       "parkReasons": [
         "too little survived the quote checks: 1 readings, 2 primary sources"
-      ]
+      ],
+      "retries": 1
     },
     {
       "url": "https://www-cdn.anthropic.com/abf2c73cf2c04f003491bd1cfa2ce9cb045252dd.pdf",
@@ -7406,7 +7409,9 @@
       },
       "route": "update",
       "case": "2026-07-anthropic-cyber-eval-incidents",
-      "reason": "same event as case file 2026-07-anthropic-cyber-eval-incidents (p=0.6)"
+      "reason": "same event as case file 2026-07-anthropic-cyber-eval-incidents (p=0.6)",
+      "lastRun": "2026-12-10",
+      "status": "no-change"
     },
     {
       "url": "https://arxiv.org/html/2612.04609",
@@ -7572,7 +7577,9 @@
       },
       "route": "update",
       "case": "2026-07-anthropic-cyber-eval-incidents",
-      "reason": "same event as case file 2026-07-anthropic-cyber-eval-incidents (p=0.89)"
+      "reason": "same event as case file 2026-07-anthropic-cyber-eval-incidents (p=0.89)",
+      "lastRun": "2026-12-10",
+      "status": "no-change"
     },
     {
       "url": "https://alignment.anthropic.com/2026/hhh-robots",
@@ -7665,7 +7672,9 @@
       },
       "route": "update",
       "case": "2026-07-anthropic-cyber-eval-incidents",
-      "reason": "same event as case file 2026-07-anthropic-cyber-eval-incidents (p=0.66)"
+      "reason": "same event as case file 2026-07-anthropic-cyber-eval-incidents (p=0.66)",
+      "lastRun": "2026-12-10",
+      "status": "no-change"
     },
     {
       "url": "https://openai.com/safety-alignment/update-aware-reasoning",
