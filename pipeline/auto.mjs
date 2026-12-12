@@ -78,7 +78,7 @@ else {
     out.processor = d.processor;
     out.since = d.since;
     for (const m of d.triageErrors ?? []) out.errors.push(`detect: ${m}`);
-    if (!dryRun && !detectFrom) schedule.lastDetect = runStarted;
+    if (!dryRun && !detectFrom && !d.triageErrors?.length) schedule.lastDetect = runStarted;
     for (const c of d.candidates) log(`  [${c.route}] ${c.title} (${c.reason})`);
   } catch (e) { fail('detect', e, 'detect not run, no new events found'); log('detect failed:', String(e.message ?? e).slice(0, 300)); }
 }

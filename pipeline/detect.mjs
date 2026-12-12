@@ -145,7 +145,7 @@ function slugFor(ev) {
 // one question). One request for the whole batch broke the 64k limit on 2026-10-24 (issues #23-#25): each same-event
 // question lists every known item, so the request grows with candidates times known items. Token counts are estimated
 // from JSON length at 3 characters per token (measured 3.3 on the triage state, 2026-10-25), with margin below both limits.
-export const JEV_LIMITS = { request: 48000, question: 28000, charsPerToken: 3 };
+export const JEV_LIMITS = { request: 48000, question: 24500, charsPerToken: 3 };
 const est = (x, limits = JEV_LIMITS) => Math.ceil(JSON.stringify(x).length / limits.charsPerToken);
 const CANDIDATE_TEXT = 600; // characters of a candidate's description that Jev sees
 const ITEM_TEXT = 300; // characters per known item once the state must shrink
@@ -189,7 +189,7 @@ export function triageState(toTriage, known, limits = JEV_LIMITS) {
   const candidates = toTriage.map((e) => ({ title: e.title, date: e.date, operator: e.operator, description: (e.description ?? '').slice(0, CANDIDATE_TEXT), primary_url: e.primary_url }));
   const build = (items, textCap) => ({ candidates, known: items.map((k) => ({ id: k.id, kind: k.kind, event: k.text.slice(0, textCap), ...(k.urls ? { urls: k.urls.slice(0, 2) } : {}) })) });
   // The last candidate's same-event question is the largest: it also lists every earlier candidate.
-  const fits = (st, items) => est(st, limits) + est(triageQuestions(toTriage, items, toTriage.length - 1), limits) <= limits.question;
+  const fits = (st, items) => est(st, limits) + est(triageQuestions(toTriage, items, toTriage.length - 1), limits) <= Math.min(limits.request, limits.question);
   let items = known;
   let st = build(items, Infinity);
   if (fits(st, items)) return { state: st, known: items };
@@ -199,7 +199,14 @@ export function triageState(toTriage, known, limits = JEV_LIMITS) {
     items = items.filter((_, j) => j !== oldest);
     st = build(items, ITEM_TEXT);
   }
-  return { state: st, known: items };
+  if (fits(st, items)) return { state: st, known: items };
+  // Splitting questions cannot shrink shared state. URL matching already ran locally.
+  // Preserve all case and seed identities, including the separate case-only vote.
+  for (const cap of [240, 160, 96]) {
+    st = { candidates, known: items.map(({ id, kind, text }) => ({ id, kind, event: text.slice(0, cap) })) };
+    if (fits(st, items)) return { state: st, known: items };
+  }
+  throw new RangeError('triage: shared state plus one question exceeds the Jev budget even after compaction');
 }
 
 // Groups candidate indexes so that state plus the group's questions stays under the request limit.
@@ -221,7 +228,8 @@ export async function triage(toTriage, allKnown, { log = console.log, jevFn = je
   const { state, known } = triageState(toTriage, allKnown, limits);
   if (known.length < allKnown.length) log(`detect: triage state trimmed to ${known.length} of ${allKnown.length} known items`);
   const answers = [], errors = [];
-  const ask = async (idx) => {
+  const ask = async (idx, context = { state, known }, retry = true) => {
+    const { state, known } = context;
     const q = Object.assign({}, ...idx.map((i) => triageQuestions(toTriage, known, i)));
     try {
       const a = await jevFn('triage', state, q);
@@ -232,8 +240,21 @@ export async function triage(toTriage, allKnown, { log = console.log, jevFn = je
       const tooLong = /max_tokens_exceeded|jev 413/.test(String(e.message ?? e));
       if (tooLong && idx.length > 1) {
         const half = Math.ceil(idx.length / 2);
-        await ask(idx.slice(0, half));
-        await ask(idx.slice(half));
+        await ask(idx.slice(0, half), context);
+        await ask(idx.slice(half), context);
+      } else if (tooLong && retry) {
+        // An estimate can still miss a provider limit. Retry once with a smaller state.
+        const question = Math.floor(est(state, limits) * 0.90 + est(q, limits));
+        let smaller;
+        try {
+          smaller = triageState(toTriage, known, { ...limits, question });
+        } catch (err) {
+          if (!(err instanceof RangeError)) throw err;
+        }
+        if (smaller && est(smaller.state, limits) < est(state, limits)) return ask(idx, smaller, false);
+        const msg = `triage of "${toTriage[idx[0]].title}": Jev size limit, no smaller state fits`;
+        errors.push(msg);
+        log(`detect: ${msg}`);
       } else {
         const msg = `triage of ${idx.length === 1 ? `"${toTriage[idx[0]].title}"` : `${idx.length} candidates`}: ${String(e.message ?? e).slice(0, 200)}`;
         errors.push(msg);
