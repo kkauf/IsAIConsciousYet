@@ -1,11 +1,11 @@
 import { test, expect } from "@playwright/test";
 
-// Without script the frame cannot switch versions, so the newest entry (the homepage default) is the one that must read.
-test("the default hero's words stay in order without JavaScript", async ({ browser }) => {
+// Without script the frame cannot switch versions, so the newest entry on /films is the one that must read.
+test("the default film hero's words stay in order without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 393, height: 852 } });
   const page = await context.newPage();
   try {
-    await page.goto("/");
+    await page.goto("/films");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Is AI Conscious Yet?");
     const lines = [
       "A lit window, seen from the street.",

@@ -33,7 +33,7 @@ export default function VoteSection() {
 
   return (
     <div className="w-full">
-      <p className="font-serif text-2xl md:text-3xl leading-tight">{results ? "What everyone who voted believes" : "What do you believe?"}</p>
+      <p className="font-serif text-2xl md:text-3xl leading-tight">{results ? "What everyone who voted believes" : "Optional reader poll: do you think any AI system is conscious today?"}</p>
 
       <div className="relative mt-6 grid grid-cols-2 border-y border-rule">
         {/* Share of yes votes, as area */}
@@ -76,7 +76,7 @@ export default function VoteSection() {
       <p className="mt-4 text-sm text-dim" aria-live="polite">
         {results
           ? `${results.totalVotes.toLocaleString("en")} ${results.totalVotes === 1 ? "vote" : "votes"} recorded. You are part of this record now.`
-          : "Anonymous. One vote per device, and it cannot be changed."}
+          : "Optional and anonymous. One vote per device; skip if you are undecided."}
       </p>
       {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
     </div>
