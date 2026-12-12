@@ -49,11 +49,11 @@ export default function RootLayout({
 
           <footer className="w-full max-w-6xl mx-auto px-6 pt-16 pb-10 text-sm text-dim">
             <p className="border-t border-rule pt-6">
-              Made by a human and an AI together. The{" "}
+              Site code built by Konstantin Kaufmann with AI assistance; case files are compiled and quote-checked automatically without pre-publication human editing. The{" "}
               <a href="https://github.com/kkauf/IsAIConsciousYet" className="underline decoration-rule underline-offset-4 hover:text-bone">
-                code and every case file
+                code (MIT) and every case file (CC BY 4.0)
               </a>{" "}
-              are public. The colour on these pages grows with the time you spend here; it is kept in this browser and nowhere else.
+              are public.
             </p>
           </footer>
         </div>

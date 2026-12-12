@@ -44,8 +44,11 @@ export function months(coverage: Coverage, cases: CaseFile[], now = new Date()):
 
 // The takeaway line: the last twelve months against the first year on record.
 export function takeaway(ms: Month[], outlets: number) {
-  const last12 = ms.slice(-12).reduce((n, m) => n + m.articles.length, 0);
+  const window = ms.slice(-12);
+  const last12 = window.reduce((n, m) => n + m.articles.length, 0);
   const firstYear = ms[0]?.key.slice(0, 4) ?? "";
   const inFirstYear = ms.filter((m) => m.key.startsWith(firstYear)).reduce((n, m) => n + m.articles.length, 0);
-  return `In the last twelve months, ${last12} articles in ${outlets} major publications asked whether AI could be conscious. In all of ${firstYear}, there were ${inFirstYear}.`;
+  const start = window[0]?.key ?? "";
+  const end = window.at(-1)?.key ?? "";
+  return `Across the last 12 months (${start} to ${end}), ${last12} articles in ${outlets} tracked publications asked whether AI could be conscious, compared with ${inFirstYear} in all of ${firstYear}.`;
 }

@@ -1,12 +1,50 @@
 {
-  "_doc": "Buyer-audit commit gate (~/.agents/skills/buyer-audit/SKILL.md § Gate). Free public site, no paid offer: Quick read. Persona inferred by an agent 2026-11-06 from README and AGENTS.md (see the persona file). content/cases/** is skipped: case files are drafted and checked by pipeline/ (quote-match gates) and published without human review (README). First matching rule wins; no match = level none.",
+  "_doc": "Buyer-audit commit gate (~/.agents/skills/buyer-audit/SKILL.md § Gate). Calibrated 3-persona panel for IAICY public copy (EARTH-2671, 2026-12-12). content/cases/** is skipped: case files are drafted and checked by pipeline/ (quote-match gates) and published without human review. First matching rule wins; no match = level none.",
   "base_url": "http://localhost:4000",
-  "persona_sets": {"reader": ["docs/personas/case-file-reader.md"]},
-  "hosts": {"default": {"personas": "reader"}},
+  "persona_sets": {
+    "readers": [
+      "docs/personas/ai-interpretability-researcher.md",
+      "docs/personas/skeptical-science-journalist.md",
+      "docs/personas/curious-hn-reader.md"
+    ]
+  },
+  "hosts": {
+    "default": {
+      "personas": "readers"
+    }
+  },
   "default_host": "default",
-  "skip": ["content/cases/**", "content/coverage.json", "src/app/api/**", "src/lib/**", "pipeline/**", "tests/**", "tools/**", "**/*.test.*"],
+  "skip": [
+    "content/cases/**",
+    "content/coverage.json",
+    "src/app/api/**",
+    "src/lib/**",
+    "pipeline/**",
+    "tests/**",
+    "tools/**",
+    "**/*.test.*"
+  ],
   "rules": [
-    {"level": "quick", "kind": "web-page", "personas": "reader",
-     "files": ["src/app/**", "src/components/**"]}
+    {
+      "level": "panel",
+      "kind": "web-page",
+      "personas": "readers",
+      "brief": "docs/buyer-audit/homepage-brief.md",
+      "url": "http://localhost:4000/",
+      "files": [
+        "src/app/page.tsx",
+        "src/components/DoubleTakeHome.tsx",
+        "src/components/RubinsVaseFilm.tsx"
+      ]
+    },
+    {
+      "level": "quick",
+      "kind": "web-page",
+      "personas": "readers",
+      "files": [
+        "src/app/**",
+        "src/components/**"
+      ]
+    }
   ]
 }
