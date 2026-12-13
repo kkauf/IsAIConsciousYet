@@ -7326,10 +7326,11 @@
         "p": 0.55,
         "date": "2026-12-05"
       },
-      "lastRun": "2026-12-06",
+      "lastRun": "2026-12-13",
       "parkReasons": [
-        "too little survived the quote checks: 0 readings, 1 primary sources"
-      ]
+        "too little survived the quote checks: 1 readings, 1 primary sources"
+      ],
+      "retries": 1
     },
     {
       "url": "https://www.apolloresearch.ai/science/rl-dynamics-trait-selection-decomposition",
