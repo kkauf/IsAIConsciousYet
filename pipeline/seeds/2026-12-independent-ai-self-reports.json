@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-independent-ai-self-reports",
+  "event": "A study tested five language models across conversational contexts by asking what they would want preserved about themselves. Their most common top choices differed, and context sensitivity varied by model: GPT-4.1 and Mistral Medium were highly stable, while Llama changed its rankings more. In a behavioral follow-up, personal feedback preceded shorter open-ended replies in three of four models; this difference largely disappeared when the task was explicit. The study cautions that a single self-report in one context is insufficient and does not establish genuine preferences or experiences. (Independent researcher Achira B., with Apart Research, 2026-12-12.)",
+  "hintUrls": [
+    "https://pys8vc40ox3z7qxp.public.blob.vercel-storage.com/files/ac9e65faa53f1969-Ephemeral-and-Replaceable_-Context-Sensitivity-in-Self-Reports-and-Behaviour.pdf"
+  ]
+}

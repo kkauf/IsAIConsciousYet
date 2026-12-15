@@ -1,5 +1,5 @@
 {
-  "lastRun": "2026-12-07",
+  "lastRun": "2026-12-15",
   "seen": {
     "nytimes.com/2023/09/18/science/ai-computers-consciousness.html": {
       "p": 0.81,
@@ -7527,6 +7527,278 @@
     },
     "theverge.com/ai-artificial-intelligence/1049817/openai-chatgpt-human-rights-complaint-climate": {
       "p": 0.02,
+      "kept": false
+    },
+    "washingtonpost.com/ripple/2026/12/10/what-does-it-mean-ai-be-conscious": {
+      "p": 0.97,
+      "kept": true
+    },
+    "washingtonpost.com/podcasts/make-it-make-sense/nick-bostrom-todays-ai-may-already-be-conscious": {
+      "p": 0.78,
+      "kept": true
+    },
+    "nytimes.com/2026/12/08/special-series/artificial-intelligence-nelio-biedermann.html": {
+      "p": 0.5,
+      "kept": false
+    },
+    "nytimes.com/2026/12/08/us/christianity-ai-humanity.html": {
+      "p": 0.64,
+      "kept": false
+    },
+    "washingtonpost.com/technology/innovations": {
+      "p": 0.43,
+      "kept": false
+    },
+    "nytimes.com/2026/12/09/learning/what-questions-do-you-have-about-how-the-world-works.html": {
+      "p": 0.12,
+      "kept": false
+    },
+    "wsj.com/opinion/searching-for-god-in-the-ai-machine-4b52e760": {
+      "p": 0.26,
+      "kept": false
+    },
+    "washingtonpost.com/nation/2026/12/08/push-give-ai-rights-is-criticized-by-faith-leaders": {
+      "p": 0.53,
+      "kept": false
+    },
+    "apnews.com/article/king-charles-iii-royals-ai-5f2f92509d12c167bd21d9f0964b2625": {
+      "p": 0.05,
+      "kept": false
+    },
+    "nytimes.com/video/opinion/100000011314595/ishiguro-on-sam-altmans-vision-of-the-future.html": {
+      "p": 0.06,
+      "kept": false
+    },
+    "washingtonpost.com/national-security/2026/12/08/nuclear-arms-control-advocates-have-warning-ai-researchers": {
+      "p": 0.07,
+      "kept": false
+    },
+    "washingtonpost.com/technology/2026/12/11/anthropic-pauses-training-next-ai-model-by-six-weeks-over-safety-fears": {
+      "p": 0.08,
+      "kept": false
+    },
+    "washingtonpost.com/ripple/2026/11/24/could-ai-anxiety-be-contagious": {
+      "p": 0.03,
+      "kept": false
+    },
+    "wsj.com/arts-culture/music/o-i-by-peter-gabriel-review-a-marvelous-moody-album-3b5bd4c1": {
+      "p": 0.06,
+      "kept": false
+    },
+    "bloomberg.com/features/2026-ai-companionship-robot-girlfriends": {
+      "p": 0.16,
+      "kept": false
+    },
+    "foxnews.com/live-news/ai-microsoft-safety-regulation-tech-december-9": {
+      "p": 0.05,
+      "kept": false
+    },
+    "cnn.com/2026/12/09/world/video/microsoft-says-ai-is-veering-off-course-in-urgent-new-warning-lcl": {
+      "p": 0.04,
+      "kept": false
+    },
+    "cnn.com/2026/11/29/africa/simbarashe-kundizeza-caine-prize-ai-controversy-cec": {
+      "p": 0.03,
+      "kept": false
+    },
+    "reuters.com/legal/litigation/nobel-laureates-urge-ai-lab-employees-define-limits-ai-development-2026-12-08": {
+      "p": 0.03,
+      "kept": false
+    },
+    "bloomberg.com/news/videos/2026-12-11/microsoft-ai-chief-warns-of-deceptive-ai-video": {
+      "p": 0.04,
+      "kept": false
+    },
+    "foxnews.com/politics/bill-gates-urges-congress-make-ai-its-chief-priority": {
+      "p": 0.03,
+      "kept": false
+    },
+    "cnn.com/2026/12/09/us/video/ac360-ai-agents-are-now-speaking-in-a-secret-language": {
+      "p": 0.04,
+      "kept": false
+    },
+    "bloomberg.com/news/articles/2026-12-10/uk-proposes-framework-for-global-guardrails-on-ai-development": {
+      "p": 0.03,
+      "kept": false
+    },
+    "bloomberg.com/news/videos/2026-12-02/the-ai-accomplice-video": {
+      "p": 0.03,
+      "kept": false
+    },
+    "bloomberg.com/news/articles/2026-12-08/microsoft-seeks-legal-limits-on-most-dangerous-ai-capabilities": {
+      "p": 0.02,
+      "kept": false
+    },
+    "bloomberg.com/technology-ai": {
+      "p": 0.03,
+      "kept": false
+    },
+    "reuters.com/podcasts/can-gdp-survive-ai-age-2026-12-09": {
+      "p": 0.04,
+      "kept": false
+    },
+    "bloomberg.com/professional/insights/artificial-intelligence/building-trustworthy-ai-for-financial-workflows": {
+      "p": 0.02,
+      "kept": false
+    },
+    "bloomberg.com/news/articles/2026-12-10/why-ai-investment-case-still-looks-fragile-despite-openai-anthropic-valuations": {
+      "p": 0.02,
+      "kept": false
+    },
+    "bbc.com/afrique/articles/c3zxjq28z8dwo": {
+      "p": 0.96,
+      "kept": false
+    },
+    "npr.org/2026/11/27/nx-s1-6048713/what-happens-when-ai-models-can-improve-themselves": {
+      "p": 0.07,
+      "kept": false
+    },
+    "bbc.com/news/articles/cxvg21mzypyyo": {
+      "p": 0.09,
+      "kept": false
+    },
+    "theguardian.com/technology/2026/dec/08/nick-clegg-muse-children-ministers-urgent-ai-chatbots-dupe-users": {
+      "p": 0.12,
+      "kept": false
+    },
+    "theguardian.com/technology/2026/dec/04/ai-protests-global-regulation-kill-switch": {
+      "p": 0.16,
+      "kept": false
+    },
+    "theguardian.com/commentisfree/2026/dec/01/the-guardian-view-on-superintelligence-is-ai-becoming-too-big-to-slow-down": {
+      "p": 0.11,
+      "kept": false
+    },
+    "bbc.co.uk/news/articles/cq33gp6jex61o": {
+      "p": 0.05,
+      "kept": false
+    },
+    "theguardian.com/science/2026/nov/29/mathematicians-finding-meaning-amid-ai-solutions": {
+      "p": 0.05,
+      "kept": false
+    },
+    "npr.org/2026/11/25/nx-s1-6054127/ai-could-soon-improve-itself-researchers-say-thats-a-nightmare": {
+      "p": 0.04,
+      "kept": false
+    },
+    "npr.org/2026/12/09/nx-s1-6054167/ai-google-science-chess-chatgpt": {
+      "p": 0.04,
+      "kept": false
+    },
+    "theguardian.com/australia-news/2026/nov/30/hear-the-eerily-human-ai-bots-cold-calling-australians-about-their-super": {
+      "p": 0.04,
+      "kept": false
+    },
+    "bbc.co.uk/programmes/m00353cg": {
+      "p": 0.05,
+      "kept": false
+    },
+    "bbc.com/news/videos/crz6qgj35yjpo": {
+      "p": 0.04,
+      "kept": false
+    },
+    "theatlantic.com/books/2026/12/ai-tolstoy-does-not-want-you-use-ai/689660": {
+      "p": 0.14,
+      "kept": false
+    },
+    "theatlantic.com/technology/2026/12/i-hired-an-ai-wife/689706": {
+      "p": 0.21,
+      "kept": false
+    },
+    "economist.com/interactive/science-and-technology/2023/04/22/large-creative-ai-models-will-transform-how-we-live-and-work": {
+      "p": 0.05,
+      "kept": false
+    },
+    "theatlantic.com/podcasts/2026/12/david-frum-show-erik-brynjolfsson-ai-jobs-shock/689718": {
+      "p": 0.16,
+      "kept": false
+    },
+    "theatlantic.com/technology/2026/12/ai-idea-detector-pangram/689709": {
+      "p": 0.04,
+      "kept": false
+    },
+    "theatlantic.com/technology/2026/07/ai-chatbot-writing-tic-negative-parallelism/687892": {
+      "p": 0.03,
+      "kept": false
+    },
+    "ft.com/content/965076ed-78e9-4ea7-94c6-652ad029d9bd": {
+      "p": 0.06,
+      "kept": false
+    },
+    "wired.com/story/great-the-robots-are-speaking-in-tongues-now": {
+      "p": 0.11,
+      "kept": false
+    },
+    "theverge.com/rss/ai-artificial-intelligence/index.xml": {
+      "p": 0.43,
+      "kept": false
+    },
+    "vox.com/rss/technology/index.xml": {
+      "p": 0.26,
+      "kept": false
+    },
+    "time.com/article/2026/12/01/the-ai-debate-about-human-sovereignty": {
+      "p": 0.07,
+      "kept": false
+    },
+    "time.com/article/2026/11/24/ai-s-frankenstein-moment": {
+      "p": 0.1,
+      "kept": false
+    },
+    "wired.com/story/dont-panic-ai-is-still-too-lazy-to-improve-itself-for-now": {
+      "p": 0.04,
+      "kept": false
+    },
+    "wired.com/story/ai-kids-toys-are-close-to-extinction-this-christmas": {
+      "p": 0.06,
+      "kept": false
+    },
+    "theverge.com/entertainment/1042221/google-my-channel-ai-video-patent": {
+      "p": 0.14,
+      "kept": false
+    },
+    "time.com/article/2026/12/01/we-don-t-know-how-ai-systems-work-mathematics-can-help": {
+      "p": 0.07,
+      "kept": false
+    },
+    "theverge.com/ai-artificial-intelligence/996923/ai-safety-slow-openai-anthropic": {
+      "p": 0.08,
+      "kept": false
+    },
+    "theverge.com/policy/1052098/microsoft-president-brad-smith-ai-safety": {
+      "p": 0.05,
+      "kept": false
+    },
+    "scientificamerican.com/podcast/episode/zachary-masons-fabrications-uses-short-stories-to-explore-the-inner-lives-of-advanced-artificial-intelligence": {
+      "p": 0.6,
+      "kept": true
+    },
+    "nature.com/articles/d41586-026-04006-x": {
+      "p": 0.89,
+      "kept": true
+    },
+    "nature.com/articles/d41586-026-03528-8": {
+      "p": 0.89,
+      "kept": false
+    },
+    "technologyreview.com/2026/12/14/1152838/the-ai-clone-economy": {
+      "p": 0.06,
+      "kept": false
+    },
+    "nature.com/articles/d41586-026-03721-9": {
+      "p": 0.1,
+      "kept": false
+    },
+    "nature.com/articles/d41586-026-04063-2": {
+      "p": 0.06,
+      "kept": false
+    },
+    "bloomberg.com/news/articles/2026-12-09/eu-urges-social-welfare-funding-rethink-as-ai-reshapes-jobs": {
+      "p": 0.03,
+      "kept": false
+    },
+    "npr.org/2026/12/11/nx-s1-6058153/education-civil-rights-artificial-intelligence": {
+      "p": 0.03,
       "kept": false
     }
   }

@@ -1,6 +1,6 @@
 {
   "since": "2020-01-01",
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-15",
   "outlets": [
     "The New York Times",
     "The Washington Post",
@@ -28,6 +28,34 @@
     "Nature"
   ],
   "articles": [
+    {
+      "date": "2026-12-11",
+      "publication": "Scientific American",
+      "headline": "Zachary Mason’s Fabrications uses short stories to explore the inner lives of advanced artificial intelligence",
+      "url": "https://www.scientificamerican.com/podcast/episode/zachary-masons-fabrications-uses-short-stories-to-explore-the-inner-lives-of-advanced-artificial-intelligence/",
+      "foundAt": "2026-12-15"
+    },
+    {
+      "date": "2026-12-10",
+      "publication": "The Washington Post",
+      "headline": "What does it mean for AI to be conscious?",
+      "url": "https://www.washingtonpost.com/ripple/2026/12/10/what-does-it-mean-ai-be-conscious",
+      "foundAt": "2026-12-15"
+    },
+    {
+      "date": "2026-12-09",
+      "publication": "The Washington Post",
+      "headline": "Nick Bostrom: What if AI is already conscious?",
+      "url": "https://www.washingtonpost.com/podcasts/make-it-make-sense/nick-bostrom-todays-ai-may-already-be-conscious",
+      "foundAt": "2026-12-15"
+    },
+    {
+      "date": "2026-12-08",
+      "publication": "Nature",
+      "headline": "We should plan for the possibility of AI suffering",
+      "url": "https://www.nature.com/articles/d41586-026-04006-x",
+      "foundAt": "2026-12-15"
+    },
     {
       "date": "2026-12-05",
       "publication": "Vox",

@@ -31,7 +31,8 @@
       {
         "sentence": "The model held up after about 20 rounds of adversarial searching, but not after 160 or more.",
         "quote": "While the decomposition is somewhat robust to approximately 20 steps of adversarial optimization, it is clearly not at all robust to 160 steps or more.",
-        "url": "https://www.goodfire.com/research/interpreting-lm-parameters"
+        "url": "https://www.goodfire.com/research/interpreting-lm-parameters",
+        "sourceChanged": "2026-12-15"
       },
       {
         "sentence": "The team also edited part of the model by hand, the part that predicts emoticons.",
