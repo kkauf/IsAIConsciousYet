@@ -6,7 +6,7 @@
 name: Pipeline
 on:
   schedule:
-    - cron: "0 6,18 * * *" # 06:00 and 18:00 UTC; the weekly steps run when 7 days have passed (pipeline/state/schedule.json)
+    - cron: "0 6 * * 2,5" # Tue & Fri 06:00 UTC (twice weekly); weekly steps still run every 7 days (pipeline/state/schedule.json)
   workflow_dispatch:
 permissions:
   contents: write
@@ -114,3 +114,12 @@ jobs:
             if [ -f summary.md ]; then echo; echo "---"; echo; cat summary.md; fi
           } > failure.md
           gh issue create --title "Pipeline run failed $(date -u +%F)" --label pipeline-run --assignee "$GITHUB_REPOSITORY_OWNER" --body-file failure.md
+
+      # Report partial failure after preserving successful publications, the ledger and the issue.
+      - name: Fail the check if detection was incomplete
+        if: success()
+        run: |
+          if grep -q '^- Error: detect:' actionable.txt; then
+            echo "::error::Detection incomplete. See the run summary. The next run will retry the window."
+            exit 1
+          fi

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { triage, triageState, planRequests, JEV_LIMITS, knownItems, nameMatch, sameMatch, slugBase } from './detect.mjs';
-import { loadCandidates, loadCases, loadRedirects } from './state.mjs';
+import { loadCandidates, loadCases, loadSeeds, loadRedirects } from './state.mjs';
 
 const cand = (i, len = 300) => ({ title: `Event ${i}`, date: '2026-10-24', operator: 'Lab', description: 'x'.repeat(len), primary_url: `https://e.example/${i}` });
 const item = (kind, i, len = 400) => ({ id: `${kind}:${i}`, kind, slug: `s${i}`, text: 'k'.repeat(len), urls: ['https://a.example', 'https://b.example', 'https://c.example'] });
@@ -110,4 +110,42 @@ test('every candidate of a merged case file maps to its canonical case file (pip
     assert.ok(!cases.some((k) => k.slug === c.seed), `${c.seed} has no case file`);
     assert.equal(nameMatch({ short_name: slugBase(c.seed), operator: c.operator }, cases, redirects)?.slug, c.mergedInto, c.seed);
   }
+});
+
+test('current catalog plus seed growth fits each call, including the case-only choices', async () => {
+  const all = knownItems(loadCases(), loadSeeds(), loadCandidates().candidates, loadRedirects());
+  const known = all.concat(Array.from({ length: 24 }, (_, i) => item('seed', i)));
+  const candidates = Array.from({ length: 6 }, (_, i) => cand(i, 600));
+  const calls = [];
+  const { answers, errors } = await triage(candidates, known, { log: quiet, jevFn: async (step, state, q) => {
+    assert.deepEqual(state.known.filter(k => k.kind !== 'seen').map(k => k.id), known.filter(k => k.kind !== 'seen').map(k => k.id));
+    for (const question of Object.values(q)) {
+      assert.ok(JSON.stringify({ state, question }).length <= JEV_LIMITS.question * JEV_LIMITS.charsPerToken);
+    }
+    return fakeJev(JEV_LIMITS, calls)(step, state, q);
+  } });
+  assert.deepEqual(errors, []);
+  assert.equal(answers.length, 6);
+  assert.ok(calls.length);
+});
+
+test('irreducible state fails locally before sending any request', async () => {
+  let calls = 0;
+  await assert.rejects(triage([cand(0)], [item('case', 0)], {
+    limits: { ...JEV_LIMITS, question: 20 }, jevFn: async () => { calls++; },
+  }), /shared state/);
+  assert.equal(calls, 0);
+});
+
+test('a singleton rejected for length can recover with genuinely smaller state', async () => {
+  const sizes = [];
+  const { errors, answers } = await triage([cand(0)], [item('case', 0, 800)], { log: quiet, jevFn: async (step, state, q) => {
+    sizes.push(JSON.stringify(state).length);
+    if (sizes.length === 1) throw Error('jev 400: max_tokens_exceeded');
+    return fakeJev(JEV_LIMITS, [])(step, state, q);
+  } });
+  assert.deepEqual(errors, []);
+  assert.equal(answers.length, 1);
+  assert.equal(sizes.length, 2);
+  assert.ok(sizes[1] < sizes[0]);
 });
