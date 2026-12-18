@@ -32,6 +32,24 @@ test("homepage leads with the featured disagreement, archive filters, and ends w
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
+test("Anthropic global workspace case renders the interactive Figure 20 signal swap without overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/cases/2026-07-anthropic-global-workspace");
+  await expect(page.getByTestId("workspace-language")).toHaveText("Spanish");
+  await expect(page.getByTestId("workspace-author")).toHaveText("García Márquez");
+  await page.getByRole("button", { name: "Swap signal to French" }).click();
+  await expect(page.getByTestId("workspace-language")).toHaveText("French");
+  await expect(page.getByTestId("workspace-author")).toHaveText("Victor Hugo");
+  await page.getByRole("button", { name: "Restore Spanish signal" }).click();
+  await expect(page.getByTestId("workspace-author")).toHaveText("García Márquez");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/cases/2026-07-anthropic-global-workspace");
+  await expect(page.getByRole("button", { name: "Swap signal to French" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
 for (const c of cases) {
   test(`case file ${c.slug} shows its readings and sources`, async ({ page }) => {
     await page.goto(`/cases/${c.slug}`);

@@ -287,7 +287,7 @@ export default function DoubleTakeHome({
             onClick={() => track("case_open", { slug: featured.slug, source: "settle_cta" })}
             className="min-h-12 px-6 rounded-full border border-[#555960] hover:border-[#a8cefa] text-sm text-bone hover:text-[#a8cefa] inline-flex items-center gap-3 self-start md:self-center shrink-0 transition-colors"
           >
-            Open full case
+            Interactive demo &amp; full case
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M3 12H21M14 5L21 12L14 19" />
             </svg>
