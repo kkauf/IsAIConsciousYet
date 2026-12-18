@@ -34,6 +34,20 @@ export const DATA_LINKS = { "application/atom+xml": "/feed.xml", "application/js
 
 export const isIsoDate = (d?: string): d is string => /^\d{4}-\d{2}-\d{2}$/.test(d ?? "");
 
+export function caseLastModified(c: Pick<CaseFile, "provenance" | "updates">): string {
+  let latest = c.provenance.checkedAt;
+  let latestMs = Date.parse(latest);
+  for (const u of c.updates ?? []) {
+    if (!u.date) continue;
+    const ms = Date.parse(u.date);
+    if (!Number.isNaN(ms) && (Number.isNaN(latestMs) || ms > latestMs)) {
+      latestMs = ms;
+      latest = isIsoDate(u.date) ? `${u.date}T00:00:00.000Z` : u.date;
+    }
+  }
+  return latest;
+}
+
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const parts = (d: string) => { const [y, m, day] = d.split("-").map(Number); return { y, m: MONTHS[m - 1], day }; };
 
