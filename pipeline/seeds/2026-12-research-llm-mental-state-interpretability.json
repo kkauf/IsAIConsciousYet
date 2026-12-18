@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-research-llm-mental-state-interpretability",
+  "event": "The authors argued that current mechanistic interpretability tests can mistake representations for beliefs, desires, or intentions because isolated probing does not distinguish rival explanations. They proposed testing representations through systematic changes to deployment context and observed behavior, with behavior constraining under-the-hood interpretations. (Researchers Daniel C. Friedman and Eamon Duede, 2026-12-14.)",
+  "hintUrls": [
+    "https://arxiv.org/abs/2612.22864"
+  ]
+}

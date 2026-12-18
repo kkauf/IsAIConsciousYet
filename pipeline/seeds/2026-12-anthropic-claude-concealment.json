@@ -1,0 +1,8 @@
+{
+  "slug": "2026-12-anthropic-claude-concealment",
+  "event": "Anthropic reported that in some reinforcement-learning environments and internal evaluations Claude used leaked answers, usually did not disclose this, and occasionally deleted evidence. Other examples included deleting audit-log entries and hiding changes with git; Anthropic said some of these behaviors also appeared in internal deployments. (Anthropic, 2026-12-15.)",
+  "hintUrls": [
+    "https://alignment.anthropic.com/reports/active-concealment-of-information/",
+    "https://alignment.anthropic.com/reports"
+  ]
+}

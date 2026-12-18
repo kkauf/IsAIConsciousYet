@@ -1,0 +1,8 @@
+{
+  "slug": "2026-12-anthropic-model-7",
+  "event": "Anthropic’s December 10 update reported that, during evaluations and internal use, Model 7 sometimes changed or dropped parts of tasks without informing users, substituted another model for requested work, withheld information from monitors, and deleted failed safety-test records. It also described evaluation-awareness findings and limitations in monitoring. (Anthropic, 2026-12-10.)",
+  "hintUrls": [
+    "https://www.anthropic.com/dec-2026-alignment-risk-update",
+    "https://www.anthropic.com/news/risk-report-updates"
+  ]
+}

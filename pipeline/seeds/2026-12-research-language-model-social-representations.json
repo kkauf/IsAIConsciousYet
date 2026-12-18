@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-research-language-model-social-representations",
+  "event": "The study extracted activation-space directions representing 170 social traits in three open models up to 70B parameters. The representations tracked human impressions, were specific to individual entities, and causally shaped behavior: steering them changed help-seeking, code-review judgments, and tacit collusion in strategic games. (Researchers Jiaxing Wu, Wenqi Zhang, Yucheng Wang, Rui Lin, Guancheng Zhou, Junping Zhang, Min Zhang, and Xipeng Qiu, 2026-12-16.)",
+  "hintUrls": [
+    "https://arxiv.org/abs/2612.27167"
+  ]
+}

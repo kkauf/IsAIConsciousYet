@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-research-language-model-welfare",
+  "event": "Researchers compared models’ verbal reports of preferences with choices in virtual navigation and conversation-topic selection, and tested costs, rewards, and eudaimonic-welfare prompts. Stated preferences correlated reliably with behavior across conditions, though results varied by model and changed under perturbations; the authors said they were uncertain whether the methods measure model welfare. (Independent researchers Valen Tagliabue and Leonard Dung, 2026-12-15.)",
+  "hintUrls": [
+    "https://arxiv.org/abs/2509.07961"
+  ]
+}

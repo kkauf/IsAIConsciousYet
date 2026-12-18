@@ -1,0 +1,9 @@
+{
+  "slug": "2026-12-anthropic-natural-language-autoencoders",
+  "event": "Anthropic researchers reported improvements to natural-language autoencoders that integrate activations across multiple tokens and layers, using attention to pool prior context. The approach made explanations more sensitive to textual details and reduced confabulation in internal use. On Qwen3-8B, the improved method outperformed the earlier recipe on most of the reported evaluations for surfacing latent knowledge, detecting misleading hints, and catching fabrications. (Anthropic, 2026-12-11.)",
+  "hintUrls": [
+    "https://transformer-circuits.pub/2026/december-update/index.html",
+    "https://arxiv.org/abs/2611.19507",
+    "https://www.lesswrong.com/posts/MPrF5Smyrkz98vMxB/evaluating-and-improving-natural-language-autoencoders"
+  ]
+}
