@@ -24,6 +24,7 @@ test("homepage leads with the featured disagreement, archive filters, and ends w
   await expect(page.getByRole("button", { name: /^Cases \d+$/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Mentions \d+$/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Yes" })).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(/\bablated\b/i);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -42,6 +43,8 @@ test("Anthropic global workspace case renders the interactive Figure 20 signal s
   await expect(page.getByTestId("workspace-author")).toHaveText("Victor Hugo");
   await page.getByRole("button", { name: "Restore Spanish signal" }).click();
   await expect(page.getByTestId("workspace-author")).toHaveText("García Márquez");
+  await expect(page.locator("body")).toContainText("Capacity competition:");
+  await expect(page.locator("body")).toContainText("how Claude routes information");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -85,7 +88,7 @@ test("machine-readable routes list every case file", async ({ request }) => {
     expect(sitemap).toContain(`/cases/${c.slug}`);
     expect(llms).toContain(`/cases/${c.slug}`);
   }
-  expect(sitemap).toMatch(/\/cases\/2026-07-anthropic-global-workspace<\/loc>\s*<lastmod>2026-10-27/);
+  expect(sitemap).toMatch(/\/cases\/2026-07-anthropic-global-workspace<\/loc>\s*<lastmod>2026-12-18/);
   expect((await request.get("/robots.txt")).ok()).toBe(true);
   expect((await request.get("/opengraph-image")).headers()["content-type"]).toContain("image/png");
 });

@@ -74,9 +74,11 @@ export default function Home() {
           ? fmtDate.format(new Date(`${eleosReading.date}T12:00:00Z`)).replace("Sept", "Sep")
           : fmtDate.format(new Date(`${lead.event.dateStart}T12:00:00Z`)).replace("Sept", "Sep"),
         excerpt: eleosExcerpt,
-        url: eleosReading.url,
+        url: eleosReading.sourceChanged && eleosReading.archivedUrl ? eleosReading.archivedUrl : eleosReading.url,
         linkLabel: eleosReading.partyName.includes("Butlin")
-          ? "Read full commentary (PDF, eleosai.org)"
+          ? eleosReading.sourceChanged && eleosReading.archivedUrl
+            ? "Read full commentary (archived PDF, eleosai.org)"
+            : "Read full commentary (PDF, eleosai.org)"
           : "Read primary source",
         tone: "ice",
       },
@@ -160,7 +162,7 @@ export default function Home() {
         <section
           id="method"
           aria-labelledby="how"
-          className="border-t border-rule py-10 md:py-14 grid gap-5 md:grid-cols-[14rem_1fr] md:gap-8"
+          className="border-t border-rule py-10 md:py-14 grid gap-5 md:grid-cols-[14rem_1fr] md:gap-8 scroll-mt-20"
         >
           <h2 id="how" className="font-serif text-3xl text-bone">How it works</h2>
           <div className="max-w-2xl space-y-4 text-[#c5c7cc] text-base leading-relaxed">
@@ -168,7 +170,7 @@ export default function Home() {
               Is AI Conscious Yet? takes no position on consciousness. Each full case pairs a first-hand account with competing verbatim readings from named researchers and names the evidence that would distinguish them. Goal-directed behavior alone cannot establish consciousness.
             </p>
             <p>
-              Every quote is matched verbatim against its primary URL and linked to the original paper or essay so you can verify context directly. Files are published automatically without human pre-approval; report any misattribution on{" "}
+              Every quote is matched word for word against its original URL and linked to the paper or essay so you can check the context directly. New files are published automatically without human pre-approval. Report any misattribution on{" "}
               <a
                 href="https://github.com/kkauf/IsAIConsciousYet/issues/new"
                 target="_blank"
@@ -187,7 +189,7 @@ export default function Home() {
               .
             </p>
             <p>
-              Independently operated and self-funded by software engineer Konstantin Kaufmann (no AI lab affiliation; host of the archive, not a consciousness researcher). More entries mean more events on record—not higher odds of consciousness.
+              Independently operated and self-funded by software engineer Konstantin Kaufmann, with no AI lab affiliation. More entries mean more events on record, not higher odds of consciousness.
             </p>
             <p className="pt-1 flex flex-wrap gap-x-6 gap-y-2 text-sm">
               <Link href="/why" className="text-[#c9dffa] hover:text-white underline decoration-rule underline-offset-4">

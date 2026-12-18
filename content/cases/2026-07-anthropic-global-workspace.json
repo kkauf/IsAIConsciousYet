@@ -1,6 +1,6 @@
 {
   "slug": "2026-07-anthropic-global-workspace",
-  "title": "Verbalizable Representations Form a Global Workspace in Language Models",
+  "title": "One Swapped Signal Made Claude Call Spanish “French”—While Still Writing Fluent Spanish",
   "status": "published",
   "event": {
     "dateStart": "2026-07-06",
@@ -8,7 +8,7 @@
     "affectedParties": [
       "Anthropic, whose Claude models were studied; no separate harmed party was identified."
     ],
-    "summary": "Anthropic researchers reported that verbalizable representations form a global workspace in large language models. Removing this space hurts complex multi-step reasoning while routine grammar and fluent generation continue unaffected.",
+    "summary": "Anthropic researchers reported evidence of a small set of reportable internal signals that behaves like a shared workspace inside Claude. In a separate test, switching off those signals hurt multi-step reasoning while fluent writing stayed intact.",
     "summaryBasis": [
       {
         "sentence": "Anthropic researchers reported that verbalizable representations form a global workspace in large language models.",
@@ -21,7 +21,7 @@
         "url": "https://eleosai.org/papers/eleos_gwt_commentary_20260706.pdf"
       }
     ],
-    "unaskedBehaviour": "During an evaluation test, the model privately formed internal concepts like fake and fictional without expressing them out loud.",
+    "unaskedBehaviour": "By editing a single internal signal without touching the prompt, researchers separated how Claude reports a language from how it uses it.",
     "primarySources": [
       {
         "url": "https://transformer-circuits.pub/2026/workspace",
@@ -83,7 +83,7 @@
     "self-report"
   ],
   "agencyNote": "Some researchers view these findings as signs of an emergent functional cognitive workspace. Others note that the system lacks a body, recurrent loops, and enduring episodic memory.",
-  "consciousnessNote": "This event is evidence about what the system did. It does not establish or rule out that the system experiences anything. The readings on this page disagree about what the behaviour shows.",
+  "consciousnessNote": "Even if all three tests confirmed a shared workspace, they would show how Claude routes information—not whether Claude feels anything. That question remains open.",
   "readings": [
     {
       "partyName": "Stanislas Dehaene and Lionel Naccache",
@@ -105,7 +105,8 @@
       "archivedUrl": "https://web.archive.org/web/20260716062016/https://eleosai.org/papers/eleos_gwt_commentary_20260706.pdf",
       "date": "2026-07-06",
       "speakerCheck": "pass",
-      "aboutNature": true
+      "aboutNature": true,
+      "sourceChanged": "2026-12-18"
     },
     {
       "partyName": "Anil Seth",
@@ -165,9 +166,9 @@
     }
   ],
   "whatWouldSettleIt": [
-    "Tests for sudden nonlinear ignition during threshold inputs would show whether access matches human conscious processing or continuous activation.",
-    "Audits of attention mechanisms would determine whether the privileged vectors form a cohesive unified stream or separate independent circuits.",
-    "Experiments tracking causal downstream effects would establish whether the internal space actively directs outputs or merely reflects intermediate steps."
+    "Capacity competition: A shared workspace has a tight bottleneck. Adding new items should crowd older ones out of the J-space (Butlin et al., p. 22).",
+    "Abrupt “ignition” vs. smooth blending: Global workspace theory predicts that conscious access crosses a sharp threshold rather than rising smoothly. Checking whether J-space flips abruptly tests that prediction.",
+    "One stream vs. separate shortcuts: Checking how Claude’s attention circuits read these signals can show whether they share one broadcast channel across tasks or rely on separate task-specific shortcuts."
   ],
   "updates": [
     {
@@ -184,12 +185,17 @@
       "date": "2026-10-27",
       "change": "Added a reading (Neel Nanda).",
       "sourceUrl": "https://www-cdn.anthropic.com/files/4zrzovbb/website/cc4be2488d65e54a6ed06492f8968398ddc18ebe.pdf"
+    },
+    {
+      "date": "2026-12-18",
+      "change": "Added the interactive Figure 20 walkthrough, three narrowing tests from the commentaries (including Butlin et al., p. 22), and marked the Eleos PDF link as archived.",
+      "sourceUrl": "https://assets.claude.com/cc4be2488d65e54a6ed06492f8968398ddc18ebe.pdf#page=22"
     }
   ],
   "provenance": {
     "draftedBy": "gemini-3.8-flash",
     "pipelineVersion": "0.3",
     "checkedAt": "2026-10-01T13:14:20.043Z",
-    "humanReviewed": false
+    "humanReviewed": true
   }
 }

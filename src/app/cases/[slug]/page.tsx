@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { allCases, getCase, dateRange, shortDate, isIsoDate, SITE_URL, type Reading, type Source } from "@/lib/cases/load";
+import { allCases, caseLastModified, getCase, dateRange, shortDate, isIsoDate, SITE_URL, type Reading, type Source } from "@/lib/cases/load";
 import SeamEye from "@/components/eye/SeamEye";
 import WorkspaceSwapFigure from "@/components/WorkspaceSwapFigure";
 import { QUESTIONS } from "../../../../pipeline/contract.mjs";
@@ -32,6 +32,41 @@ const ROLE: Record<string, string> = {
 };
 const REPO = "https://github.com/kkauf/IsAIConsciousYet";
 const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
+
+const BUTLIN_P22_URL = "https://assets.claude.com/cc4be2488d65e54a6ed06492f8968398ddc18ebe.pdf#page=22";
+
+function SettleItem({ text }: { text: string }) {
+  const colon = text.indexOf(":");
+  const hasLead = colon > 0 && colon < 48;
+  const lead = hasLead ? text.slice(0, colon + 1) : "";
+  const rest = hasLead ? text.slice(colon + 1) : text;
+  const cite = "(Butlin et al., p. 22)";
+  const citeIdx = rest.indexOf(cite);
+
+  return (
+    <li>
+      {lead && <strong className="font-normal text-bone">{lead}</strong>}
+      {citeIdx >= 0 ? (
+        <>
+          {rest.slice(0, citeIdx)}
+          (
+          <a
+            href={BUTLIN_P22_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#c9dffa] hover:text-white underline decoration-rule underline-offset-4"
+          >
+            Butlin et al., p. 22 ↗
+          </a>
+          )
+          {rest.slice(citeIdx + cite.length)}
+        </>
+      ) : (
+        rest
+      )}
+    </li>
+  );
+}
 
 // Set by the weekly re-check (pipeline/recheck.mjs) when the page is readable but no longer holds the quote.
 function ChangedLine({ archivedUrl, label }: { archivedUrl?: string; label?: string }) {
@@ -90,8 +125,10 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
     citation: c.readings.map((r) => ({ "@type": "CreativeWork", url: r.url, author: { "@type": "Thing", name: r.partyName }, text: r.quote })),
   };
 
+  const isInteractive = c.slug === "2026-07-anthropic-global-workspace";
+
   return (
-    <article className="w-full max-w-6xl mx-auto px-6 pt-12 md:pt-24">
+    <article className={`w-full max-w-6xl mx-auto px-6 ${isInteractive ? "pt-6 md:pt-10" : "pt-12 md:pt-24"}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
       {/* The event */}
@@ -101,10 +138,10 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
           <span className="text-dim"> / </span>
           {dateRange(c.event.dateStart, c.event.dateEnd)}, {c.event.operator}
         </p>
-        <h1 className="prism-text font-serif font-light text-5xl md:text-7xl leading-[1] tracking-tight mt-5">
+        <h1 className={`prism-text font-serif font-light tracking-tight mt-4 ${isInteractive ? "text-3xl md:text-5xl leading-[1.08]" : "text-5xl md:text-7xl leading-[1] mt-5"}`}>
           {c.title}
         </h1>
-        <p className="font-serif text-2xl md:text-3xl leading-snug text-bone/80 mt-8">
+        <p className={`font-serif leading-snug text-bone/80 ${isInteractive ? "text-xl md:text-2xl mt-4" : "text-2xl md:text-3xl mt-8"}`}>
           {c.event.unaskedBehaviour}
         </p>
         {c.tier === "mention" && c.missingCriterion && (
@@ -119,7 +156,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
 
       {/* The disagreement: readings that say what the system is */}
       {nature.length > 0 && (
-        <section aria-labelledby="question" className="mt-20 md:mt-28 border-t border-rule pt-6">
+        <section aria-labelledby="question" className="mt-20 md:mt-28 border-t border-rule pt-6 scroll-mt-20">
           <h2 id="question" className="max-w-3xl text-ash">
             The question this event raises
             <span className="block font-serif text-bone text-3xl md:text-4xl leading-tight mt-8">{question}</span>
@@ -149,7 +186,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
       )}
 
       {/* What happened */}
-      <section aria-labelledby="happened" className="mt-24 border-t border-rule pt-6 grid gap-10 md:grid-cols-[2fr_1fr] md:gap-16">
+      <section aria-labelledby="happened" className="mt-24 border-t border-rule pt-6 grid gap-10 md:grid-cols-[2fr_1fr] md:gap-16 scroll-mt-20">
         <div className="max-w-2xl">
           <h2 id="happened" className="text-ash">What happened</h2>
           <p className="mt-6 font-serif text-xl leading-relaxed text-bone/85">{c.event.summary}</p>
@@ -160,7 +197,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
             {publishers.map(([publisher, docs]) => (
               <li key={publisher}>
                 <span className="text-bone">{publisher}</span>
-                <span className="block text-dim">
+                <span className="block text-[#b5b8bf]">
                   {docs.map((s, i) => (
                     <Fragment key={s.url}>
                       {i > 0 && ", "}
@@ -207,22 +244,36 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
       )}
 
       {/* What would settle it */}
-      <section aria-labelledby="settle" className="mt-24 border-t border-rule pt-6 grid gap-10 md:grid-cols-[2fr_1fr] md:gap-16">
+      <section aria-labelledby="settle" className="mt-24 border-t border-rule pt-6 grid gap-10 md:grid-cols-[2fr_1fr] md:gap-16 scroll-mt-20">
         <div className="max-w-2xl">
-          <h2 id="settle" className="text-ash">What would settle it</h2>
+          <h2 id="settle" className="text-ash">
+            {c.slug === "2026-07-anthropic-global-workspace" ? "Three tests that could narrow it down" : "What would settle it"}
+          </h2>
+          {c.slug === "2026-07-anthropic-global-workspace" && (
+            <p className="mt-4 text-bone/75 leading-relaxed">
+              Commentators on the paper point to three checks that would separate a true shared workspace from a bundle of task-specific shortcuts:
+            </p>
+          )}
           <ul className="mt-6 space-y-5 font-serif text-xl leading-relaxed text-bone/85 list-disc pl-5 marker:text-dim">
-            {c.whatWouldSettleIt.map((w) => <li key={w}>{w}</li>)}
+            {c.whatWouldSettleIt.map((w) => <SettleItem key={w} text={w} />)}
           </ul>
+          {c.slug === "2026-07-anthropic-global-workspace" && (
+            <p className="mt-8 rounded-lg border border-rule bg-bone/[0.03] px-4 py-3.5 text-sm leading-relaxed text-bone/85">
+              <strong className="font-medium text-bone">What stays open:</strong> {c.consciousnessNote}
+            </p>
+          )}
         </div>
         <div className="space-y-8 text-bone/75 leading-relaxed">
           <div>
             <h2 className="text-ash">About agency</h2>
             <p className="mt-2">{c.agencyNote}</p>
           </div>
-          <div>
-            <h2 className="text-ash">About consciousness</h2>
-            <p className="mt-2">{c.consciousnessNote}</p>
-          </div>
+          {c.slug !== "2026-07-anthropic-global-workspace" && (
+            <div>
+              <h2 className="text-ash">About consciousness</h2>
+              <p className="mt-2">{c.consciousnessNote}</p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -242,7 +293,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
       )}
 
       <footer className="mt-24 pt-6 border-t border-rule text-sm text-dim">
-        Drafted by {c.provenance.draftedBy}. Every quote was checked against its source on {shortDate(c.provenance.checkedAt.slice(0, 10))}.{" "}
+        Drafted by {c.provenance.draftedBy}. Every quote was checked against its source (last updated {shortDate(caseLastModified(c).slice(0, 10))}).{" "}
         {c.provenance.humanReviewed ? "" : "No human reviewed this page before publication. "}
         <Link href="/cases" className="underline decoration-rule underline-offset-2 hover:text-bone">How case files are made</Link>
         {". "}

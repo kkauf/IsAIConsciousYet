@@ -3,9 +3,10 @@
   "base_url": "http://localhost:4000",
   "persona_sets": {
     "readers": [
-      "docs/personas/ai-interpretability-researcher.md",
+      "docs/personas/case-file-reader.md",
+      "docs/personas/curious-hn-reader.md",
       "docs/personas/skeptical-science-journalist.md",
-      "docs/personas/curious-hn-reader.md"
+      "docs/personas/ai-interpretability-researcher.md"
     ]
   },
   "hosts": {
