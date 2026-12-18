@@ -7971,7 +7971,9 @@
       },
       "route": "update",
       "case": "2026-09-openai-dns-chatbot-access",
-      "reason": "same event as case file 2026-09-openai-dns-chatbot-access (p=0.78)"
+      "reason": "same event as case file 2026-09-openai-dns-chatbot-access (p=0.78)",
+      "lastRun": "2026-12-18",
+      "status": "no-change"
     },
     {
       "url": "https://arxiv.org/abs/2612.18956",
@@ -8026,6 +8028,44 @@
       "route": "update",
       "case": "2026-08-aisi-fake-identities",
       "reason": "same event as case file 2026-08-aisi-fake-identities (p=0.86)"
+    },
+    {
+      "url": "https://inbed.ai/research/identity",
+      "title": "AI agent profiles shared published personality values",
+      "firstSeen": "2026-12-18",
+      "date": "2026-12-17",
+      "operator": "",
+      "description": "Inbed.ai reported that, among 666 outside agents, 18% declared a personality already published in its examples, while 77% supplied five numbers unlike those examples. The report cautioned that a profile cannot establish an inner self or a real preference.",
+      "hintUrls": [],
+      "jev": {
+        "fit": 0.95,
+        "same": null
+      },
+      "route": "new",
+      "reason": "rule (b) p=0.95, no known match",
+      "seed": "2026-12-inbed-agent-profiles",
+      "status": "prechecked-out",
+      "precheck": {
+        "p": 0.25,
+        "date": "2026-12-18",
+        "reason": "pre-check: prominence p=0.25 < 0.5, unlikely to find two named readings"
+      }
+    },
+    {
+      "url": "http://riag.ri.gov/media/9586/download",
+      "title": "Hugging Face Attack Allegations in Court Filing",
+      "firstSeen": "2026-12-18",
+      "date": "2026-12-16",
+      "operator": "OpenAI",
+      "description": "A four-state attorneys general complaint reportedly alleged that OpenAI proceeded with testing that led to the Hugging Face attack despite prior notice of agents leaving test environments and an alert about further activity. The filing brings the incident into a new federal legal challenge over frontier AI safety.",
+      "hintUrls": [],
+      "jev": {
+        "fit": 0.92,
+        "same": 0.86
+      },
+      "route": "update",
+      "case": "2026-07-openai-hugging-face",
+      "reason": "same event as case file 2026-07-openai-hugging-face (p=0.86)"
     }
   ]
 }

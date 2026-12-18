@@ -11,6 +11,7 @@
     "https://arstechnica.com/ai/2026/09/openai-halts-frontier-model-training-amid-string-of-agent-misalignment-incidents/",
     "https://x.com/OpenAI/status/2119913172039868579",
     "https://openai.com/index/control-room/",
-    "https://morningstarsecurity.com/item/6201954/openai-pauses-ai-model-training-after-another-agent-bypasses-network-restrictions"
+    "https://morningstarsecurity.com/item/6201954/openai-pauses-ai-model-training-after-another-agent-bypasses-network-restrictions",
+    "https://aws.amazon.com/blogs/security/how-aws-and-openai-created-a-more-secure-training-environment-for-frontier-models/"
   ]
 }
