@@ -152,7 +152,7 @@ export default function DoubleTakeHome({
           </h2>
 
           <p className="max-w-[490px] text-[#c2c5cb] text-base md:text-[17px] leading-[1.55]">
-            When Anthropic researchers ablated a verbalizable internal workspace (&ldquo;J-space&rdquo;) in Claude, fluent writing stayed intact while multi-step internal reasoning dropped.{" "}
+            When Anthropic swapped one internal signal inside Claude, it called a Spanish passage &ldquo;French&rdquo;&mdash;while still writing fluent Spanish. Researchers noticed the split resembles a brain&rsquo;s conscious workspace, and disagree on what it means.{" "}
             <a
               href={featured.primaryPaperUrl}
               target="_blank"
@@ -192,9 +192,9 @@ export default function DoubleTakeHome({
             </button>
           </div>
 
-          <p className="mt-5 text-xs text-ash leading-relaxed max-w-[490px]">
-            Takes no position · Quotes checked word for word against primary URLs · Automated case archive operated by Konstantin Kaufmann (
-            <a href="#method" className="underline decoration-rule underline-offset-4 hover:text-bone">
+          <p className="mt-5 text-sm text-[#c2c5cb] leading-relaxed max-w-[490px]">
+            Takes no position · Quotes checked word for word against original sources (
+            <a href="#method" className="text-[#c9dffa] underline decoration-rule underline-offset-4 hover:text-white">
               how files are checked
             </a>
             )
@@ -209,7 +209,7 @@ export default function DoubleTakeHome({
       <section
         id="readings"
         aria-labelledby="readings-heading"
-        className="w-full max-w-6xl mx-auto px-6 border-t border-rule py-10 md:py-14"
+        className="w-full max-w-6xl mx-auto px-6 border-t border-rule py-10 md:py-14 scroll-mt-20"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <h2 id="readings-heading" className="font-serif text-[clamp(30px,3.1vw,46px)] leading-[1.08] tracking-[-0.03em] text-bone">
@@ -277,9 +277,9 @@ export default function DoubleTakeHome({
 
         <div className="border-t border-rule pt-7 pb-3 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div>
-            <div className="text-[11px] tracking-[0.14em] uppercase text-ash">Open empirical test</div>
+            <div className="text-[11px] tracking-[0.14em] uppercase text-ash">What could narrow it down</div>
             <p className="font-serif text-2xl leading-[1.24] max-w-[680px] mt-3 text-bone">
-              Causal downstream experiments: does Claude&rsquo;s J-space actively direct its outputs, or merely reflect intermediate steps happening elsewhere?
+              Three tests could separate one shared workspace from separate shortcuts: whether new items crowd out older ones, whether signals switch on abruptly instead of blending smoothly, and whether they share one stream.
             </p>
           </div>
           <Link
@@ -293,15 +293,15 @@ export default function DoubleTakeHome({
             </svg>
           </Link>
         </div>
-        <p className="text-sm text-ash">
-          That experiment would test how Claude reasons. Whether Claude experiences anything remains open.
+        <p className="mt-2 text-base text-bone/85 max-w-[680px]">
+          Even if all three passed, they would show how Claude routes information&mdash;not whether Claude feels anything. That question remains open.
         </p>
       </section>
 
       <section
         id="archive"
         aria-labelledby="archive-heading"
-        className="w-full max-w-6xl mx-auto px-6 border-t border-rule py-10 md:py-14"
+        className="w-full max-w-6xl mx-auto px-6 border-t border-rule py-10 md:py-14 scroll-mt-20"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-4 mb-6">
           <h2 id="archive-heading" className="font-serif text-[clamp(30px,3.1vw,46px)] leading-[1.08] tracking-[-0.03em] text-bone">

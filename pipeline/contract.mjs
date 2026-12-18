@@ -3,7 +3,7 @@
 
 export const QUESTIONS = {
   'indicators-vs-training': 'Are consciousness indicators measuring the mechanism, or training data about the mechanism?',
-  'substrate': 'Does substrate matter, or is consciousness computational?',
+  'substrate': 'Does a biological body matter, or can computation alone be conscious?',
   'uncertainty-and-control': 'Does telling a model its moral status is uncertain make it less controllable?',
   'bearer-of-status': 'What bears moral status: weights, a running instance, a persona, a memory thread?',
   'self-report': "Can a model's self-report be trusted, and what does training do to it?",

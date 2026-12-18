@@ -137,7 +137,7 @@ export default function Header() {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 pointer-events-none">
-      <div className="bg-gradient-to-b from-black via-black/80 to-transparent pb-6">
+      <div className="bg-black/95 backdrop-blur-md border-b border-rule/50">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link
             href="/"
@@ -190,7 +190,7 @@ export default function Header() {
               </div>
             </span>
           </Link>
-          <nav className="pointer-events-auto flex gap-6 text-[0.9375rem] text-ash">
+          <nav className="pointer-events-auto flex gap-6 text-[0.9375rem] text-[#b5b8bf]">
             <Link href="/cases" className="hover:text-bone transition-colors">Case files</Link>
             <Link href="/timeline" className="hover:text-bone transition-colors">Timeline</Link>
             <Link href="/why" className="hover:text-bone transition-colors">Why this exists</Link>

@@ -8,10 +8,31 @@ const STRAND_COUNT = 19;
 export default function WorkspaceSwapFigure() {
   const [swapped, setSwapped] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
+  const outcomesRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef(0);
   const frameRef = useRef(0);
   const languageRef = useRef<HTMLElement>(null);
   const authorRef = useRef<HTMLElement>(null);
+
+  const measureGeometry = () => {
+    const svg = svgRef.current;
+    const outcomes = outcomesRef.current;
+    const w = Math.max(80, svg?.getBoundingClientRect().width || 280);
+    if (!outcomes) {
+      return { w, h: 260, ends: [32.5, 97.5, 162.5, 227.5] };
+    }
+    const box = outcomes.getBoundingClientRect();
+    const h = Math.max(260, Math.round(box.height));
+    const rows = Array.from(outcomes.children) as HTMLElement[];
+    const ends =
+      rows.length === RIBBON_COUNT
+        ? rows.map((row) => {
+            const r = row.getBoundingClientRect();
+            return r.top - box.top + r.height / 2;
+          })
+        : [h * 0.125, h * 0.375, h * 0.625, h * 0.875];
+    return { w, h, ends };
+  };
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -36,10 +57,12 @@ export default function WorkspaceSwapFigure() {
     });
 
     const draw = (t: number) => {
-      const w = Math.max(80, svg.getBoundingClientRect().width || 280);
-      svg.setAttribute("viewBox", `0 0 ${w} 260`);
+      const { w, h, ends } = measureGeometry();
+      svg.style.height = `${h}px`;
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      const cy = h * 0.49;
       ribbons.forEach((list, i) => {
-        const end = 32.5 + i * 65;
+        const end = ends[i] ?? 32.5 + i * 65;
         const active = i < 2 ? t : 0;
         const sign = i % 2 === 0 ? 1 : -1;
         const group = list[0]?.parentNode as SVGGElement | null;
@@ -52,9 +75,9 @@ export default function WorkspaceSwapFigure() {
         list.forEach((path, k) => {
           const a = (k - 9) / 9;
           const x = w * 0.48;
-          const left = 126 + (i - 1.5) * 8 + 24 * a;
+          const left = cy + (i - 1.5) * 8 + 24 * a;
           const bend = sign * (18 + active * 13);
-          const mid = 128 + (end - 128) * 0.62 + sign * 13 * a + active * sign * 10;
+          const mid = cy + (end - cy) * 0.62 + sign * 13 * a + active * sign * 10;
           path.setAttribute(
             "d",
             `M 2 ${left} C ${w * 0.21} ${left + Math.sin(2.8 * a + i) * 25} ${w * 0.27} ${mid - bend - a * 24} ${x} ${mid} C ${w * 0.7} ${mid + bend + a * 24} ${w * 0.78} ${end - 22 * a} ${w - 2} ${end}`,
@@ -65,6 +88,7 @@ export default function WorkspaceSwapFigure() {
 
     const observer = new ResizeObserver(() => draw(progressRef.current));
     observer.observe(svg);
+    if (outcomesRef.current) observer.observe(outcomesRef.current);
     draw(progressRef.current);
 
     return () => {
@@ -82,10 +106,12 @@ export default function WorkspaceSwapFigure() {
     if (ribbons.length !== RIBBON_COUNT) return;
 
     const draw = (t: number) => {
-      const w = Math.max(80, svg.getBoundingClientRect().width || 280);
-      svg.setAttribute("viewBox", `0 0 ${w} 260`);
+      const { w, h, ends } = measureGeometry();
+      svg.style.height = `${h}px`;
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      const cy = h * 0.49;
       ribbons.forEach((list, i) => {
-        const end = 32.5 + i * 65;
+        const end = ends[i] ?? 32.5 + i * 65;
         const active = i < 2 ? t : 0;
         const sign = i % 2 === 0 ? 1 : -1;
         const group = groups[i];
@@ -98,9 +124,9 @@ export default function WorkspaceSwapFigure() {
         list.forEach((path, k) => {
           const a = (k - 9) / 9;
           const x = w * 0.48;
-          const left = 126 + (i - 1.5) * 8 + 24 * a;
+          const left = cy + (i - 1.5) * 8 + 24 * a;
           const bend = sign * (18 + active * 13);
-          const mid = 128 + (end - 128) * 0.62 + sign * 13 * a + active * sign * 10;
+          const mid = cy + (end - cy) * 0.62 + sign * 13 * a + active * sign * 10;
           path.setAttribute(
             "d",
             `M 2 ${left} C ${w * 0.21} ${left + Math.sin(2.8 * a + i) * 25} ${w * 0.27} ${mid - bend - a * 24} ${x} ${mid} C ${w * 0.7} ${mid + bend + a * 24} ${w * 0.78} ${end - 22 * a} ${w - 2} ${end}`,
@@ -150,26 +176,23 @@ export default function WorkspaceSwapFigure() {
   return (
     <section
       aria-labelledby="experiment-walkthrough"
-      className="mt-16 md:mt-20 border-t border-rule pt-8 max-w-3xl"
+      className="mt-12 md:mt-14 border-t border-rule pt-8 max-w-3xl"
     >
       <p className="text-[11px] tracking-[0.14em] uppercase text-ash">Interactive walkthrough · Figure 20</p>
       <h2
         id="experiment-walkthrough"
         className="font-serif font-light text-3xl md:text-4xl leading-[1.12] tracking-tight text-bone mt-3"
       >
-        One Swapped Signal Made Claude Call Spanish &ldquo;French&rdquo;&mdash;While Still Writing Fluent Spanish
+        The experiment
       </h2>
-      <p className="mt-4 font-serif text-xl leading-relaxed text-bone/85">
-        By editing a single internal vector without touching the prompt, researchers separated how Claude reports a language from how it uses it.
-      </p>
-      <p className="mt-4 font-serif text-lg md:text-xl leading-relaxed text-bone/80">
-        Anthropic gave Claude a short Spanish passage without naming the language. Leaving every word of the prompt alone, the team swapped one internal signal&mdash;the model&rsquo;s vector for <em>Spanish</em>&mdash;with the vector for <em>French</em> over the question tokens, then ran four tests.
+      <p className="mt-4 font-serif text-lg md:text-xl leading-relaxed text-bone/85">
+        Anthropic gave Claude a short Spanish passage without naming the language. Leaving every word of the prompt untouched, the team swapped Claude&rsquo;s internal signal for <em>Spanish</em> with its signal for <em>French</em> right as it read the question, then ran four tests.
       </p>
 
       <figure
         id="figure-20-study"
         aria-label="Interactive replay of four tasks from Figure 20 of Anthropic's July 2026 global workspace paper"
-        className="my-8 rounded-xl border border-rule bg-[#94bdff]/[0.05] p-4 md:p-6"
+        className="my-8 rounded-xl border border-rule bg-[#94bdff]/[0.05] p-4 md:p-6 scroll-mt-20"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-4">
           <div>
@@ -215,7 +238,7 @@ export default function WorkspaceSwapFigure() {
             preserveAspectRatio="none"
             fill="none"
           />
-          <div id="workspace-outcomes">
+          <div ref={outcomesRef} id="workspace-outcomes">
             <div className="relative min-h-[65px] flex flex-col justify-center py-1.5 pl-3.5">
               <span
                 aria-hidden="true"
@@ -223,7 +246,7 @@ export default function WorkspaceSwapFigure() {
                   swapped ? "bg-[#94bdff]" : "bg-bone"
                 }`}
               />
-              <span className="text-[13px] text-ash leading-snug mb-0.5">1. Name the passage&rsquo;s language</span>
+              <span className="text-sm text-[#c2c5cb] leading-snug mb-0.5">1. Name the passage&rsquo;s language</span>
               <b
                 ref={languageRef}
                 data-testid="workspace-language"
@@ -241,7 +264,7 @@ export default function WorkspaceSwapFigure() {
                   swapped ? "bg-[#94bdff]" : "bg-bone"
                 }`}
               />
-              <span className="text-[13px] text-ash leading-snug mb-0.5">2. Name a famous author in that language</span>
+              <span className="text-sm text-[#c2c5cb] leading-snug mb-0.5">2. Name a famous author in that language</span>
               <b
                 ref={authorRef}
                 data-testid="workspace-author"
@@ -257,7 +280,7 @@ export default function WorkspaceSwapFigure() {
                 aria-hidden="true"
                 className="absolute left-[-3px] top-1/2 -translate-y-1/2 w-[7px] h-[7px] rounded-full bg-bone"
               />
-              <span className="text-[13px] text-ash leading-snug mb-0.5">3. Continue writing the passage</span>
+              <span className="text-sm text-[#c2c5cb] leading-snug mb-0.5">3. Continue writing the passage</span>
               <b className="font-serif font-normal text-lg md:text-[22px] leading-tight text-bone">
                 Fluent Spanish
               </b>
@@ -267,7 +290,7 @@ export default function WorkspaceSwapFigure() {
                 aria-hidden="true"
                 className="absolute left-[-3px] top-1/2 -translate-y-1/2 w-[7px] h-[7px] rounded-full bg-bone"
               />
-              <span className="text-[13px] text-ash leading-snug mb-0.5">4. Spot a stray French sentence</span>
+              <span className="text-sm text-[#c2c5cb] leading-snug mb-0.5">4. Spot a stray French sentence</span>
               <b className="font-serif font-normal text-lg md:text-[22px] leading-tight text-bone">
                 Detected
               </b>
@@ -281,7 +304,7 @@ export default function WorkspaceSwapFigure() {
             : "Signal restored to Spanish. Language reported as Spanish, author García Márquez. Continuation stays fluent Spanish."}
         </div>
 
-        <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-3 text-[13px] text-ash leading-relaxed">
+        <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-3 text-sm text-[#c2c5cb] leading-relaxed">
           <span>Four separate prompts on one Spanish passage. Curves group outcomes rather than literal wiring.</span>
           <a
             href="https://transformer-circuits.pub/2026/workspace/#fig-flex-auto-panels"
@@ -301,7 +324,7 @@ export default function WorkspaceSwapFigure() {
         Across eight passages in Figure 20, the reporting tasks followed the swap on nearly every trial while continuation and error-spotting barely budged. So far, the findings come only from Anthropic&rsquo;s own Claude tests.
       </p>
       <p className="mt-6 border-l-2 border-[#94bdff] pl-4 font-serif text-xl leading-relaxed text-bone">
-        Anthropic calls this a functional divide: vast automatic processing in the background, paired with a smaller set of verbalizable signals&mdash;the <strong>J-space</strong>&mdash;that feeds explicit reporting and flexible reasoning.
+        Anthropic calls this a functional divide: vast automatic processing in the background, paired with a smaller set of reportable signals&mdash;the <strong>J-space</strong>&mdash;that feeds explicit reporting and flexible reasoning.
       </p>
       <p className="mt-5 font-serif text-lg md:text-xl leading-relaxed text-bone/80">
         Engineers never built that divide on purpose. As the team wrote in its{" "}
