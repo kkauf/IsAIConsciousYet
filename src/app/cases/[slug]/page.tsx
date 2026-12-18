@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { allCases, getCase, dateRange, shortDate, isIsoDate, SITE_URL, type Reading, type Source } from "@/lib/cases/load";
 import SeamEye from "@/components/eye/SeamEye";
+import WorkspaceSwapFigure from "@/components/WorkspaceSwapFigure";
 import { QUESTIONS } from "../../../../pipeline/contract.mjs";
 
 export const dynamicParams = false;
@@ -112,6 +113,9 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
           </p>
         )}
       </header>
+
+      {/* Interactive Figure 20 walkthrough for the Anthropic global workspace case */}
+      {c.slug === "2026-07-anthropic-global-workspace" && <WorkspaceSwapFigure />}
 
       {/* The disagreement: readings that say what the system is */}
       {nature.length > 0 && (
