@@ -40,7 +40,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 393, height: 852 
     await hero.getByRole("button", { name: "The question", exact: true }).click();
     await expect.poll(() => hero.locator('[data-copy="3"]').evaluate((e) => Number(getComputedStyle(e).opacity))).toBe(1);
     await hero.getByRole("link", { name: "Look at what happens" }).click();
-    await expect(page.getByRole("heading", { name: "The latest case file", exact: true })).toBeInViewport();
+    await expect(page.getByRole("heading", { name: "Does Claude have an inner life?" })).toBeInViewport();
   });
 }
 
@@ -76,7 +76,7 @@ test("the renderer stops when the story is off screen", async ({ page }) => {
     } });
   });
   await hero.getByRole("button", { name: "A response", exact: true }).click();
-  await page.getByRole("heading", { name: "The latest case file", exact: true }).scrollIntoViewIfNeeded();
+  await page.getByRole("heading", { name: "Does Claude have an inner life?" }).scrollIntoViewIfNeeded();
   await expect(hero.locator("canvas")).not.toBeInViewport();
   const frames = await canvas.getAttribute("data-draws");
   await page.waitForTimeout(800);

@@ -15,11 +15,21 @@ test("the prism decodes for a reader who has spent time here, and starts at zero
   await expect.poll(() => page.evaluate(() => parseFloat(document.documentElement.style.getPropertyValue("--spectrum")))).toBeGreaterThan(0.9);
 });
 
-test("homepage leads with the latest case file and ends with the vote", async ({ page }) => {
+test("homepage leads with the featured disagreement, archive filters, and ends with the vote", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Is AI Conscious Yet?");
-  await expect(page.getByRole("heading", { name: "The latest case file" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Does Claude have an inner life?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Two readings of the same finding" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Cases \d+$/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Mentions \d+$/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Yes" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Does Claude have an inner life?" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 for (const c of cases) {
