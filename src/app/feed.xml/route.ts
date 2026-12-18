@@ -1,20 +1,22 @@
-import { allCases, SITE_URL } from "@/lib/cases/load";
+import { allCases, caseLastModified, SITE_URL } from "@/lib/cases/load";
 
 export const dynamic = "force-static";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-// Atom feed of case files, newest check first.
+// Atom feed of case files, newest modification first.
 export function GET() {
-  const cases = allCases().sort((a, b) => b.provenance.checkedAt.localeCompare(a.provenance.checkedAt));
-  const entries = cases.map((c) => {
+  const cases = allCases()
+    .map((c) => ({ c, updated: caseLastModified(c) }))
+    .sort((a, b) => b.updated.localeCompare(a.updated));
+  const entries = cases.map(({ c, updated }) => {
     const url = `${SITE_URL}/cases/${c.slug}`;
     return [
       "  <entry>",
       `    <title>${esc(c.title)}</title>`,
       `    <link href="${url}"/>`,
       `    <id>${url}</id>`,
-      `    <updated>${c.provenance.checkedAt}</updated>`,
+      `    <updated>${updated}</updated>`,
       `    <summary>${esc(c.event.unaskedBehaviour)}</summary>`,
       "  </entry>",
     ].join("\n");
@@ -27,7 +29,7 @@ export function GET() {
     `  <link href="${SITE_URL}/"/>`,
     `  <link rel="self" href="${SITE_URL}/feed.xml"/>`,
     `  <id>${SITE_URL}/</id>`,
-    `  <updated>${cases[0]?.provenance.checkedAt ?? new Date().toISOString()}</updated>`,
+    `  <updated>${cases[0]?.updated ?? new Date().toISOString()}</updated>`,
     "  <author><name>Is AI Conscious Yet?</name></author>",
     ...entries,
     "</feed>",

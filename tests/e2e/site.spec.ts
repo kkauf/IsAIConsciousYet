@@ -67,6 +67,7 @@ test("machine-readable routes list every case file", async ({ request }) => {
     expect(sitemap).toContain(`/cases/${c.slug}`);
     expect(llms).toContain(`/cases/${c.slug}`);
   }
+  expect(sitemap).toMatch(/\/cases\/2026-07-anthropic-global-workspace<\/loc>\s*<lastmod>2026-10-27/);
   expect((await request.get("/robots.txt")).ok()).toBe(true);
   expect((await request.get("/opengraph-image")).headers()["content-type"]).toContain("image/png");
 });
