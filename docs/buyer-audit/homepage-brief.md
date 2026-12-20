@@ -9,7 +9,7 @@ A reader arriving from search, a newsletter, or a shared link immediately sees o
 - Base: 3d1e9f5
 
 ## Target buyers
-- Curious general press readers → persona: case-file-reader → source: AGENTS.md § Concept & docs/personas/case-file-reader.md
+- Curious general press readers → persona: case-file-reader → source: AGENTS.md § Concept & Brain persona `case-file-reader` (Kaufmann Earth — Buyer Personas)
 - Curious technical and Hacker News readers → persona: curious-hn-reader → source: EARTH-2671 Scope §1, 2026-12-12
 - Skeptical science and technology journalists → persona: skeptical-science-journalist → source: EARTH-2671 Scope §1, 2026-12-12
 - AI interpretability and safety researchers → persona: ai-interpretability-researcher → source: EARTH-2671 Scope §1, 2026-12-12
