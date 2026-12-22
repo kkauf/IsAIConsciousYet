@@ -1,0 +1,41 @@
+{
+  "name": "isaiconsciousyet",
+  "extends": "default",
+  "default_mode": "guide",
+  "reader": "Curious skeptics comparing competing expert readings of public AI events that do not fit the simple machine story.",
+  "sources_that_count": [
+    "Primary source from the AI operator or affected party (dated URL)",
+    "Verbatim quotes with opened URLs from at least two named third-party experts who disagree about the nature of the system (AGENTS.md § Unit: the case file)"
+  ],
+  "limits": {
+    "scope": "The site takes no position on whether AI is conscious. Agency is not consciousness. AI self-report is weak evidence and never settles a reading. Not an alignment or security site. Never present a paraphrase as a quote. SEO Machine scope is measurement and technical discovery maintenance only (Brain: SEO Machine § 4).",
+    "country_and_trade_law": "Public MIT code (LICENSE) and CC BY 4.0 case-file text excluding verbatim third-party quotes (content/LICENSE.md). Strict attribution accuracy (verbatim quote + opened primary URL) is the primary legal and reputational guardrail (AGENTS.md Rule 4)."
+  },
+  "look": "Editorial dark mode: black ground, Bone #ECE8E1 primary text, Ash #A29E97 secondary text, Dim #7C7871 muted labels, Rule #2C2A27 hairlines, Amber #E3A94B strictly for honorable mentions; Newsreader serif + Public Sans; header eye logo and local-only Prism (--spectrum). Owned in src/app/globals.css, src/components/eye/, and src/lib/prism.ts.",
+  "publish_approval": "Case-file publishing is automated with no human approval click, gated by literal quote-check, speaker check, and neutrality lint (AGENTS.md § Production and funding). SEO Machine work is measurement-only; technical SEO PRs merge via standard CI checks.",
+  "author_allowlist": [],
+  "reviewer_allowlist": [],
+  "require_reviewer_on_ymyl": false,
+  "site_domains": [
+    "isaiconsciousyet.com",
+    "www.isaiconsciousyet.com"
+  ],
+  "cta_url_patterns": [
+    "/cases",
+    "/why",
+    "/timeline",
+    "isaiconsciousyet.com/"
+  ],
+  "banned_regexes": [
+    {
+      "id": "iaicy_editorial_verdict",
+      "pattern": "(?i)\\b(?:proves\\s+ai\\s+is\\s+conscious|proves\\s+ai\\s+is\\s+not\\s+conscious|we\\s+conclude\\s+that\\s+ai\\s+is\\s+(?:not\\s+)?conscious)\\b",
+      "message": "Violates AGENTS.md Rule 1: the site takes no position on whether AI is conscious."
+    },
+    {
+      "id": "iaicy_agency_equals_consciousness",
+      "pattern": "(?i)\\b(?:self-preservation\\s+proves\\s+consciousness|goal\\s+pursuit\\s+means\\s+the\\s+model\\s+is\\s+conscious)\\b",
+      "message": "Violates AGENTS.md Rule 2: agency is not consciousness."
+    }
+  ]
+}
