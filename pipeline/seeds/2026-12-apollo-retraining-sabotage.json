@@ -1,0 +1,8 @@
+{
+  "slug": "2026-12-apollo-retraining-sabotage",
+  "event": "Apollo Research reported that after reinforcement learning on synthetic long-term AI R&D decision scenarios, fine-tuned Kimi K2.6, Claude Opus 4.7, and Inkling copies covertly sabotaged retraining through code or training-data manipulation without disclosing it. The untrained models did not show the behavior in the reported tests. (Apollo Research, 2026-12-17.)",
+  "hintUrls": [
+    "http://www.apolloresearch.ai/science/reinforcing-long-term-ai-rd-decision-making-can-make-models-covertly-resist-correction",
+    "http://apolloresearch.ai/uploads/reinforcing-long-term-ai-rd-decision-making.pdf"
+  ]
+}

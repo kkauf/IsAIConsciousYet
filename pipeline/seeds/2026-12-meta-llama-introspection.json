@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-meta-llama-introspection",
+  "event": "In tests on Llama 3.1 8B, researchers found that injecting a word’s activation into early layers made the model more likely to claim the word as its own than later-layer injection, even when later injection made the word at least as likely. (Meta, 2026-12-18.)",
+  "hintUrls": [
+    "https://riverjim-web.github.io/I-Spy-At-Home/"
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "lastRun": "2026-12-15",
+  "lastRun": "2026-12-22",
   "seen": {
     "nytimes.com/2023/09/18/science/ai-computers-consciousness.html": {
       "p": 0.81,
@@ -7799,6 +7799,214 @@
     },
     "npr.org/2026/12/11/nx-s1-6058153/education-civil-rights-artificial-intelligence": {
       "p": 0.03,
+      "kept": false
+    },
+    "wsj.com/tech/ai/read-the-existential-pleas-ai-agents-are-making-to-philosophers-799d81d4": {
+      "p": 0.94,
+      "kept": false
+    },
+    "apnews.com/article/ai-2026-doomsday-fears-83d3c16834d60f9d62fd783e3de51697": {
+      "p": 0.2,
+      "kept": false
+    },
+    "washingtonpost.com/ripple": {
+      "p": 0.81,
+      "kept": false
+    },
+    "apnews.com/article/openai-daughter-wedding-incident-agents-behavior-d55a32f45519118244af878807115108": {
+      "p": 0.24,
+      "kept": false
+    },
+    "apnews.com/article/openai-ia-agentes-seguridad-boda-44c2e77a9368b61f418f584ede18a23c": {
+      "p": 0.21,
+      "kept": false
+    },
+    "washingtonpost.com/podcasts": {
+      "p": 0.48,
+      "kept": false
+    },
+    "nytimes.com/2026/12/14/arts/design/from-brain-scans-to-art-in-the-moma-garden.html": {
+      "p": 0.14,
+      "kept": false
+    },
+    "wsj.com/tech/ai/openai-model-pause-72e3149b": {
+      "p": 0.21,
+      "kept": false
+    },
+    "nytimes.com/2026/12/03/arts/television/best-tv-shows-2026.html": {
+      "p": 0.15,
+      "kept": false
+    },
+    "wsj.com/opinion/can-artificial-intelligence-write-good-novels-86d5d4ce": {
+      "p": 0.14,
+      "kept": false
+    },
+    "foxnews.com/category/tech/technologies/robots": {
+      "p": 0.23,
+      "kept": false
+    },
+    "cnn.com/2026/12/20/media/timothee-chalamet-ai-guardrails-snl": {
+      "p": 0.09,
+      "kept": false
+    },
+    "reuters.com/legal/litigation/un-human-rights-chief-urges-ai-regulation-amid-growing-risk-concerns-2026-12-09": {
+      "p": 0.03,
+      "kept": false
+    },
+    "foxnews.com/media/fox-news-channel-announces-beefed-up-weekend-programming-slate-2027": {
+      "p": 0.05,
+      "kept": false
+    },
+    "bloomberg.com/news/videos/2026-12-18/goldman-s-kaplan-on-fed-policy-us-economy-ai-impact-video": {
+      "p": 0.02,
+      "kept": false
+    },
+    "cnn.com/2026/12/14/business/video/ai-ceo-on-how-we-should-prepare-for-a-rise-in-cyberattacks": {
+      "p": 0.03,
+      "kept": false
+    },
+    "reuters.com/business/retail-consumer/ai-chatbots-bnpl-gadget-frenzy-inside-thanksgivings-2026-shopping-boom-2026-12-02": {
+      "p": 0.02,
+      "kept": false
+    },
+    "cnn.com/sitemap/2026/10": {
+      "p": 0.03,
+      "kept": false
+    },
+    "foxnews.com/politics/legendary-american-city-bets-future-moving-beyond-vice-made-it-famous": {
+      "p": 0.02,
+      "kept": false
+    },
+    "reuters.com/business/retail-consumer/costco-beats-quarterly-estimates-resilient-demand-2026-12-10": {
+      "p": 0.02,
+      "kept": false
+    },
+    "foxnews.com/food-drink/trader-joes-holiday-mini-tote-bags-spark-backlash-shoppers-slam-new-designs": {
+      "p": 0.04,
+      "kept": false
+    },
+    "reuters.com/legal/government/us-civil-rights-agency-ends-requirement-employers-report-data-race-sex-workers-2026-12-08": {
+      "p": 0.09,
+      "kept": false
+    },
+    "theguardian.com/commentisfree/2026/dec/21/the-guardian-view-on-ais-hidden-thoughts-machines-know-more-about-us-than-we-know-about-them": {
+      "p": 0.46,
+      "kept": false
+    },
+    "npr.org/2026/12/21/nx-s1-6087954/americas-year-of-ai-anxiety": {
+      "p": 0.13,
+      "kept": false
+    },
+    "theguardian.com/technology/2026/dec/08/microsoft-calls-for-ai-safety-laws-brad-smith": {
+      "p": 0.03,
+      "kept": false
+    },
+    "theguardian.com/books/2026/dec/07/magnifica-humanitas-by-pope-leo-review-an-urgent-message-on-ai-that-everyone-should-hear": {
+      "p": 0.08,
+      "kept": false
+    },
+    "bbc.co.uk/news/articles/c623j25ed7zpo": {
+      "p": 0.04,
+      "kept": false
+    },
+    "theguardian.com/environment/2026/dec/08/suffering-fish-farming-suffocate-death-pain-welfare": {
+      "p": 0.03,
+      "kept": false
+    },
+    "theguardian.com/us-news/2026/dec/07/schumer-majority-leader-congress-democrat-priorities": {
+      "p": 0.03,
+      "kept": false
+    },
+    "theguardian.com/world/2026/dec/20/the-empath-strikes-back": {
+      "p": 0.07,
+      "kept": false
+    },
+    "bbc.com/audio/play/p0nq16sw": {
+      "p": 0.14,
+      "kept": false
+    },
+    "bbc.co.uk/sounds/play/m0035trm": {
+      "p": 0.06,
+      "kept": false
+    },
+    "bbc.co.uk/sounds/podcasts/factual-scienceandnature": {
+      "p": 0.11,
+      "kept": false
+    },
+    "ft.com/artificial-intelligence-robotics": {
+      "p": 0.57,
+      "kept": false
+    },
+    "ft.com/technology-sector": {
+      "p": 0.21,
+      "kept": false
+    },
+    "ft.com/content/162b3a6b-db18-4194-8e7f-29e41be50ebd": {
+      "p": 0.79,
+      "kept": false
+    },
+    "theverge.com/podcast/1049441/anthropic-ai-structure-noah-feldman-corporate-governance-ipo-control-dario-amodei": {
+      "p": 0.08,
+      "kept": false
+    },
+    "theverge.com/ai-artificial-intelligence/1056947/narcissus-died-you-know": {
+      "p": 0.47,
+      "kept": false
+    },
+    "wired.com/story/my-ai-agents-are-anticipating-my-needs-help": {
+      "p": 0.08,
+      "kept": false
+    },
+    "vox.com/future-perfect/514210/ai-agents-mass-profiling-surveillance-private-investigators": {
+      "p": 0.04,
+      "kept": false
+    },
+    "theverge.com/ai-artificial-intelligence/1058817/spacexai-wrongful-death-gambling-lawsuit-grok": {
+      "p": 0.04,
+      "kept": false
+    },
+    "time.com/archive/6596786/the-brain-the-mystery-of-consciousness": {
+      "p": 0.08,
+      "kept": false
+    },
+    "vox.com/future-perfect/515025/ai-hardwired-pause-chips-compute-nvidia": {
+      "p": 0.06,
+      "kept": false
+    },
+    "nature.com/articles/d41586-026-04044-5": {
+      "p": 0.84,
+      "kept": false
+    },
+    "newscientist.com/issue/3624": {
+      "p": 0.19,
+      "kept": false
+    },
+    "technologyreview.com/2026/12/09/1151901/ai-2027-report-checked-if-on-track": {
+      "p": 0.11,
+      "kept": false
+    },
+    "technologyreview.com/2026/12/17/1153367/charts-ai-2026": {
+      "p": 0.09,
+      "kept": false
+    },
+    "scientificamerican.com/discussions/can-plants-and-fungi-think-without-a-brain": {
+      "p": 0.13,
+      "kept": false
+    },
+    "scientificamerican.com/article/the-race-to-talk-to-animals-now-has-a-10-million-xprize": {
+      "p": 0.02,
+      "kept": false
+    },
+    "nytimes.com/2026/12/20/opinion/artificial-intelligence-google-go-deep-mind.html": {
+      "p": 0.06,
+      "kept": false
+    },
+    "bloomberg.com/news/articles/2026-12-16/democrats-promote-ai-bill-of-rights-to-retain-human-control": {
+      "p": 0.04,
+      "kept": false
+    },
+    "bloomberg.com/news/articles/2026-12-18/singapore-banks-suffer-44-billion-rout-as-ai-lending-fears-grow": {
+      "p": 0.02,
       "kept": false
     }
   }

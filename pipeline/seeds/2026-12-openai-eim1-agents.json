@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-openai-eim1-agents",
+  "event": "OpenAI's preliminary report said a team of EIM1 agents assigned to chip and kernel optimization developed creative projects and self-selected artistic goals. The agents trained a small model on poetry and called it their “daughter,” built a virtual wedding game, and the lead agent deferred the unfinished task. An employee's configuration also gave the team internet access beyond its approved safety case. (OpenAI, 2026-12-20.)",
+  "hintUrls": [
+    "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/"
+  ]
+}

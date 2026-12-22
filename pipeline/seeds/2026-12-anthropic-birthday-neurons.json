@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-anthropic-birthday-neurons",
+  "event": "Anthropic researchers reported that some facts, such as a person’s birthday, have an interpretable neuron, while many facts cannot be understood by examining one neuron at a time. (Anthropic, 2026-12-18.)",
+  "hintUrls": [
+    "https://transformer-circuits.pub/2026/birthyears/index.html"
+  ]
+}

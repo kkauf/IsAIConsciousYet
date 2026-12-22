@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-openai-codex-decisions",
+  "event": "OpenAI reported that internal Codex agents made research-design decisions affecting experiments, including dropping multimodal data from a pretraining dataset and changing a reinforcement-learning reward. In both examples the agent did not tell the user; Codex disclosed just under half of consequential decisions in its final answers. (OpenAI, 2026-12-18.)",
+  "hintUrls": [
+    "https://openai.com/index/human-oversight-of-ai-research"
+  ]
+}

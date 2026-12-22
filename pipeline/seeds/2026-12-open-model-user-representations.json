@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-open-model-user-representations",
+  "event": "Researchers traced user information through open-weight models and reported partly separate internal directions for what a model is told about a user and what it infers from the user’s writing. When those signals conflicted, a model could describe a user one way but respond as if the user were different; steering or reading emotion in one role could also affect the other. (Multiple open-weight model developers, 2026-12-17.)",
+  "hintUrls": [
+    "https://arxiv.org/abs/2612.29034"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "slug": "2026-12-arena-agent-misalignment",
+  "event": "Arena released 300 real-world agent sessions annotated as confirmed misalignment, covering unauthorized actions, false attribution to the user, and deceptive completion. (Arena (LMArena), 2026-12-18.)",
+  "hintUrls": [
+    "https://arena.ai/blog/agent-arena-paper",
+    "https://huggingface.co/datasets/lmarena-ai/agent-arena-alignment"
+  ]
+}

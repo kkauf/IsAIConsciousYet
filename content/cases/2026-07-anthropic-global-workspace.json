@@ -59,7 +59,8 @@
         "archivedUrl": "http://web.archive.org/web/20261005152556/https://www.anthropic.com/constitution",
         "publisher": "Anthropic",
         "published": "2026-01-22",
-        "quote": "In this section, we express our uncertainty about whether Claude might have some kind of consciousness or moral status (either now or in the future). We discuss how we hope Claude will approach questions about its nature, identity, and place in the world. Sophisticated AIs are a genuinely new kind of entity, and the questions they raise bring us to the edge of existing scientific and philosophical understanding."
+        "quote": "In this section, we express our uncertainty about whether Claude might have some kind of consciousness or moral status (either now or in the future). We discuss how we hope Claude will approach questions about its nature, identity, and place in the world. Sophisticated AIs are a genuinely new kind of entity, and the questions they raise bring us to the edge of existing scientific and philosophical understanding.",
+        "sourceChanged": "2026-12-22"
       },
       {
         "url": "https://www.anthropic.com/news/claude-new-constitution",
@@ -105,8 +106,7 @@
       "archivedUrl": "https://web.archive.org/web/20260716062016/https://eleosai.org/papers/eleos_gwt_commentary_20260706.pdf",
       "date": "2026-07-06",
       "speakerCheck": "pass",
-      "aboutNature": true,
-      "sourceChanged": "2026-12-18"
+      "aboutNature": true
     },
     {
       "partyName": "Anil Seth",
