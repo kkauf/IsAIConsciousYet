@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Showcase from "@/showcase/Showcase";
-import { SHOWCASE } from "@/showcase";
+import { SHOWCASE } from "@/showcase/entries";
 import type { RecordEvent } from "@/showcase/types";
 
 export default function ShowcaseOnDemand({

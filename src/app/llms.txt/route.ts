@@ -1,4 +1,5 @@
 import { allCases, dateRange, SITE_URL } from "@/lib/cases/load";
+import { SHOWCASE } from "@/showcase/entries";
 
 export const dynamic = "force-static";
 
@@ -20,6 +21,12 @@ export function GET() {
     `- One case file as JSON: ${SITE_URL}/cases/<slug>.json`,
     `- [Atom feed of new case files](${SITE_URL}/feed.xml)`,
     `- [Timeline](${SITE_URL}/timeline): articles in 24 major publications about whether AI could be conscious, month by month since 2020, with the case files. Data: ${"https://github.com/kkauf/IsAIConsciousYet/blob/main/content/coverage.json"}`,
+    "",
+    "## Films",
+    "",
+    "One film per AI model, each written and animated in code by the model from the same prompt. They are artworks about the question, not evidence.",
+    "",
+    ...SHOWCASE.map((e) => `- [${e.title}, by ${e.model} (${e.maker})](${SITE_URL}/films/${e.slug}): ${e.about}`),
     "",
     "## About",
     "",

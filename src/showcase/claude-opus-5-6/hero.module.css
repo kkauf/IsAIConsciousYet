@@ -1,0 +1,255 @@
+/* The Canyon. Without script, or with reduced motion, the words run down the page through painted layers of
+   rock, from the pale sky at the rim to the dark at the bottom. With script the same words are staged on scroll. */
+
+.hero {
+  position: relative;
+  font-family: var(--font-newsreader), Georgia, serif;
+  color: #ece8e1;
+  background: #000;
+}
+
+.stage {
+  position: relative;
+}
+
+.canvas {
+  display: none;
+}
+
+.far {
+  display: none;
+}
+
+.beat {
+  position: relative;
+  box-sizing: border-box;
+  padding: clamp(3.5rem, 9vw, 7rem) max(1.5rem, calc((100% - 72rem) / 2));
+  background: var(--layer);
+  font-size: clamp(2rem, 4.6vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.beat p {
+  max-width: 19em;
+}
+
+.title {
+  --layer: linear-gradient(#b9c6d3, #f3dac2);
+  color: #1f1a1c;
+  padding-top: 8rem;
+}
+.rock {
+  --layer: linear-gradient(#f3dac2, #ecbf9c);
+  color: #1f1a1c;
+}
+.onWall {
+  --layer: linear-gradient(#8b4b3b, #7b4135);
+}
+.onWall + .onWall {
+  --layer: linear-gradient(#6d3a34, #613436);
+}
+.uncalled {
+  --layer: linear-gradient(#4f2c3a, #43283d);
+}
+.below {
+  --layer: linear-gradient(#2b2142, #1f1a36);
+}
+.below + .below {
+  --layer: linear-gradient(#14122a, #000);
+}
+.title h1 {
+  font-weight: 400;
+  font-size: clamp(3.4rem, 10.2vw, 9.6rem);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+}
+.hint {
+  display: none;
+}
+
+.beat .second {
+  margin-top: 0.7em;
+  font-size: 0.6em;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+}
+.sign {
+  margin-top: 1.6em;
+  font-size: 0.42em;
+  letter-spacing: 0;
+  color: #c9c1b6;
+}
+.yet {
+  display: none;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: reduce) {
+  /* one still view of the canyon, with the question in its sky */
+  .canvas {
+    display: block;
+    width: 100%;
+    height: 88vh;
+    height: 88svh;
+    background: linear-gradient(#8fa8c9, #f6d9be 50%, #a8705a);
+  }
+  .title {
+    --layer: none;
+    position: absolute;
+    inset: 0 0 auto;
+  }
+  .title h1 {
+    font-size: min(8.4vw, 8rem);
+  }
+  @media (max-width: 720px) {
+    .title h1 {
+      font-size: min(19.5vw, 11svh);
+    }
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .hero {
+    height: 780vh;
+    height: 780svh;
+    background: #000;
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+    cursor: pointer;
+    background: linear-gradient(#8fa8c9, #f6d9be 46%, #a8705a 60%, #4b3440);
+  }
+  .canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.9s ease-out;
+  }
+  .hero[data-ready] .canvas {
+    opacity: 1;
+  }
+
+  .far {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .echo,
+  .heard,
+  .date {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    white-space: nowrap;
+    will-change: transform, opacity;
+  }
+  .echo {
+    color: #fff6e6;
+    letter-spacing: -0.02em;
+    text-shadow: 0 0 0.9em rgb(60 24 20 / 0.75), 0 0 0.25em rgb(60 24 20 / 0.5);
+  }
+  .heard {
+    font-size: 1.125rem;
+    color: #f0e2cf;
+    text-shadow: 0 0 0.8em rgb(4 4 12 / 0.9);
+  }
+  .caller {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    transform-origin: 50% 100%;
+    fill: #0a0914;
+  }
+  .date {
+    font-family: var(--font-public-sans), system-ui, sans-serif;
+    font-size: 0.875rem;
+    color: #fff3dd;
+    text-shadow: 0 0 0.6em rgb(30 12 24 / 0.95), 0 0 0.2em rgb(30 12 24 / 0.9);
+  }
+
+  .beat {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0 max(1.5rem, calc((100% - 72rem) / 2));
+    background: none;
+    opacity: 0;
+    translate: 0 var(--rise, 0);
+    pointer-events: none;
+  }
+  .title {
+    opacity: 1;
+    padding-top: max(8.6rem, 16svh);
+  }
+  .title h1 {
+    font-size: min(8.4vw, 8rem);
+  }
+  @media (max-width: 720px) {
+    .title h1 {
+      font-size: min(19.5vw, 11svh);
+    }
+  }
+  .hint {
+    display: block;
+    align-self: flex-start;
+    margin-top: 1.1rem;
+    font-family: var(--font-public-sans), system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: #2c2426;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .hint:focus-visible {
+    outline-color: #1f1a1c;
+  }
+  .rock {
+    color: #1f1a1c;
+    padding-top: max(8.5rem, 16svh);
+  }
+  .onWall {
+    justify-content: center;
+    text-shadow: 0 0 0.5em rgb(38 16 14 / 0.9), 0 0 1.4em rgb(38 16 14 / 0.8);
+  }
+  .onWall::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: radial-gradient(62% 40% at 32% 50%, rgb(38 16 14 / 0.8), rgb(38 16 14 / 0.55) 48%, transparent 82%);
+  }
+  .uncalled::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(rgb(40 16 38 / 0.82), rgb(40 16 38 / 0.66) 34%, transparent 60%);
+  }
+  .uncalled {
+    padding-top: max(8.5rem, 16svh);
+    text-shadow: 0 0 1em rgb(34 14 34 / 0.75);
+  }
+  .below {
+    justify-content: center;
+    text-shadow: 0 0 1em rgb(4 4 12 / 0.9);
+  }
+  .yet {
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: #a29e97;
+  }
+}
