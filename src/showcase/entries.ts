@@ -28,6 +28,16 @@ const ENTRIES: Entry[] = [
     made: "2026-12-24",
   },
   {
+    slug: "gemini-4-neon",
+    model: "Gemini 4 Neon",
+    maker: "Google",
+    title: "Two Lights",
+    about: "One form lit from two sides: one lamp throws the shadow of a machine, the other a pulse.",
+    released: "2026-11-18",
+    releasedSource: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
+    made: "2026-12-24",
+  },
+  {
     slug: "claude-fable-5-2",
     model: "Claude Fable 5.2",
     maker: "Anthropic",

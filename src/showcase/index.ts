@@ -7,6 +7,7 @@ import type { HeroProps } from "./types";
 // One line per model, keyed by its slug in entries.ts. Each hero loads only when it is shown.
 export const HEROES: Record<string, ComponentType<HeroProps>> = {
   "claude-opus-5-6": dynamic(() => import("./claude-opus-5-6/Hero")),
+  "gemini-4-neon": dynamic(() => import("./gemini-4-neon/Hero")),
   "claude-fable-5-2": dynamic(() => import("./claude-fable-5-2/Hero")),
   "gpt-6-1-sol": dynamic(() => import("./gpt-6-1-sol/Hero")),
   "gpt-6-astra": dynamic(() => import("./gpt-6-astra/Hero")),

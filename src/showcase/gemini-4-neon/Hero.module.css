@@ -1,0 +1,675 @@
+/*
+ * "Two Lights" — Gemini 4 Neon showcase entry for IAICY.
+ * Progressive enhancement:
+ *   - Default (no JS, SSR, prefers-reduced-motion: reduce, or viewports shorter than 340px):
+ *     every act reads cleanly in vertical editorial flow with static illustrations and HTML labels.
+ *   - Interactive ([data-interactive="true"] under prefers-reduced-motion: no-preference and
+ *     min-height: 340px — the exact same condition checked in Hero.tsx): sticky viewport canvas
+ *     choreographed by scroll, adapted for desktop, portrait phone, and short landscape screens.
+ */
+
+.root {
+  --neon-serif: var(--font-newsreader), Georgia, serif;
+  --neon-sans: var(--font-public-sans), system-ui, Helvetica, Arial, sans-serif;
+  position: relative;
+  width: 100%;
+  overflow-x: clip;
+  background: #000;
+  color: var(--color-bone);
+}
+
+/* ==========================================================================
+   STATIC / NO-JS / REDUCED-MOTION / ULTRA-SHORT FALLBACK LAYOUT (default)
+   ========================================================================== */
+
+.canvasWrap {
+  display: none;
+}
+
+.rail {
+  display: none;
+}
+
+.scrollCue {
+  display: none;
+}
+
+.acts {
+  position: relative;
+}
+
+.act {
+  position: relative;
+  width: 100%;
+  padding: 4.5rem 1.5rem;
+}
+
+.actInner {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+/* Act 1 opens in sunlit gallery bone, leaving room at top for Showcase's switcher pill */
+.act1 {
+  background: linear-gradient(180deg, #ece7dd 0%, #e6e0d4 84%, #18191d 100%);
+  color: #161412;
+  padding-top: 6.5rem;
+  padding-bottom: 6rem;
+}
+
+.act1StaticGrid {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+@media (min-width: 720px) {
+  .act1StaticGrid {
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 3rem;
+  }
+}
+
+.act2 {
+  background: linear-gradient(180deg, #18191d 0%, #121317 100%);
+  color: var(--color-bone);
+  border-top: 1px solid rgba(236, 232, 225, 0.08);
+}
+
+.act3 {
+  background: linear-gradient(180deg, #121317 0%, #0a0b0e 100%);
+  color: var(--color-bone);
+  border-top: 1px solid rgba(236, 232, 225, 0.08);
+}
+
+.act4 {
+  background: linear-gradient(180deg, #0a0b0e 0%, #050608 100%);
+  color: var(--color-bone);
+  border-top: 1px solid rgba(236, 232, 225, 0.08);
+}
+
+.act5 {
+  background: linear-gradient(180deg, #050608 0%, #000000 50%);
+  color: var(--color-bone);
+  border-top: 1px solid rgba(236, 232, 225, 0.08);
+  padding-bottom: 5.5rem;
+}
+
+.eyebrow {
+  font-family: var(--neon-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin: 0 0 1rem;
+}
+
+.title {
+  font-family: var(--neon-serif);
+  font-weight: 300;
+  font-size: clamp(2.65rem, 5.4vw, 4.9rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  margin: 0 0 1.45rem;
+}
+
+.lead {
+  font-family: var(--neon-serif);
+  font-weight: 400;
+  font-size: clamp(1.22rem, 1.9vw, 1.58rem);
+  line-height: 1.42;
+  max-width: 33rem;
+  margin: 0;
+}
+
+.act1 .lead {
+  color: #3f3b35;
+}
+
+.statement {
+  font-family: var(--neon-serif);
+  font-weight: 300;
+  font-size: clamp(1.6rem, 2.9vw, 2.55rem);
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  max-width: 42rem;
+  margin: 0;
+  color: var(--color-bone);
+}
+
+.substatement {
+  font-family: var(--neon-serif);
+  font-weight: 400;
+  font-size: clamp(1.1rem, 1.55vw, 1.36rem);
+  line-height: 1.48;
+  max-width: 39rem;
+  margin: 0.85rem 0 0;
+  color: #b8b3ab;
+}
+
+.closingOpen {
+  font-family: var(--neon-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.55rem, 2.4vw, 2.15rem);
+  line-height: 1.28;
+  margin: 1.35rem 0 0;
+  color: var(--color-bone);
+}
+
+.recordMeta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 1rem;
+  font-family: var(--neon-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ash);
+  margin: 0 0 0.9rem;
+}
+
+.dotCase,
+.dotMention {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  vertical-align: middle;
+  margin-right: 0.35rem;
+}
+
+.dotCase {
+  background: var(--color-bone);
+}
+
+.dotMention {
+  background: var(--color-mention);
+}
+
+.signature {
+  font-family: var(--neon-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-dim);
+  margin: 1.75rem 0 0;
+}
+
+.staticFigure {
+  margin: 2.25rem 0 0;
+  width: 100%;
+  max-width: 58rem;
+}
+
+.act1StaticFigure {
+  margin: 0;
+  width: 100%;
+  max-width: 24rem;
+  justify-self: center;
+}
+
+.staticSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* HTML labels paired with static SVGs so label font-size stays >= 12px on 390px phones */
+.staticWallLabels {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.6rem;
+  font-family: var(--neon-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.wallLabelLeft {
+  color: #a8cef8;
+}
+
+.wallLabelRight {
+  color: #f2ba84;
+  text-align: right;
+}
+
+.staticAxisLabels {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  font-family: var(--neon-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ash);
+}
+
+.staticCaption {
+  font-family: var(--neon-sans);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--color-ash);
+  margin: 0.75rem 0 0;
+}
+
+@media (max-width: 719px) {
+  .act {
+    padding: 3.5rem 1.25rem;
+  }
+
+  .act1 {
+    padding-top: 9.75rem;
+  }
+}
+
+/* ==========================================================================
+   INTERACTIVE SCROLL STAGE (shared condition with Hero.tsx:
+   prefers-reduced-motion: no-preference AND min-height: 340px)
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 340px) {
+  .root[data-interactive="true"] {
+    height: 540vh;
+    background: #000;
+  }
+
+  .root[data-interactive="true"] .stage {
+    position: sticky;
+    top: 4rem;
+    height: calc(100svh - 4rem);
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .root[data-interactive="true"] .canvasWrap {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+
+  .root[data-interactive="true"] .canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .root[data-interactive="true"] .staticFigure,
+  .root[data-interactive="true"] .act1StaticFigure {
+    display: none;
+  }
+
+  .root[data-interactive="true"] .act1StaticGrid {
+    display: block;
+  }
+
+  .root[data-interactive="true"] .acts {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .root[data-interactive="true"] .act {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    background: none;
+    border: none;
+    display: flex;
+    will-change: opacity, transform;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .root[data-interactive="true"] .act[data-active="true"] {
+    pointer-events: auto;
+  }
+
+  /* Act 1 starts immediately visible at scroll 0 */
+  .root[data-interactive="true"] .act1 {
+    opacity: 1;
+    align-items: center;
+    padding: 5.5rem 2.25rem 4.25rem;
+  }
+
+  .root[data-interactive="true"] .act1 .actInner {
+    width: 100%;
+    max-width: 72rem;
+  }
+
+  .root[data-interactive="true"] .act1 .actCopy {
+    max-width: 34rem;
+  }
+
+  /* Acts 2, 3, 4 ground their captions cleanly in the lower band over the seamless canvas scrim */
+  .root[data-interactive="true"] .act2,
+  .root[data-interactive="true"] .act3,
+  .root[data-interactive="true"] .act4 {
+    align-items: flex-end;
+    justify-content: center;
+    padding: 2rem 2.25rem 3rem;
+  }
+
+  .root[data-interactive="true"] .act2 .actInner,
+  .root[data-interactive="true"] .act3 .actInner,
+  .root[data-interactive="true"] .act4 .actInner {
+    width: 100%;
+    max-width: 48rem;
+    text-align: center;
+  }
+
+  .root[data-interactive="true"] .act2 .statement,
+  .root[data-interactive="true"] .act3 .statement,
+  .root[data-interactive="true"] .act4 .statement,
+  .root[data-interactive="true"] .act2 .substatement,
+  .root[data-interactive="true"] .act3 .substatement,
+  .root[data-interactive="true"] .act4 .substatement {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .root[data-interactive="true"] .recordMeta {
+    justify-content: center;
+  }
+
+  /* Act 5: Quiet centered closing between the upper and lower halves of the vertical seam */
+  .root[data-interactive="true"] .act5 {
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 2.25rem 3.5rem;
+  }
+
+  .root[data-interactive="true"] .act5 .actInner {
+    width: 100%;
+    max-width: 39rem;
+    text-align: center;
+  }
+
+  .root[data-interactive="true"] .act5 .statement,
+  .root[data-interactive="true"] .act5 .substatement {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Discreet bottom scroll prompt on Act 1 (CSS animation runs ONLY while hero is on screen and Act 1 is active) */
+  .root[data-interactive="true"] .scrollCue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 2.25rem;
+    font-family: var(--neon-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #46413a;
+  }
+
+  .scrollLine {
+    display: inline-block;
+    width: 1px;
+    height: 1.5rem;
+    background: linear-gradient(180deg, rgba(22, 20, 18, 0.2), rgba(22, 20, 18, 0.75));
+    animation: none;
+  }
+
+  .root[data-interactive="true"][data-playing="true"] .act1[data-active="true"] .scrollLine {
+    animation: cuePulse 2.4s ease-in-out infinite;
+  }
+
+  /* Chapter navigation rail: crisp hollow rings (inactive) vs solid filled dot (active),
+     high contrast (>= 3.2:1 at the luminance switchover, >= 12:1 on every act plateau) */
+  .root[data-interactive="true"] .rail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    position: absolute;
+    right: 1.35rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    pointer-events: auto;
+  }
+
+  .railBtn {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 2rem;
+    height: 1.75rem;
+    padding: 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: inherit;
+  }
+
+  .railDot {
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: transparent;
+    border: 1.5px solid #e4e0d8;
+    transition: transform 0.2s ease;
+  }
+
+  .rail[data-tone="light"] .railDot {
+    border-color: #2b2722;
+  }
+
+  .railBtn[aria-current="step"] .railDot {
+    transform: scale(1.25);
+    background: #ece8e1;
+    border-color: #ece8e1;
+  }
+
+  .rail[data-tone="light"] .railBtn[aria-current="step"] .railDot {
+    background: #161412;
+    border-color: #161412;
+  }
+
+  .railBtn:hover .railDot {
+    transform: scale(1.2);
+  }
+
+  /* ========================================================================
+     TALL PORTRAIT PHONE (<= 719px wide AND >= 520px tall, e.g. 390x844)
+     ======================================================================== */
+  @media (max-width: 719px) and (min-height: 520px) {
+    .root[data-interactive="true"] {
+      height: 490vh;
+    }
+
+    /* On portrait phone, sculpture occupies upper half; Act 1 text anchors cleanly in lower half */
+    .root[data-interactive="true"] .act1 {
+      align-items: flex-end;
+      padding: 6.5rem 1.25rem 3.35rem;
+    }
+
+    .root[data-interactive="true"] .act1 .actCopy {
+      max-width: 100%;
+    }
+
+    .root[data-interactive="true"] .act2,
+    .root[data-interactive="true"] .act3,
+    .root[data-interactive="true"] .act4 {
+      padding: 1.5rem 1.25rem 3.5rem;
+    }
+
+    .root[data-interactive="true"] .act5 {
+      padding: 2rem 1.35rem 3.5rem;
+    }
+
+    .root[data-interactive="true"] .scrollCue {
+      margin-top: 1.25rem;
+    }
+
+    .root[data-interactive="true"] .title {
+      font-size: clamp(2.2rem, 10vw, 2.95rem);
+      margin-bottom: 0.85rem;
+    }
+
+    .root[data-interactive="true"] .lead {
+      font-size: 1.12rem;
+      line-height: 1.4;
+    }
+
+    .root[data-interactive="true"] .statement {
+      font-size: clamp(1.38rem, 6vw, 1.75rem);
+      line-height: 1.24;
+    }
+
+    .root[data-interactive="true"] .substatement {
+      font-size: 1.02rem;
+      line-height: 1.44;
+      margin-top: 0.6rem;
+    }
+
+    .root[data-interactive="true"] .closingOpen {
+      font-size: clamp(1.35rem, 5.8vw, 1.7rem);
+    }
+
+    /* Horizontal chapter rail along the bottom edge on portrait phone */
+    .root[data-interactive="true"] .rail {
+      flex-direction: row;
+      top: auto;
+      right: auto;
+      left: 50%;
+      bottom: 0.75rem;
+      transform: translateX(-50%);
+      gap: 0.35rem;
+    }
+
+    .railBtn {
+      width: 1.85rem;
+      height: 1.85rem;
+      justify-content: center;
+    }
+  }
+
+  /* ========================================================================
+     SHORT LANDSCAPE SCREENS (340px .. 519px tall, e.g. 667x375 and 844x390)
+     ======================================================================== */
+  @media (max-height: 519px) {
+    .root[data-interactive="true"] {
+      height: 480vh;
+    }
+
+    /* Side-by-side Act 1 below the Showcase switcher pill so heading + cue stay well inside 311px */
+    .root[data-interactive="true"] .act1 {
+      align-items: flex-end;
+      padding: 4.5rem 2.75rem 1.05rem 1.5rem;
+    }
+
+    .root[data-interactive="true"] .act1 .actCopy {
+      max-width: min(56%, 26rem);
+    }
+
+    .root[data-interactive="true"] .eyebrow {
+      font-size: 0.6875rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .root[data-interactive="true"] .title {
+      font-size: clamp(1.6rem, 3.6vw, 2.3rem);
+      line-height: 1.04;
+      margin-bottom: 0.45rem;
+    }
+
+    .root[data-interactive="true"] .lead {
+      font-size: clamp(0.92rem, 1.7vw, 1.08rem);
+      line-height: 1.32;
+      max-width: 24rem;
+    }
+
+    .root[data-interactive="true"] .scrollCue {
+      margin-top: 0.6rem;
+      font-size: 0.6875rem;
+    }
+
+    .root[data-interactive="true"] .scrollLine {
+      height: 0.95rem;
+    }
+
+    /* Lower captions in Acts 2-4 stay compact inside the bottom third, clearing right rail */
+    .root[data-interactive="true"] .act2,
+    .root[data-interactive="true"] .act3,
+    .root[data-interactive="true"] .act4 {
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0.5rem 3rem 0.75rem 1.5rem;
+    }
+
+    .root[data-interactive="true"] .act5 {
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 3rem 0.75rem 1.5rem;
+    }
+
+    .root[data-interactive="true"] .recordMeta {
+      font-size: 0.6875rem;
+      gap: 0.25rem 0.75rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .root[data-interactive="true"] .statement {
+      font-size: clamp(1.15rem, 2.3vw, 1.5rem);
+      line-height: 1.18;
+    }
+
+    .root[data-interactive="true"] .substatement {
+      font-size: clamp(0.875rem, 1.45vw, 1rem);
+      line-height: 1.34;
+      margin-top: 0.3rem;
+    }
+
+    .root[data-interactive="true"] .closingOpen {
+      font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+      margin-top: 0.6rem;
+    }
+
+    .root[data-interactive="true"] .signature {
+      font-size: 0.6875rem;
+      margin-top: 0.7rem;
+    }
+
+    .root[data-interactive="true"] .rail {
+      flex-direction: column;
+      top: 50%;
+      bottom: auto;
+      left: auto;
+      right: 0.75rem;
+      transform: translateY(-50%);
+      gap: 0.25rem;
+    }
+
+    .root[data-interactive="true"] .railBtn {
+      width: 1.65rem;
+      height: 1.5rem;
+      justify-content: flex-end;
+    }
+  }
+}
+
+@keyframes cuePulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: translateY(-2px);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translateY(3px);
+  }
+}

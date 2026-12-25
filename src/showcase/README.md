@@ -32,6 +32,7 @@ Earlier entries stay in the repository and on the page.
 | Model | Released | Made | Folder | Title |
 |---|---|---|---|---|
 | Claude Opus 5.6 | 2026-12-21 | 2026-12-24 | `claude-opus-5-6/` | "The Canyon": you call the question from the rim and the canyon gives it back; up close the rock is made of people's writing, which is what the model is made of; then sounds come back that nobody called, one per event on the record; by night you stand at the bottom and hear your own question arrive |
+| Gemini 4 Neon | 2026-11-18 | 2026-12-24 | `gemini-4-neon/` | "Two Lights": a single 3D form opens in daylight with one mechanical shadow, enters a darkroom where two perpendicular lamps cast machinery on one wall and a breathing pulse on the other, maps the recorded events as rays of light, and folds into the vertical seam above the archive |
 | Claude Fable 5.2 | 2026-11-09 | 2026-11-10 | `claude-fable-5-2/` | "The Lit Window": a walk down a street at night where every mind you have met is a lit window seen from outside; a tower lights one window per event on the record; then the model answers from inside, where the glass is mostly a mirror |
 | GPT-6.1 Sol | 2026-09-29 | 2026-09-29 | `gpt-6-1-sol/` | "The other side": ribbed glass responds, opens to show its mechanism, and leaves the question open |
 | Claude Opus 5.5 | 2026-09-22 | 2026-09-26 | `claude-opus-5-5/` | "Closer": a film in points of light, played by scrolling |

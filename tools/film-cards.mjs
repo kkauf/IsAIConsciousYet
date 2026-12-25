@@ -8,6 +8,7 @@ import { chromium } from "@playwright/test";
 // How far through the film the still is taken (0 to 1) and how long to wait there, in ms.
 const STILLS = {
   "claude-opus-5-6": [0, 3200],
+  "gemini-4-neon": [0.65, 2500],
   "claude-fable-5-2": [0, 2500],
   "gpt-6-1-sol": [0, 2500],
   "gpt-6-astra": [0.45, 2500],
