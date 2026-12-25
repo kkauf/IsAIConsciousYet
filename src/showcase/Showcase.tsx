@@ -19,7 +19,7 @@ export default function Showcase({ events, since, now, slug }: { events: RecordE
     <div className="relative bg-black">
       {/* Dark backing, so the switcher reads on any hero, light or dark */}
       <nav aria-label="Showcase versions" className="absolute inset-x-0 top-4 z-10 mx-auto w-full max-w-6xl px-6 text-sm text-ash">
-        <div className="inline-flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-full bg-black/85 px-3 py-1.5 backdrop-blur">
+        <div className="inline-flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-2xl bg-black/85 px-4 py-1.5 backdrop-blur">
           <a href="#showcase" className="hover:text-bone">Showcase</a>
           <ul className="flex flex-wrap gap-x-3 gap-y-1">
             {SHOWCASE.map((e) => (
