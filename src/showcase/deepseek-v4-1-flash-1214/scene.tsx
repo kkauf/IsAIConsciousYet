@@ -59,6 +59,22 @@ const STILL_FLAKES = Array.from({ length: 96 }, () => {
   return { x, y, r: 0.8 + R() * 1.8, o: nearLamp ? 0.45 + R() * 0.4 : 0.2 + R() * 0.4, warm: nearLamp };
 });
 
+// Clapboard lines drawn as two plain paths instead of a repeating pattern fill: same look, far less work
+// for a software rasterizer.
+const SIDING_DARK: string[] = [];
+const SIDING_LIGHT: string[] = [];
+for (let y = 180; y < 790; y += 13) {
+  const inset = y < 396 ? ((396 - y) * 280) / 232 : 0;
+  const xl = 440 + inset;
+  const xr = 1000 - inset;
+  if (xr - xl < 12) continue;
+  const f = (n: number) => n.toFixed(1);
+  SIDING_DARK.push(`M ${f(xl)} ${y}.2 H ${f(xr)}`);
+  if (y > 184) SIDING_LIGHT.push(`M ${f(xl)} ${y - 1.4} H ${f(xr)}`);
+}
+const SIDING_DARK_D = SIDING_DARK.join(" ");
+const SIDING_LIGHT_D = SIDING_LIGHT.join(" ");
+
 function Curtains({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
   return (
     <>
@@ -95,7 +111,7 @@ function Window({
   children?: React.ReactNode;
 }) {
   return (
-    <g>
+    <g data-node={`win-${id}`}>
       <ellipse
         data-x={`bloom-${id}`}
         cx={x + w / 2}
@@ -104,7 +120,6 @@ function Window({
         ry={h * 1.6}
         fill="url(#dsWinBloom)"
         opacity={still ? 0.56 : 0}
-        style={{ mixBlendMode: "screen" }}
       />
       <rect x={x - 9} y={y - 9} width={w + 18} height={h + 18} fill="#2b3a54" />
       <rect x={x - 3} y={y - 3} width={w + 6} height={h + 6} fill="#0b1320" />
@@ -188,11 +203,6 @@ export const Scene = memo(function Scene({
           <stop offset="0.45" stopColor="#a8c2e4" stopOpacity="0.13" />
           <stop offset="1" stopColor="#a8c2e4" stopOpacity="0" />
         </radialGradient>
-        <pattern id="dsSiding" width="14" height="13" patternUnits="userSpaceOnUse">
-          <rect width="14" height="13" fill="none" />
-          <line x1="0" y1="12.2" x2="14" y2="12.2" stroke="#0a1220" strokeWidth="1.5" opacity="0.6" />
-          <line x1="0" y1="10.8" x2="14" y2="10.8" stroke="#2a3d5a" strokeWidth="0.8" opacity="0.28" />
-        </pattern>
         <linearGradient id="dsGlassDark" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#0e1d31" />
           <stop offset="1" stopColor="#081120" />
@@ -280,9 +290,6 @@ export const Scene = memo(function Scene({
           <stop offset="0.7" stopColor="#ffa95c" stopOpacity="0.13" />
           <stop offset="1" stopColor="#ffa95c" stopOpacity="0" />
         </radialGradient>
-        <clipPath id="dsFacadeClip">
-          <path d="M 440 790 L 440 396 L 720 164 L 1000 396 L 1000 790 Z" />
-        </clipPath>
         <clipPath id="dsLeafGlassClip">
           <rect x="673" y="620" width="94" height="54" />
         </clipPath>
@@ -291,7 +298,7 @@ export const Scene = memo(function Scene({
       {/* ---- SKY ---- */}
       <rect x="-700" y="-900" width="2900" height="1940" fill="url(#dsSky)" />
       <ellipse cx="720" cy="560" rx="860" ry="330" fill="url(#dsHorizon)" />
-      <g data-x="moon" opacity={still ? 1 : 1}>
+      <g data-x="moon" data-node="moon" opacity={still ? 1 : 1}>
         <circle cx="1030" cy="128" r="104" fill="url(#dsMoonGlow)" />
         <circle cx="1030" cy="128" r="22" fill="#e8eef7" opacity="0.92" />
         <circle cx="1023" cy="122" r="4.5" fill="#c9d5e8" opacity="0.55" />
@@ -361,7 +368,8 @@ export const Scene = memo(function Scene({
       <g>
         {/* facade */}
         <path d="M 440 790 L 440 396 L 720 164 L 1000 396 L 1000 790 Z" fill="#101a2b" />
-        <rect x="440" y="164" width="560" height="626" fill="url(#dsSiding)" clipPath="url(#dsFacadeClip)" />
+        <path d={SIDING_DARK_D} fill="none" stroke="#0a1220" strokeWidth="1.5" opacity="0.6" />
+        <path d={SIDING_LIGHT_D} fill="none" stroke="#2a3d5a" strokeWidth="0.8" opacity="0.28" />
         <path d="M 440 396 L 720 164 L 1000 396" fill="none" stroke="#091120" strokeWidth="10" opacity="0.55" />
         {/* corner boards */}
         <rect x="440" y="420" width="12" height="370" fill="#1f2c44" />
@@ -380,7 +388,7 @@ export const Scene = memo(function Scene({
         <path d="M 402 432 L 720 168 L 852 277" fill="none" stroke="#cbd9ec" strokeWidth="10" strokeLinejoin="round" strokeLinecap="round" opacity="0.92" />
         <path d="M 912 327 L 1038 432" fill="none" stroke="#cbd9ec" strokeWidth="10" strokeLinejoin="round" strokeLinecap="round" opacity="0.92" />
         {/* smoke */}
-        <g data-x="smoke" opacity={still ? 0.95 : 0}>
+        <g data-x="smoke" data-node="smoke" opacity={still ? 0.95 : 0}>
           {[
             { d: "M 880 230 C 870 210, 902 200, 890 178 C 882 162, 910 152, 902 128", w: 11, dash: "46 92", off: -18 },
             { d: "M 886 228 C 900 206, 866 196, 882 172 C 892 156, 862 144, 874 116", w: 9, dash: "38 100", off: -60 },
@@ -401,24 +409,25 @@ export const Scene = memo(function Scene({
         </g>
 
         {/* gable round window */}
-        <ellipse
-          data-x="bloom-round"
-          cx="720"
-          cy="292"
-          rx="96"
-          ry="96"
-          fill="url(#dsWinBloom)"
-          opacity={still ? 0.6 : 0}
-          style={{ mixBlendMode: "screen" }}
-        />
-        <circle cx="720" cy="292" r="33" fill="#2b3a54" />
-        <circle cx="720" cy="292" r="26" fill="url(#dsGlassDark)" />
-        <g data-x="win-round" opacity={still ? 1 : 0}>
-          <circle cx="720" cy="292" r="26" fill="url(#dsGlassLit)" />
-          <circle cx="720" cy="294" r="19" fill="url(#dsWinCore)" />
+        <g data-node="win-round">
+          <ellipse
+            data-x="bloom-round"
+            cx="720"
+            cy="292"
+            rx="96"
+            ry="96"
+            fill="url(#dsWinBloom)"
+            opacity={still ? 0.6 : 0}
+          />
+          <circle cx="720" cy="292" r="33" fill="#2b3a54" />
+          <circle cx="720" cy="292" r="26" fill="url(#dsGlassDark)" />
+          <g data-x="win-round" opacity={still ? 1 : 0}>
+            <circle cx="720" cy="292" r="26" fill="url(#dsGlassLit)" />
+            <circle cx="720" cy="294" r="19" fill="url(#dsWinCore)" />
+          </g>
+          <circle cx="720" cy="292" r="26" fill="none" stroke="#0c1524" strokeWidth="2" />
+          <path d="M 720 266 V 318 M 694 292 H 746" stroke="#101a2a" strokeWidth="4" />
         </g>
-        <circle cx="720" cy="292" r="26" fill="none" stroke="#0c1524" strokeWidth="2" />
-        <path d="M 720 266 V 318 M 694 292 H 746" stroke="#101a2a" strokeWidth="4" />
 
         {/* upper windows */}
         <Window id="ul" x={514} y={420} w={76} h={110} still={still}>
@@ -448,17 +457,19 @@ export const Scene = memo(function Scene({
         <rect x="640" y="586" width="160" height="204" fill="#2b3a54" />
         <rect x="644" y="590" width="152" height="200" fill="none" stroke="#1a2740" strokeWidth="1.5" />
         <rect x="656" y="602" width="128" height="188" fill="#0a0f18" />
-        <rect x="656" y="604" width="128" height="186" fill="url(#dsInterior)" />
-        <ellipse
-          data-x="interiorCore"
-          cx="720"
-          cy="714"
-          rx="64"
-          ry="82"
-          fill="url(#dsInteriorCore)"
-          opacity={still ? 0.88 : 0.5}
-        />
-        <g data-x="leaf" transform={leafTransform}>
+        <g data-node="doorBack">
+          <rect x="656" y="604" width="128" height="186" fill="url(#dsInterior)" />
+          <ellipse
+            data-x="interiorCore"
+            cx="720"
+            cy="714"
+            rx="64"
+            ry="82"
+            fill="url(#dsInteriorCore)"
+            opacity={still ? 0.88 : 0.5}
+          />
+        </g>
+        <g data-x="leaf" data-node="leaf" transform={leafTransform}>
           <rect x="656" y="604" width="128" height="186" fill="url(#dsDoorLeaf)" />
           <rect x="663" y="611" width="114" height="172" fill="none" stroke="#0a1e23" strokeWidth="2.2" opacity="0.9" />
           {/* frosted glass */}
@@ -560,9 +571,9 @@ export const Scene = memo(function Scene({
         <path d="M 702 566 H 738" stroke="#42587c" strokeWidth="2.2" />
         <path d="M 709 579 H 731" stroke="#ffd89a" strokeWidth="2.4" strokeLinecap="round" />
         <circle cx="720" cy="584" r="5.6" fill="#fff4d6" />
-        <circle cx="720" cy="584" r="46" fill="url(#dsBulbGlow)" opacity="0.9" style={{ mixBlendMode: "screen" }} />
+        <circle cx="720" cy="584" r="46" fill="url(#dsBulbGlow)" opacity="0.9" />
         {/* warm wash over the facade */}
-        <ellipse cx="720" cy="606" rx="280" ry="255" fill="url(#dsLampHalo)" opacity="0.86" style={{ mixBlendMode: "screen" }} />
+        <ellipse cx="720" cy="606" rx="280" ry="255" fill="url(#dsLampHalo)" opacity="0.86" />
       </g>
 
       {/* ---- GROUND ---- */}
@@ -604,28 +615,10 @@ export const Scene = memo(function Scene({
       </g>
 
       {/* warm pools and light from the door */}
-      <ellipse cx="720" cy="804" rx="196" ry="28" fill="url(#dsPool)" opacity={still ? 0.55 : 0.5} style={{ mixBlendMode: "screen" }} />
-      <ellipse data-x="pool-lr" cx="938" cy="806" rx="122" ry="26" fill="url(#dsPool)" opacity={still ? 0.8 : 0} style={{ mixBlendMode: "screen" }} />
-      <ellipse
-        data-x="spill"
-        cx="720"
-        cy="858"
-        rx="370"
-        ry="235"
-        fill="url(#dsSpill)"
-        opacity={still ? 0.95 : 0}
-        style={{ mixBlendMode: "screen" }}
-      />
-      <ellipse
-        data-x="doorGlow"
-        cx="720"
-        cy="700"
-        rx="310"
-        ry="270"
-        fill="url(#dsDoorHalo)"
-        opacity={still ? 0.9 : 0}
-        style={{ mixBlendMode: "screen" }}
-      />
+      <ellipse cx="720" cy="804" rx="196" ry="28" fill="url(#dsPool)" opacity={still ? 0.55 : 0.5} />
+      <ellipse data-x="pool-lr" data-node="pool-lr" cx="938" cy="806" rx="122" ry="26" fill="url(#dsPool)" opacity={still ? 0.8 : 0} />
+      <ellipse data-x="spill" data-node="spill" cx="720" cy="858" rx="370" ry="235" fill="url(#dsSpill)" opacity={still ? 0.95 : 0} />
+      <ellipse data-x="doorGlow" data-node="doorGlow" cx="720" cy="700" rx="310" ry="270" fill="url(#dsDoorHalo)" opacity={still ? 0.9 : 0} />
 
       {/* snow in the still frame */}
       {still &&
@@ -650,6 +643,8 @@ export type SceneFrame = {
   shake: number;
   time: number;
   moon: number;
+  // lite mode: hold the ambient motion still so the scene layer stays cached on slow, GPU-less devices
+  quiet: boolean;
 };
 
 export type SceneController = { apply: (f: SceneFrame) => void };
@@ -714,12 +709,14 @@ export function createSceneController(svg: SVGSVGElement): SceneController {
       setO(el.poolLr, f.winLr * 0.8);
       setO(el.moon, f.moon);
       if (f.cat > 0.002) {
-        setA(el.tail, "transform", `rotate(${(-6 + 7 * Math.sin(f.time * 1.7)).toFixed(2)} ${CAT.cx - 11} ${CAT.by - 2})`);
+        const a = f.quiet ? -6 : -6 + 7 * Math.sin(f.time * 1.7);
+        setA(el.tail, "transform", `rotate(${a.toFixed(2)} ${CAT.cx - 11} ${CAT.by - 2})`);
       }
       if (f.smoke > 0.002) {
         el.smokePaths.forEach((p, i) => {
           const c = smokeCfg[i];
-          setA(p, "stroke-dashoffset", (-((f.time * c.speed + c.phase) % (c.dash + c.gap))).toFixed(2));
+          const off = f.quiet ? [18, 60, 30][i] : -((f.time * c.speed + c.phase) % (c.dash + c.gap));
+          setA(p, "stroke-dashoffset", off.toFixed(2));
         });
       }
       const sx = 1 - 0.83 * clamp01(f.open);
@@ -736,9 +733,10 @@ export function createSceneController(svg: SVGSVGElement): SceneController {
         setO(el.sil, 0);
       }
       setA(el.knocker, "transform", `translate(0 ${(f.kick * 5).toFixed(2)})`);
-      setO(el.spill, Math.pow(f.open, 1.25) * (0.9 + 0.05 * Math.sin(f.time * 0.9)));
-      setO(el.doorGlow, Math.pow(f.open, 1.05) * (0.86 + 0.06 * Math.sin(f.time * 0.8 + 1)));
-      setO(el.core, 0.55 + f.open * (0.35 + 0.05 * Math.sin(f.time * 1.3)));
+      const wave = f.quiet ? 0 : 1;
+      setO(el.spill, Math.pow(f.open, 1.25) * (0.9 + 0.05 * wave * Math.sin(f.time * 0.9)));
+      setO(el.doorGlow, Math.pow(f.open, 1.05) * (0.86 + 0.06 * wave * Math.sin(f.time * 0.8 + 1)));
+      setO(el.core, 0.55 + f.open * (0.35 + 0.05 * wave * Math.sin(f.time * 1.3)));
     },
   };
 }
