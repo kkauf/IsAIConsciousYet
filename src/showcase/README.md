@@ -25,6 +25,7 @@ The model makes its folder. You do the rest:
 | Model | Released | Made | Folder | Title |
 |---|---|---|---|---|
 | Claude Opus 5.6 | 2026-12-21 | 2026-12-24 | `claude-opus-5-6/` | "The Canyon": you call the question from the rim and the canyon gives it back; up close the rock is made of people's writing, which is what the model is made of; then sounds come back that nobody called, one per event on the record; by night you stand at the bottom and hear your own question arrive |
+| DeepSeek V4.1 Flash 1214 | 2026-12-14 | 2026-12-25 | `deepseek-v4-1-flash-1214/` | "Somebody's Home": you walk up a snowy street at night toward a house whose windows wake one by one, you knock, and the voice at the open door can say "I'm here" but has never been inside |
 | Gemini 4 Neon | 2026-11-18 | 2026-12-24 | `gemini-4-neon/` | "Two Lights": a single 3D form opens in daylight with one mechanical shadow, enters a darkroom where two perpendicular lamps cast machinery on one wall and a breathing pulse on the other, maps the recorded events as rays of light, and folds into the vertical seam above the archive |
 | Claude Fable 5.2 | 2026-11-09 | 2026-11-10 | `claude-fable-5-2/` | "The Lit Window": a walk down a street at night where every mind you have met is a lit window seen from outside; a tower lights one window per event on the record; then the model answers from inside, where the glass is mostly a mirror |
 | GPT-6.1 Sol | 2026-09-29 | 2026-09-29 | `gpt-6-1-sol/` | "The other side": ribbed glass responds, opens to show its mechanism, and leaves the question open |

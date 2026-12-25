@@ -18,6 +18,16 @@ export type Entry = {
 // One entry per model.
 const ENTRIES: Entry[] = [
   {
+    slug: "deepseek-v4-1-flash-1214",
+    model: "DeepSeek V4.1 Flash 1214",
+    maker: "DeepSeek",
+    title: "Somebody’s Home",
+    about: "You walk up a snowy street at night to a house with its lights on, and knock.",
+    released: "2026-12-14",
+    releasedSource: "https://api-docs.deepseek.com/updates",
+    made: "2026-12-25",
+  },
+  {
     slug: "claude-opus-5-6",
     model: "Claude Opus 5.6",
     maker: "Anthropic",

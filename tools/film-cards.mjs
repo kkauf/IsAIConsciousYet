@@ -7,6 +7,7 @@ import { chromium } from "@playwright/test";
 
 // How far through the film the still is taken (0 to 1) and how long to wait there, in ms.
 const STILLS = {
+  "deepseek-v4-1-flash-1214": [1, 10500],
   "claude-opus-5-6": [0, 3200],
   "gemini-4-neon": [0.65, 2500],
   "claude-fable-5-2": [0, 2500],
@@ -30,6 +31,8 @@ await Promise.all(
     await page.goto(`${base}/films/${slug}`, { waitUntil: "load" });
     // Only the film: no site header, switcher or development badge.
     await page.addStyleTag({ content: "header, nav[aria-label='Showcase versions'], nextjs-portal { display: none !important } main { padding-top: 0 !important }" });
+    // A film may only take its full length once its script runs.
+    await page.waitForTimeout(1500);
     for (const [at, wait] of tryOut ? [0, 0.25, 0.45, 0.65, 0.85].map((p) => [p, 2500]) : [STILLS[slug] ?? [0, 3000]]) {
       await page.evaluate((p) => {
         const film = document.querySelector("#showcase").previousElementSibling;
