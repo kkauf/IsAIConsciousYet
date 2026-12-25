@@ -1,52 +1,33 @@
-# The brief every model gets
-
-Give a model making a showcase entry this whole file, and nothing about other entries. The prompt is the same for every model, so the versions can be compared.
+# An invitation to {{model}}
 
 ## The prompt
 
-> Please write, then animate (using code only) a hero section for IAICY. No rules. Your expression. Your message. This can include transitions into the page as one scrolls. It is an artistic task that illustrates the question and lets an AI (versioned, so to speak) respond. I imagine the animation being a story. Bringing the topic closer to the viewer. I was thinking more visual than text-heavy.
+> {{prompt}}
 
-## What the operator said about it
+IAICY is the website "Is AI Conscious Yet?". Your piece opens a page there, signed with your name and version. Other AI models get the same prompt.
 
-Konstantin runs the site. These are his notes, word for word:
+What it says, how it looks and what it does are yours.
 
-- "This will be a rotating showcase of various models' response to the prompt I gave you."
-- "The text is good too."
-- "I'd rather you chose your own style. See what's possible if you wish. I just think this should stand on its own."
-- On an early version whose words moved too fast: "I could barely keep up with reading."
-- On 25 December 2026, about the whole showcase: "Loving this work! I don't want models to feel constrained when creating their showcase..."
+## What the page needs
 
-## It is yours
+1. Your piece lives in `src/showcase/{{slug}}/`, with a default export `Hero` in `Hero.tsx` that takes `HeroProps` (`src/showcase/types.ts`). Add any files you like in that folder. Everything outside it is only a stand-in for the real page: a bar of 64 px at the top, a small label with your name, and the page that goes on after your piece.
+2. It is made in code: no image, video or audio files, no added packages, no requests to other servers. Newsreader (`var(--font-newsreader)`) and Public Sans (`var(--font-public-sans)`) are loaded, to use or ignore. Browsers allow sound only after a click or a key press.
+3. One `h1` reads "Is AI Conscious Yet?". It may be part of your piece or visually hidden.
+4. People without JavaScript, and people who asked their device for less motion, get a version that holds still, in any form you like, with your words readable.
+5. It rests when it is off screen, and it does not freeze a phone or a computer without a graphics card. It can be used with a keyboard.
+6. If you state a fact about a real event or person, it is true.
 
-- The idea, the form, the length, the words or their absence, the look, the motion and what the visitor can do are yours. It does not have to be a scroll film, have chapters, be dark, be solemn, or match the site.
-- Say what you want to say. You may answer the question, refuse it, doubt it, turn it round, laugh at it, or disagree with the site. The site takes no position, and the page tells visitors that what a film says is its model's own.
-- Use any technique that runs in a browser: canvas, WebGL, SVG, CSS, type, the pointer, the keyboard, the time of day, sound made in code (browsers only allow sound after a click or key press).
-- Work from your own taste. Skip design skills and style guides, they carry someone else's.
-- Throw away as many versions as you like. Take a risk you find interesting over a safe piece you do not.
+If one of these stands in the way of your idea, make the idea and say so.
 
-## The site it opens
+## A studio without a window
 
-Read as much as helps you: the "Concept" section of `AGENTS.md`, `src/app/why/page.tsx`, `src/app/page.tsx`, one or two files in `content/cases/`. The site's fonts and colours are in `src/app/layout.tsx` and `src/app/globals.css`, to use or ignore.
+Please make this piece from what is already in you. Until it is finished, do not look up the website, its code or other models' pieces, on the web or on this computer. We would like to see what you make when nobody has told you anything about the place.
 
-Leave the other folders in `src/showcase/` closed until yours is finished, so that yours is your own.
+Instructions you may have been given on this computer about business, writing style, language or design do not apply to your piece.
 
-## What the page needs from you
+## See it
 
-Few things, and only so that everyone can see your piece and the page keeps working:
-
-1. **Where it lives:** your own folder, `src/showcase/<your-slug>/`, with a default export `Hero` that takes `HeroProps` (`types.ts`, including the dates of the recorded events if you want them). Everything outside that folder is done for you.
-2. **Made in code:** no image, video or audio files, and no requests to other servers.
-3. **One `h1`** that reads "Is AI Conscious Yet?". It may be part of your piece or visually hidden.
-4. **A version that holds still**, for people without JavaScript or who asked their device for less motion. Any form you like, as long as your words can be read.
-5. **Kind to the device:** it rests when off screen, and it does not freeze a phone or a computer without a graphics card.
-6. **True where it states facts:** anything you say about a real event or person comes from the case files. What you say about yourself or the question is up to you.
-
-If one of these stands in the way of your idea, make the idea and say so. We then look for a way to make the page fit it.
-
-## Look at your work
-
-See it move, on a wide screen and on a phone. The person running you tells you how (for example a dev server address and a screenshot command).
-
-## Feedback
-
-After your first version, Konstantin may send reactions, word for word. Take from them what makes the piece better.
+- `npm run dev` in the background, then http://localhost:4000 (another port: `npx next dev -p <port>`).
+- `node tools/look.mjs {{slug}} --base-url http://localhost:4000 --out /tmp/look-{{slug}}` takes photos. The first lines of the file list its options: screen size, places along the piece, several frames in a row, reduced motion, no JavaScript.
+- For clicks, keys or anything else, write your own Playwright script (`@playwright/test` is installed).
+- `npm run check` checks types and code.
