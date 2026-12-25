@@ -1,7 +1,7 @@
 // Scheduled run: cap check → detect + triage → run-case on queued seeds → (weekly) coverage + recheck → state → summary.
 // Design: docs/pipeline.md. Runs twice a day in .github/workflows/pipeline.yml; by hand: pipeline/run.sh auto.mjs …
 // Usage: node pipeline/auto.mjs [--summary summary.md] [--actionable actionable.txt] [--new-urls new-urls.txt] [--dry-run] [--detect-from <file>] [--weekly]
-// --update <slug> --source <url[,url]> updates that one published case file now, with these sources, and does nothing else:
+// --update <slug> --source "<url> [url]" updates that one published case file now, with these sources, and does nothing else:
 // no detect, no new cases, no weekly steps, no cooldown. For news that breaks between two scheduled runs.
 // --weekly runs press coverage and the quote re-check even if their last run was less than weeklyStepsEveryDays ago.
 // --actionable gets one line per thing a person has to act on (errors, spend cap, provider billing stop); empty file = nothing to do.
@@ -31,7 +31,8 @@ const newUrlsPath = opt('--new-urls');
 const detectFrom = opt('--detect-from');
 const forceWeekly = args.includes('--weekly');
 const only = opt('--update') || null; // an empty workflow input means a normal run
-const onlySources = (opt('--source') ?? '').split(',').map((u) => u.trim()).filter(Boolean);
+const onlySources = (opt('--source') ?? '').split(/\s+/).filter(Boolean);
+if (!only && onlySources.length) throw new Error('--source needs --update with the slug of a published case file');
 if (only && (!/^[a-z0-9-]+$/.test(only) || !existsSync(path.join(root, 'content', 'cases', `${only}.json`)))) throw new Error('--update: no published case file with that slug');
 if (only && (!onlySources.length || !onlySources.every((u) => /^https:\/\/\S+$/.test(u)))) throw new Error('--update needs --source with one or more https URLs');
 const log = (...m) => console.log(new Date().toISOString().slice(11, 19), ...m);
@@ -341,9 +342,10 @@ if (out.detected.length) {
   md.push(`## Detected (${out.processor ?? 'no'} tasks, since ${out.since ?? '?'})`, '', '| Route | Date | Candidate | Reason |', '|---|---|---|---|');
   for (const c of out.detected) md.push(`| ${c.route} | ${c.date ?? ''} | [${c.title.replace(/\|/g, '/')}](${c.url})${c.seed ? ` → \`${c.seed}\`` : ''} | ${c.reason.replace(/\|/g, '/')} |`);
   md.push('');
-} else if (!out.capStops.some((s) => s.startsWith('detect'))) md.push('Detect found no candidates.', '');
+} else if (only) md.push(`Only \`${only}\` was updated, by request. Detect, new cases and the weekly steps did not run.`, '');
+else if (!out.capStops.some((s) => s.startsWith('detect'))) md.push('Detect found no candidates.', '');
 if (out.queueLeft) md.push(`${out.queueLeft} new event(s) still queued for the next run (max ${config.maxNewCasesPerRun} per run).`, '');
-if (!dryRun && !out.recheck && !out.coverage) md.push(`Press coverage and quote re-check: weekly, last run ${schedule.lastRecheck?.slice(0, 10) ?? 'never'}.`, '');
+if (!dryRun && !only && !out.recheck && !out.coverage) md.push(`Press coverage and quote re-check: weekly, last run ${schedule.lastRecheck?.slice(0, 10) ?? 'never'}.`, '');
 if (out.recheck) {
   const r = out.recheck;
   section('Source changes', r.changed.map((x) => `- ${x.action} ${x.file} ${x.where}: ${x.url}`));
