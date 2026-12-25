@@ -1,6 +1,8 @@
 // Scheduled run: cap check → detect + triage → run-case on queued seeds → (weekly) coverage + recheck → state → summary.
 // Design: docs/pipeline.md. Runs twice a day in .github/workflows/pipeline.yml; by hand: pipeline/run.sh auto.mjs …
 // Usage: node pipeline/auto.mjs [--summary summary.md] [--actionable actionable.txt] [--new-urls new-urls.txt] [--dry-run] [--detect-from <file>] [--weekly]
+// --update <slug> --source <url[,url]> updates that one published case file now, with these sources, and does nothing else:
+// no detect, no new cases, no weekly steps, no cooldown. For news that breaks between two scheduled runs.
 // --weekly runs press coverage and the quote re-check even if their last run was less than weeklyStepsEveryDays ago.
 // --actionable gets one line per thing a person has to act on (errors, spend cap, provider billing stop); empty file = nothing to do.
 // --dry-run stops after detect + triage and writes no seeds and no state (the summary is still written).
@@ -28,6 +30,10 @@ const actionablePath = opt('--actionable');
 const newUrlsPath = opt('--new-urls');
 const detectFrom = opt('--detect-from');
 const forceWeekly = args.includes('--weekly');
+const only = opt('--update') || null; // an empty workflow input means a normal run
+const onlySources = (opt('--source') ?? '').split(',').map((u) => u.trim()).filter(Boolean);
+if (only && (!/^[a-z0-9-]+$/.test(only) || !existsSync(path.join(root, 'content', 'cases', `${only}.json`)))) throw new Error('--update: no published case file with that slug');
+if (only && (!onlySources.length || !onlySources.every((u) => /^https:\/\/\S+$/.test(u)))) throw new Error('--update needs --source with one or more https URLs');
 const log = (...m) => console.log(new Date().toISOString().slice(11, 19), ...m);
 
 const config = loadConfig();
@@ -52,7 +58,7 @@ const hoursSince = (iso) => (Date.now() - Date.parse(iso)) / 36e5;
 const lookbackDays = schedule.lastDetect
   ? Math.min(config.lookbackDays, Math.max(2, Math.ceil(hoursSince(schedule.lastDetect) / 24) + (config.detectOverlapDays ?? 1)))
   : config.lookbackDays;
-const weeklyDue = (key) => forceWeekly || !schedule[key] || hoursSince(schedule[key]) >= (config.weeklyStepsEveryDays ?? 7) * 24 - 2;
+const weeklyDue = (key) => !only && (forceWeekly || !schedule[key] || hoursSince(schedule[key]) >= (config.weeklyStepsEveryDays ?? 7) * 24 - 2);
 const runStarted = new Date().toISOString();
 
 // A provider that is out of money (lib.mjs BillingStop: Gemini spend cap, Parallel or Jev credit) is not called again
@@ -69,9 +75,9 @@ const fail = (step, e, skipped) => {
 
 // ── 1 detect + triage ────────────────────────────────────────────────────────
 const processor = config.detectProcessor ?? 'base';
-const detectStop = cap('detect', (detectFrom ? 0 : SEARCHES * (PRICES.parallelTask[processor] ?? 0.1)) + config.worstCaseUsd.detectTriage);
+const detectStop = !only && cap('detect', (detectFrom ? 0 : SEARCHES * (PRICES.parallelTask[processor] ?? 0.1)) + config.worstCaseUsd.detectTriage);
 if (detectStop) { out.capStops.push(detectStop); log(detectStop); }
-else {
+else if (!only) {
   try {
     const d = await detect({ processor, write: !dryRun, fromFile: detectFrom, lookbackDays, log });
     out.detected = d.candidates;
@@ -92,7 +98,7 @@ function runCase(seedFile, extra = []) {
   });
 }
 
-if (!dryRun) {
+if (!dryRun && !only) {
   const state = loadCandidates();
   const queue = [
     ...state.candidates.filter((c) => c.route === 'new' && c.status === 'pending'),
@@ -190,14 +196,19 @@ if (!dryRun) {
 function readJsonIf(f) { return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null; }
 if (!dryRun) {
   const state = loadCandidates();
+  if (only) {
+    const open = new Set(state.candidates.filter((c) => c.route === 'update' && c.case === only && !c.status).map((c) => c.url));
+    for (const url of onlySources.filter((u) => !open.has(u))) state.candidates.push({ url, title: `Requested update of ${only}`, firstSeen: today, route: 'update', case: only, reason: 'requested by hand (--update)' });
+    saveCandidates(state);
+  }
   const byCase = new Map();
   for (const c of state.candidates.filter((c) => c.route === 'update' && !c.status)) byCase.set(c.case, [...(byCase.get(c.case) ?? []), c]);
   // A case file is updated at most once per updateCooldownDays. New sources wait and join the next update as one batch.
   // Before this rule one case was updated 15 times in October 2026 ($5.94 of $24.84), one press article at a time.
   const cooldown = config.updateCooldownDays ?? 0;
   const lastUpdate = (slug) => state.candidates.filter((c) => c.route === 'update' && c.case === slug && c.status && c.lastRun).map((c) => c.lastRun).sort().at(-1);
-  const due = [...byCase].filter(([slug]) => { const d = lastUpdate(slug); return !d || daysSince(d) >= cooldown; });
-  for (const [slug, cands] of byCase) if (!due.some(([s]) => s === slug)) log(`update of ${slug} waits: last update ${lastUpdate(slug)}, cooldown ${cooldown} days (${cands.length} source(s) queued)`);
+  const due = [...byCase].filter(([slug]) => { if (only) return slug === only; const d = lastUpdate(slug); return !d || daysSince(d) >= cooldown; });
+  if (!only) for (const [slug, cands] of byCase) if (!due.some(([s]) => s === slug)) log(`update of ${slug} waits: last update ${lastUpdate(slug)}, cooldown ${cooldown} days (${cands.length} source(s) queued)`);
   for (const [slug, cands] of due.slice(0, config.maxUpdatesPerRun ?? 1)) {
     const blocked = billingBlock(CASE_PROVIDERS);
     if (blocked) { addBilling(`${blocked.message}; update of ${slug} not run`); break; }
