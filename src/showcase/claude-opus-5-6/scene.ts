@@ -316,45 +316,56 @@ export function frame(eye: V3, target: V3, x: number, y: number, aspect: number)
 }
 
 export type Canyon = {
+  weak: boolean; // drawn by the processor, not a graphics card: good for one still view, not for a film
   resize(width: number, height: number, ratio: number): void;
   draw(view: View): void;
+  finish(): void; // waits until the last view is really drawn
   project(p: V3): { x: number; y: number; depth: number } | null;
   dispose(): void;
 };
 
-export function createCanyon(canvas: HTMLCanvasElement, serif: string, small: boolean): Canyon | null {
-  const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
+const compile = (gl: WebGL2RenderingContext, v: string, f: string) => {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) {
+    const sh = gl.createShader(type);
+    if (!p || !sh) return null; // the context was lost
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    gl.attachShader(p, sh);
+  }
+  gl.linkProgram(p!);
+  const cache = new Map<string, WebGLUniformLocation | null>();
+  return {
+    p: p!,
+    u: (name: string) => {
+      if (!cache.has(name)) cache.set(name, gl.getUniformLocation(p!, name));
+      return cache.get(name)!;
+    },
+  };
+};
+type Program = NonNullable<ReturnType<typeof compile>>;
+
+// Needs a canvas nobody has drawn on. Resolves to null when there is no WebGL2 or the shaders do not build.
+export async function createCanyon(canvas: HTMLCanvasElement, serif: string, fine: boolean): Promise<Canyon | null> {
+  const wish = { antialias: true, alpha: false, powerPreference: "high-performance" } as const;
+  const open = (attrs: WebGLContextAttributes) => canvas.getContext("webgl2", attrs) as WebGL2RenderingContext | null;
+  const fast = open({ ...wish, failIfMajorPerformanceCaveat: true });
+  const gl = fast ?? open(wish);
   if (!gl) return null;
 
-  const program = (v: string, f: string) => {
-    const p = gl.createProgram()!;
-    for (const [type, src] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) {
-      const sh = gl.createShader(type)!;
-      gl.shaderSource(sh, src);
-      gl.compileShader(sh);
-      gl.attachShader(p, sh);
-    }
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-      const log = gl.getAttachedShaders(p)!.map((s) => gl.getShaderInfoLog(s)).join("\n");
-      throw new Error(`canyon shader: ${gl.getProgramInfoLog(p)} ${log}`);
-    }
-    const cache = new Map<string, WebGLUniformLocation | null>();
-    return {
-      p,
-      u: (name: string) => {
-        if (!cache.has(name)) cache.set(name, gl.getUniformLocation(p, name));
-        return cache.get(name)!;
-      },
-    };
-  };
-  let rock: ReturnType<typeof program>;
-  let air: ReturnType<typeof program>;
-  try {
-    rock = program(VERT, ROCK);
-    air = program(SKY_V, SKY_F);
-  } catch (e) {
-    console.warn(e);
+  const rock = compile(gl, VERT, ROCK);
+  const air = compile(gl, SKY_V, SKY_F);
+  if (!rock || !air) return null;
+  // Building the shaders can take a second. Where the browser can say when it is done, the page stays free meanwhile.
+  const ready = gl.getExtension("KHR_parallel_shader_compile")?.COMPLETION_STATUS_KHR;
+  while (ready && !gl.isContextLost() && [rock, air].some(({ p }) => !gl.getProgramParameter(p, ready))) {
+    await new Promise((done) => setTimeout(done, 30));
+  }
+  if (gl.isContextLost()) return null;
+  for (const { p } of [rock, air]) {
+    if (gl.getProgramParameter(p, gl.LINK_STATUS)) continue;
+    const log = (gl.getAttachedShaders(p) ?? []).map((sh) => gl.getShaderInfoLog(sh)).join("\n");
+    console.error(`canyon shader: ${gl.getProgramInfoLog(p)} ${log}`);
     return null;
   }
 
@@ -379,7 +390,7 @@ export function createCanyon(canvas: HTMLCanvasElement, serif: string, small: bo
   const tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, writing(small ? 1024 : 2048, serif));
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, writing(Math.min(fine && fast ? 2048 : 1024, gl.getParameter(gl.MAX_TEXTURE_SIZE) / 2), serif));
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic");
@@ -393,6 +404,7 @@ export function createCanyon(canvas: HTMLCanvasElement, serif: string, small: bo
   const shapes = new Float32Array(MAX_FRONTS * 4);
 
   return {
+    weak: !fast,
     resize(width, height, ratio) {
       w = width;
       h = height;
@@ -425,7 +437,7 @@ export function createCanyon(canvas: HTMLCanvasElement, serif: string, small: bo
       const d = hour(v.day);
       const ang = (d.angle * Math.PI) / 180;
       const sun = unit([-Math.cos(ang), Math.sin(ang), 0.28]);
-      const light = (p: ReturnType<typeof program>) => {
+      const light = (p: Program) => {
         gl.useProgram(p.p);
         gl.uniform3fv(p.u("uCam"), v.eye);
         gl.uniform3fv(p.u("uSun"), sun);
@@ -461,6 +473,9 @@ export function createCanyon(canvas: HTMLCanvasElement, serif: string, small: bo
       gl.bindVertexArray(quad);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.depthFunc(gl.LESS);
+    },
+    finish() {
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
     },
     project(p) {
       const c = [0, 1, 3].map((i) => vp[i] * p[0] + vp[4 + i] * p[1] + vp[8 + i] * p[2] + vp[12 + i]);

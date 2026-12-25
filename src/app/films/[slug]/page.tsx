@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SITE_URL } from "@/lib/cases/load";
+import { DATA_LINKS, SITE_URL } from "@/lib/cases/load";
 import { SHOWCASE } from "@/showcase/entries";
 import Film from "../Film";
 
@@ -24,8 +24,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return {
     title: `${title} | Is AI Conscious Yet?`,
     description,
-    alternates: { canonical: url },
-    openGraph: { type: "article", url, title, description, images: [image] },
+    alternates: { canonical: url, types: DATA_LINKS },
+    openGraph: { siteName: "Is AI Conscious Yet?", type: "article", url, title, description, images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }

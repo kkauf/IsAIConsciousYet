@@ -21,7 +21,7 @@ What keeps the site working (these are the only rules):
 3. Code only: no generated images, video or audio files, and no requests to other servers. Fonts and data come from the site (`HeroProps` passes the case files; the site's fonts are loaded in `src/app/layout.tsx`).
 4. Exactly one `h1`, reading "Is AI Conscious Yet?". The smoke test checks it, and it is the page's title for search and screen readers.
 5. Without script, and with `prefers-reduced-motion: reduce`, your hero still reads: its words in order, nothing hidden.
-6. Stop animating when the hero is off screen, and keep a phone smooth.
+6. Stop animating when the hero is off screen, and keep a phone smooth. On a machine without a graphics card (the CI machine is one) the page must stay usable: heavy WebGL there blocks every click for seconds.
 7. Check it: `npm run typecheck`, `npm run lint`, `npm run build`, `npm run test:e2e`, and look at it on a desktop and a phone-sized screen.
 8. Keep the finished entry as it is. Later entries do not edit earlier ones.
 

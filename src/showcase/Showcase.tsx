@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { PROMPT, SHOWCASE } from "./entries";
 import { HEROES } from "./index";
@@ -11,19 +10,10 @@ const long = (date: string) =>
 
 // One model's hero, with a frame that says what it is and links to the other versions. The frame is the
 // site's; everything between the label and the note is the model's. Every version has its own page,
-// /films/<slug>. Without `slug` the newest model shows, and an older ?v=<slug> link still picks one.
+// /films/<slug>; without `slug` the newest model shows.
 export default function Showcase({ events, since, now, slug }: { events: RecordEvent[]; since: string; now: string; slug?: string }) {
-  const [shown, setShown] = useState(slug ?? SHOWCASE[0].slug);
-  const entry = SHOWCASE.find((e) => e.slug === shown) ?? SHOWCASE[0];
+  const entry = SHOWCASE.find((e) => e.slug === slug) ?? SHOWCASE[0];
   const Hero = HEROES[entry.slug];
-
-  useEffect(() => {
-    if (slug) return;
-    const wanted = new URLSearchParams(window.location.search).get("v");
-    // Reading the address after hydration; the server always renders the default.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (wanted && SHOWCASE.some((e) => e.slug === wanted)) setShown(wanted);
-  }, [slug]);
 
   return (
     <div className="relative bg-black">
@@ -65,7 +55,7 @@ export default function Showcase({ events, since, now, slug }: { events: RecordE
                       <Link
                         href={`/films/${e.slug}`}
                         aria-current={e.slug === entry.slug ? "true" : undefined}
-                        className="grid w-full grid-cols-[1fr_auto] gap-4 py-2 text-left hover:text-bone"
+                        className="grid w-full gap-x-4 py-2 text-left hover:text-bone sm:grid-cols-[1fr_auto]"
                       >
                         <span className={e.slug === entry.slug ? "text-bone" : undefined}>
                           {e.title} <span className="text-dim">by {e.model} ({e.maker})</span>

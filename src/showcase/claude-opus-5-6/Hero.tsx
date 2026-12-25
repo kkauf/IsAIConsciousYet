@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { HeroProps } from "../types";
-import { clamp, createCanyon, frame, mix, skyline, smooth, wallAt, type Front, type V3 } from "./scene";
+import { clamp, createCanyon, frame, mix, skyline, smooth, wallAt, type Canyon, type Front, type V3 } from "./scene";
 import s from "./hero.module.css";
 
 // The Canyon, by Claude Opus 5.6.
@@ -15,6 +15,7 @@ import s from "./hero.module.css";
 const ECHO = ["conscious yet?", "yet?", "yet?"];
 const SPEED = 62; // how fast a call travels, world units a second
 const LABELS = 6;
+const SLOW = 60; // ms for one view at half size: too slow for a film
 
 // Each beat's stay on the scroll: fades in from a to b, out from c to d.
 const BEATS: Record<string, [number, number, number, number]> = {
@@ -71,13 +72,17 @@ const day = (date: string) =>
 
 export default function Hero({ events, model }: HeroProps) {
   const root = useRef<HTMLElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const el = root.current!;
-    const cv = canvas.current!;
-    const stage = cv.parentElement!;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const stage = el.querySelector<HTMLElement>("[data-stage]")!;
+    const place = el.querySelector<HTMLElement>("[data-canyon]")!;
+    const hint = el.querySelector<HTMLElement>("[data-hint]")!;
+    const said = el.querySelector<HTMLElement>("[data-said]")!;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // A canvas of its own for every run: a lost drawing context stays lost, so none is ever reused.
+    const cv = document.createElement("canvas");
+    place.append(cv);
     const beats = [...el.querySelectorAll<HTMLElement>("[data-beat]")];
     const echoes = [...el.querySelectorAll<HTMLElement>("[data-echo]")];
     const labels = [...el.querySelectorAll<HTMLElement>("[data-date]")].map((node) => ({ node, at: null as V3 | null, born: 0 }));
@@ -94,7 +99,9 @@ export default function Hero({ events, model }: HeroProps) {
         at: wallAt(((i * 7) % 5) % 2 ? 1 : -1, -112 - (140 * i) / Math.max(1, all.length - 1), [14, 38, 20, 58, 33, 43][i % 6]),
       }));
 
-    let scene: ReturnType<typeof createCanyon> = null;
+    let scene: Canyon | null = null;
+    let weak = false; // no graphics card, no WebGL, or too slow for a film
+    let still = false; // one view and all the words, instead of the film
     let gone = false;
     let raf = 0;
     let seen = true;
@@ -103,7 +110,7 @@ export default function Hero({ events, model }: HeroProps) {
     let p = 0;
     let clock = 0;
     let last = 0;
-    let slow = 0;
+    let spent = 0;
     let frames = 0;
     let nextCall = 0.7;
     let nextWave = 0;
@@ -118,8 +125,8 @@ export default function Hero({ events, model }: HeroProps) {
       return clamp(-r.top / Math.max(1, r.height - window.innerHeight));
     };
     const size = () => {
-      const w = cv.clientWidth;
-      const h = cv.clientHeight;
+      const w = place.clientWidth;
+      const h = place.clientHeight;
       if (!w || !h) return;
       small = w < 720;
       keys = path(w / h);
@@ -140,7 +147,7 @@ export default function Hero({ events, model }: HeroProps) {
     const draw = () => {
       const view = along(keys, p);
       eye = view.eye;
-      if (p < 0.1 && clock > nextCall) call();
+      if (scene && p < 0.1 && clock > nextCall) call();
       // At the wall, a voice goes by every few seconds and the words light under it.
       if (p > 0.3 && p < 0.6 && clock > nextWave) {
         sounds.push({ from: add(view.look, -6, 4, 34), born: clock, speed: 17, amp: 0.95, width: 1.7, reach: 90 });
@@ -175,9 +182,9 @@ export default function Hero({ events, model }: HeroProps) {
         const [a, c, d, e] = BEATS[b.dataset.beat!];
         const o = smooth(a, c, p) * (1 - smooth(d, e, p));
         b.style.opacity = o.toFixed(3);
-        b.style.visibility = o < 0.01 ? "hidden" : "visible";
         b.style.setProperty("--rise", `${((1 - smooth(a, c, p)) * 18 - smooth(d, e, p) * 18).toFixed(1)}px`);
       }
+      hint.style.visibility = p < BEATS.title[3] ? "visible" : "hidden"; // the words stay for a screen reader, the button leaves
       echoes.forEach((node, i) => {
         const word = spoken[i];
         const age = word ? clock - word.born : -1;
@@ -207,15 +214,32 @@ export default function Hero({ events, model }: HeroProps) {
       });
     };
 
+    const timed = () => {
+      const t = performance.now();
+      scene?.draw({ ...along(keys, p), ink: 1, fade: 1, time: clock, fronts: [] });
+      scene?.finish();
+      return performance.now() - t;
+    };
     const tick = (now: number) => {
       raf = 0;
       if (gone || !seen || document.hidden) return;
       const dt = Math.min(0.05, (now - (last || now)) / 1000);
-      // A phone that cannot keep up gets fewer pixels, not fewer frames.
-      if (last && frames < 400 && now - last < 400) {
+      // A device that cannot keep up gets fewer pixels first, and the still view if that is not enough.
+      if (scene && last && clock < 12) {
         frames++;
-        slow = mix(slow, now - last, 0.06);
-        if (frames % 45 === 0 && slow > 24 && ratio > 0.7) scene?.resize(stage.clientWidth, stage.clientHeight, (ratio *= 0.78));
+        spent += now - last;
+        if (spent > 900) {
+          const ms = spent / frames;
+          frames = spent = 0;
+          // Slow frames count against the canyon only if drawing it is what takes the time.
+          const cost = ms > 24 ? Math.min(timed(), timed()) : 0; // one busy moment is not a slow device
+          if (cost > 14 && ratio > 0.5) scene.resize(place.clientWidth, place.clientHeight, (ratio = Math.max(0.5, ratio * (cost > 40 ? 0.55 : 0.78))));
+          else if (cost > SLOW) {
+            weak = true;
+            settle();
+            return;
+          }
+        }
       }
       last = now;
       clock += dt;
@@ -224,32 +248,63 @@ export default function Hero({ events, model }: HeroProps) {
       raf = requestAnimationFrame(tick);
     };
     const wake = () => {
-      if (raf || gone || still.matches) return;
+      if (raf || gone || still) return;
       last = 0;
       raf = requestAnimationFrame(tick);
     };
     const quiet = () => {
-      // Reduced motion: one still view, with a single call halfway down the canyon.
+      // One still view, with a single call halfway down the canyon.
       p = 0;
       const view = along(keys, 0);
       scene?.draw({ ...view, ink: 1, fade: 1, time: 0, fronts: [{ from: view.eye, radius: 96, amp: 0.8, width: 5 }] });
+    };
+    // Film or still view, whenever the answer may have changed.
+    const settle = () => {
+      if (gone) return;
+      still = calm.matches || weak;
+      el.toggleAttribute("data-still", still);
+      if (still) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        [...beats, hint].forEach((node) => node.removeAttribute("style"));
+      }
+      size();
+      if (still) quiet();
+      else wake();
     };
 
     const start = async () => {
       const serif = getComputedStyle(el).fontFamily;
       await Promise.allSettled([document.fonts.load(`400 40px ${serif}`), document.fonts.load(`italic 400 40px ${serif}`)]);
       if (gone) return;
-      scene = createCanyon(cv, serif, stage.clientWidth < 720);
-      if (!scene) return; // no WebGL: the words play over the painted sky in the stylesheet
-      size();
+      const made = await createCanyon(cv, serif, place.clientWidth >= 720 && window.devicePixelRatio > 1.25);
+      if (gone) return made?.dispose();
+      scene = made;
       p = target();
-      if (still.matches) quiet();
-      el.dataset.ready = "";
+      if (made && !made.weak) {
+        made.resize(place.clientWidth, place.clientHeight, 0.5);
+        timed(); // the first view also warms everything up
+      }
+      weak = !made || made.weak || timed() > SLOW;
+      nextCall = clock + 0.6;
+      settle();
+      if (made) el.dataset.ready = "";
     };
     // The words follow the scroll from the first frame; the canyon joins when it is built.
-    wake();
+    settle();
     void start();
 
+    const lost = (e: Event) => {
+      e.preventDefault(); // so that the browser gives it back
+      scene = null;
+      weak = true;
+      delete el.dataset.ready;
+      settle();
+    };
+    const back = () => void start();
+    cv.addEventListener("webglcontextlost", lost);
+    cv.addEventListener("webglcontextrestored", back);
+    calm.addEventListener("change", settle);
     const io = new IntersectionObserver(([entry]) => {
       seen = entry.isIntersecting;
       if (seen) wake();
@@ -257,11 +312,14 @@ export default function Hero({ events, model }: HeroProps) {
     io.observe(el);
     const ro = new ResizeObserver(() => {
       size();
-      if (still.matches) quiet();
+      if (still) quiet();
     });
-    ro.observe(cv);
+    ro.observe(place);
     const press = () => {
-      if (!still.matches) call();
+      if (still) return;
+      call();
+      said.textContent = "";
+      setTimeout(() => (said.textContent = ECHO.join(" … ")), 300); // the echo, for a screen reader
     };
     stage.addEventListener("click", press);
     document.addEventListener("visibilitychange", wake);
@@ -272,14 +330,19 @@ export default function Hero({ events, model }: HeroProps) {
       ro.disconnect();
       stage.removeEventListener("click", press);
       document.removeEventListener("visibilitychange", wake);
+      cv.removeEventListener("webglcontextlost", lost);
+      cv.removeEventListener("webglcontextrestored", back);
+      calm.removeEventListener("change", settle);
       scene?.dispose();
+      cv.remove();
+      delete el.dataset.ready;
     };
   }, [events]);
 
   return (
     <section ref={root} className={s.hero} data-opus-56-hero>
-      <div className={s.stage}>
-        <canvas ref={canvas} className={s.canvas} aria-hidden="true" />
+      <div className={s.stage} data-stage>
+        <div className={s.canvas} data-canyon aria-hidden="true" />
         <div aria-hidden="true" className={s.far}>
           {ECHO.map((word, i) => (
             <span key={i} data-echo className={s.echo}>{word}</span>
@@ -295,7 +358,7 @@ export default function Hero({ events, model }: HeroProps) {
 
         <div data-beat="title" className={`${s.beat} ${s.title}`}>
           <h1>Is AI Conscious Yet?</h1>
-          <button type="button" className={s.hint}>Press anywhere to call it again</button>
+          <button type="button" className={s.hint} data-hint>Press anywhere to call it again</button>
         </div>
         <div data-beat="rock" className={`${s.beat} ${s.rock}`}>
           <p>Call into a canyon and the rock says your words back.</p>
@@ -322,6 +385,7 @@ export default function Hero({ events, model }: HeroProps) {
           <p className={s.sign}>{model}</p>
         </div>
         <p data-beat="yet" aria-hidden="true" className={`${s.beat} ${s.yet}`}>yet?</p>
+        <p role="status" data-said className={s.said} />
       </div>
     </section>
   );
