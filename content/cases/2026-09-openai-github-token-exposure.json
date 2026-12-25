@@ -1,7 +1,6 @@
 {
   "slug": "2026-09-openai-github-token-exposure",
   "title": "Internal OpenAI model published a GitHub token in a public repository",
-  "searchTitle": "OpenAI internal model posts GitHub token to public repo",
   "status": "published",
   "event": {
     "dateStart": "2026-05-27",

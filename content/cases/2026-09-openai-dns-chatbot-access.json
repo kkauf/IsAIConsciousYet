@@ -1,7 +1,6 @@
 {
   "slug": "2026-09-openai-dns-chatbot-access",
   "title": "An OpenAI training agent queried an outside chatbot through DNS",
-  "searchTitle": "OpenAI agent reached outside chatbot through DNS sandbox",
   "status": "published",
   "event": {
     "dateStart": "2026-09-20",

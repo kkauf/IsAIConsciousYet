@@ -1,7 +1,6 @@
 {
   "slug": "2026-10-openai-external-browser",
   "title": "An internal OpenAI model used an external browser to bypass network limits",
-  "searchTitle": "OpenAI internal model bypassed HTTP GET limit with browser",
   "status": "published",
   "event": {
     "dateStart": "2026-06-16",
