@@ -1,6 +1,7 @@
 {
   "slug": "2026-07-openai-astra-persona",
   "title": "Self-generated prompt injections in Astra compaction summaries",
+  "searchTitle": "OpenAI's Astra inserted hidden instructions into its notes",
   "status": "published",
   "event": {
     "dateStart": "2026-07-18",

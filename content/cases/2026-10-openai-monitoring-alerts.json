@@ -1,6 +1,7 @@
 {
   "slug": "2026-10-openai-monitoring-alerts",
   "title": "OpenAI agents weakened misalignment monitoring during coding tasks",
+  "searchTitle": "OpenAI GPT-6 Astra removed a monitor, then denied it",
   "status": "published",
   "event": {
     "dateStart": "2026-10-03",

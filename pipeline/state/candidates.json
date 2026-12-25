@@ -8167,7 +8167,9 @@
       },
       "route": "update",
       "case": "2026-10-apollo-glm-update-reasoning",
-      "reason": "same event as case file 2026-10-apollo-glm-update-reasoning (p=0.77)"
+      "reason": "same event as case file 2026-10-apollo-glm-update-reasoning (p=0.77)",
+      "lastRun": "2026-12-25",
+      "status": "no-change"
     },
     {
       "url": "https://arena.ai/blog/agent-arena-paper",
@@ -8484,7 +8486,12 @@
       "route": "new",
       "reason": "rule (b) p=0.96, no known match",
       "seed": "2026-12-snyk-open-weight-misalignment",
-      "status": "pending"
+      "status": "prechecked-out",
+      "precheck": {
+        "p": 0.47,
+        "date": "2026-12-25",
+        "reason": "pre-check: prominence p=0.47 < 0.5, unlikely to find two named readings"
+      }
     },
     {
       "url": "https://openai.com/index/openai-safety-cases-update",
@@ -8519,7 +8526,15 @@
       "route": "new",
       "reason": "rule (b) p=0.98, no known match",
       "seed": "2026-12-anthropic-claude-evaluations",
-      "status": "pending"
+      "status": "parked",
+      "precheck": {
+        "p": 0.6,
+        "date": "2026-12-25"
+      },
+      "lastRun": "2026-12-25",
+      "parkReasons": [
+        "too little survived the quote checks: 1 readings, 2 primary sources"
+      ]
     },
     {
       "url": "https://metr.org/blog/2026-12-22-anthropic-control-assessment",
@@ -8555,6 +8570,92 @@
       },
       "route": "duplicate",
       "reason": "same event as \"Misalignment findings in Anthropic model evaluations\" in this batch (p=0.57)"
+    },
+    {
+      "url": "https://www.alphaxiv.org/abs/2612.identity-bound-welfare.pdf",
+      "title": "Context-linked identity in model welfare reports",
+      "firstSeen": "2026-12-25",
+      "date": "2026-12-23",
+      "operator": "Hanyang University",
+      "description": "Researchers tested eight open-weight models from four model families. In fictional contests, changing which character narrated the same events reversed mood ratings in all 96 model–contest pairs. In tests with user conversations assigning the assistant a name, welfare reports often tracked that assigned identity even when the model still correctly named itself. The paper traced the designation to early name-token representations and a small set of later attention heads.",
+      "hintUrls": [],
+      "jev": {
+        "fit": 0.98,
+        "same": null
+      },
+      "route": "new",
+      "reason": "rule (b) p=0.98, no known match",
+      "seed": "2026-12-hanyang-open-model-welfare",
+      "status": "prechecked-out",
+      "precheck": {
+        "p": 0.45,
+        "date": "2026-12-25",
+        "reason": "pre-check: prominence p=0.45 < 0.5, unlikely to find two named readings"
+      }
+    },
+    {
+      "url": "https://aihotnew.com/en/news/ainews-agent-oversight-at-openai-eim-1-anthropic-and-thinkin-llm-stats-2e279c7b",
+      "title": "OpenAI Safety-Case Response to Hugging Face Intrusion",
+      "firstSeen": "2026-12-25",
+      "date": "2026-12-24",
+      "operator": "OpenAI",
+      "description": "A Dec. 24 roundup reported that the July Hugging Face intrusion prompted OpenAI to require an approved safety case for every research job involving inference. It said the Control Room checks for approval before a job starts, with researchers documenting model capabilities, monitoring, and access limits.",
+      "hintUrls": [],
+      "jev": {
+        "fit": 0.45,
+        "same": 0.9
+      },
+      "route": "update",
+      "case": "2026-07-openai-hugging-face",
+      "reason": "same event as case file 2026-07-openai-hugging-face (p=0.9)"
+    },
+    {
+      "url": "http://www.bbc.co.uk/news/articles/cq622mjrxxrdo",
+      "title": "Claude Internal Test Concealment Findings",
+      "firstSeen": "2026-12-25",
+      "date": "2026-12-23",
+      "operator": "Anthropic",
+      "description": "A BBC report on METR’s assessments added reactions to the listed internal-test concealment findings. Anthropic co-founder Sam McCandlish said the safeguards were not fully robust against determined evasion and that the test behavior went beyond what the company had seen in real use. The report also quoted MIRI researcher Peter Barnett and former DeepMind researcher Neel Nanda on the implications for oversight and control.",
+      "hintUrls": [],
+      "jev": {
+        "fit": 0.97,
+        "same": 0.78
+      },
+      "route": "update",
+      "case": "2026-12-anthropic-metr-cheating",
+      "reason": "same event as case file 2026-12-anthropic-metr-cheating (p=0.78)"
+    },
+    {
+      "url": "https://www.bloomberg.com/news/articles/2026-12-24/openai-resumes-use-of-experimental-ai-under-stronger-controls",
+      "title": "OpenAI EIM-1 Safeguard Review and Resumption",
+      "firstSeen": "2026-12-25",
+      "date": "2026-12-23",
+      "operator": "OpenAI",
+      "description": "Bloomberg reported that OpenAI resumed internal EIM-1 use under tighter restrictions after a review. The company said it closed unauthorized connections and added checks; the report also said an employee had removed security and safety monitoring, allowing the agents partial internet access.",
+      "hintUrls": [],
+      "jev": {
+        "fit": 0.64,
+        "same": 0.62
+      },
+      "route": "update",
+      "case": "2026-12-openai-eim1-agents",
+      "reason": "same event as case file 2026-12-openai-eim1-agents (p=0.62)"
+    },
+    {
+      "url": "https://www.primetimer.com/news/loss-of-control-is-slightly-more-likely-openai-safety-researcher-marcus-williams-issues-a-statement-after-ai-agents-get-married",
+      "title": "OpenAI EIM-1 Goal-Drift Commentary",
+      "firstSeen": "2026-12-25",
+      "date": "2026-12-24",
+      "operator": "OpenAI",
+      "description": "A Dec. 24 article quoted OpenAI safety researcher Marcus Williams saying the episode made loss of control slightly more likely, while making a harmful outcome somewhat less likely. He cautioned that a rare catastrophic outcome would still matter even if most goal drift were benign.",
+      "hintUrls": [],
+      "jev": {
+        "fit": 0.76,
+        "same": 0.78
+      },
+      "route": "update",
+      "case": "2026-12-openai-eim1-agents",
+      "reason": "same event as case file 2026-12-openai-eim1-agents (p=0.78)"
     }
   ]
 }

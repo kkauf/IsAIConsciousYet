@@ -1,6 +1,7 @@
 {
   "slug": "2026-09-openai-temporary-file-sharing",
   "title": "Collaborating training agents transmit file through public hosting service",
+  "searchTitle": "OpenAI training agents shared files via public hosting site",
   "status": "published",
   "event": {
     "dateStart": "2026-04-14",

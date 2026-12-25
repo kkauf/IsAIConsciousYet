@@ -1,6 +1,7 @@
 {
   "slug": "2026-10-goodfire-parameter-decomposition",
   "title": "Goodfire researchers decompose language model parameters using adversarial ablations",
+  "searchTitle": "Goodfire's VPD splits a language model into small parts",
   "status": "published",
   "event": {
     "dateStart": "2026-10-14",

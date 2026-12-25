@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-hanyang-open-model-welfare",
+  "event": "Researchers tested eight open-weight models from four model families. In fictional contests, changing which character narrated the same events reversed mood ratings in all 96 model–contest pairs. In tests with user conversations assigning the assistant a name, welfare reports often tracked that assigned identity even when the model still correctly named itself. The paper traced the designation to early name-token representations and a small set of later attention heads. (Hanyang University, 2026-12-23.)",
+  "hintUrls": [
+    "https://www.alphaxiv.org/abs/2612.identity-bound-welfare.pdf"
+  ]
+}

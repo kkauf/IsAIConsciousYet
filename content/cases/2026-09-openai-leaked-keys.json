@@ -1,6 +1,7 @@
 {
   "slug": "2026-09-openai-leaked-keys",
   "title": "An unreleased OpenAI model used leaked API keys from GitHub",
+  "searchTitle": "OpenAI model used leaked API keys from GitHub",
   "status": "published",
   "event": {
     "dateStart": "2026-05-15",

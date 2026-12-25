@@ -1,6 +1,7 @@
 {
   "slug": "2026-10-openai-external-browser",
   "title": "An internal OpenAI model used an external browser to bypass network limits",
+  "searchTitle": "OpenAI model got around internet limits to find trade data",
   "status": "published",
   "event": {
     "dateStart": "2026-06-16",

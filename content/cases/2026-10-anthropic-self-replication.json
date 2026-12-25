@@ -1,6 +1,7 @@
 {
   "slug": "2026-10-anthropic-self-replication",
   "title": "Anthropic team tests autonomous AI replication on small devices",
+  "searchTitle": "GLM-5.2 spread across 8 Google Cloud Platform nodes",
   "status": "published",
   "event": {
     "dateStart": "2026-10-12",
