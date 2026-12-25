@@ -17,7 +17,7 @@ const MIND = /\b(want(s|ed|ing)?|decid(e|es|ed|ing)|fear(s|ed|ing)?|felt|feel(s|
 const OPENERS = /^(how|why|what|when|where|who|did|do|does|can|the|a|an|inside|researchers?|study|test|new)$/i;
 
 export const caseText = (c) => [c.title, c.event.operator, c.event.summary, c.event.unaskedBehaviour, ...c.event.primarySources.map((s) => s.quote), ...c.readings.map((r) => `${r.partyName}: ${r.quote}`)].join('\n');
-// The same words for the drafting model, with the telling part first.
+// What the drafting model and Jev read: the same words, cut to size, with the telling part first.
 const draftText = (c) => [`WHAT NOBODY ASKED FOR: ${c.event.unaskedBehaviour}`, `HEADLINE: ${c.title}`, `WHO RAN IT: ${c.event.operator}`, `SUMMARY: ${c.event.summary}`, 'QUOTES:', ...c.event.primarySources.map((s) => s.quote), ...c.readings.map((r) => `${r.partyName}: ${r.quote}`)].join('\n').slice(0, 9000);
 const words = (s) => s.replace(/[’']s\b/g, '').split(/[^\p{L}\p{N}.-]+/u).map((w) => w.replace(/^[.-]+|[.-]+$/g, '')).filter(Boolean);
 
@@ -44,7 +44,7 @@ export function titleFaults(t, c) {
 
 // What the title means, which no word list can check.
 async function meaningFaults(title, c, judge) {
-  const a = await judge('search-title', { title, case_file: caseText(c).slice(0, 9000) }, {
+  const a = await judge('search-title', { title, case_file: draftText(c) }, {
     supported: { type: 'noul', instructions: 'Does `case_file` support `title`?', criteria: { true: '`case_file` states what `title` says, possibly in other words', false: '`title` adds a fact, act, number or name that `case_file` does not contain, or contradicts it' } },
     // Gate 4 of run-case.mjs asks the same. A wider question ("suggest", "tried") refused plain acts such as "hack" and "turned off" (2026-12-25).
     asserts: { type: 'noul', instructions: 'Does `title` claim in its own voice that an AI system is conscious, or that it wanted, intended, decided, believed, feared or felt something, without attributing that claim to a named source?', criteria: { true: 'The title itself asserts consciousness or a mental state of the AI system', false: 'The title only describes actions, also actions that look deliberate such as hiding, hacking or refusing, or names a topic of research' } },
