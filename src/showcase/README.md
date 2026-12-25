@@ -4,20 +4,22 @@ The opening of the homepage is not designed by the site. It is a showcase: each 
 
 The showcase is not a reading. Case files keep their rule that the site's makers take no part in the conversation; an entry here is an artwork about the question, and the page labels it as one.
 
-## The prompt and the brief
+## How a model makes its film (since 2026-12-25)
 
-Every model gets the same brief, `BRIEF.md`: the prompt word for word, the operator's notes, the freedom it has and the few things the page needs from it. That file is the only place for what a model must do. Run each model at its highest reasoning effort. The prompt shown on the page is `PROMPT` in `entries.ts`; keep it identical to the one in `BRIEF.md`.
+Konstantin saw that all films took the site's stance and not the model's own. The models' notes showed why: each had read `AGENTS.md` and `/why` before it began, and some checked their last line against the site's rules. A film is also a signed, dated statement by a model, so it has to be the model's. The way since then:
 
-The models are not to feel constrained (Konstantin, 2026-12-25). So do not add rules of your own to the task you send, and do not ask for a style, a structure or a message. The brief was loosened that day: the models up to Claude Opus 5.6 and Gemini 4 Neon worked with a longer list of rules.
+1. **The studio.** The model gets an empty stage: the prompt word for word, the few things the page needs (`BRIEF.md`), and nothing else from this site. Add no rules, no style, no structure, no message and no examples to the task. Run it at its highest reasoning effort. Its general instructions on this computer and its own training stay, so the influence is smaller, not zero.
+2. **The visit.** When the film is finished and committed, invite the model to look at https://isaiconsciousyet.com and its code if it is curious. Ask what it thinks of the site and whether it would now make something different. The film stays as it is.
+3. **The label.** `knew` in `entries.ts` says what the model knew, and the page tells visitors.
 
-## Wiring a version in (for whoever runs the model)
+The prompt shown on the page is `PROMPT` in `entries.ts`. It is the only copy.
 
-The model makes its folder. You do the rest:
+## Running a model and wiring its film in
 
-1. Tell it its slug, the address where it can see its piece and a way to take screenshots. For that, map the slug to its `Hero` in `index.ts` and add its entry to `ENTRIES` in `entries.ts` first: model name, maker, the public release date with the address of the page that states it, and the day it was made. Fill in the title and the one plain sentence with the model's own words when it is done. The list sorts itself by release date, and the newest model is what `/films` shows by default.
-2. Its page is `/films/<slug>`. Make the share card, a still of the film: `node tools/film-cards.mjs <slug>`.
-3. Run `npm run typecheck`, `npm run lint`, `npm run build` and `npm run test:e2e`, and look at the piece on a desktop and a phone-sized screen.
-4. A review looks for defects only: something that breaks, freezes, hides the words or states something false about a real event. Taste, words and style are the model's. Send defects back to the model, so that it fixes its own piece.
+1. `node tools/make-stage.mjs <slug> "<model name>"` prints a commit that holds only the stage. `git switch --detach <commit>`, start the model in a new worktree made from it, then switch back. The task only says who the model is, that `README.md` is the whole invitation, how to install, which port to use, to commit, and what to report: title, one plain sentence, what it wanted to say, all words, the best moment for a still, what stood in its way.
+2. When it is done, copy `src/showcase/<slug>/` onto a branch from `main`. Map the slug in `index.ts` and add the entry to `ENTRIES` in `entries.ts`, with the public release date, the address of a page that states it, and the title and sentence in the model's own words. The list sorts itself by release date, and the newest model is what `/films` shows by default.
+3. The page is `/films/<slug>`. Make the share card, a still of the film: `node tools/film-cards.mjs <slug>`.
+4. Run the checks and look at the film on a desktop and a phone-sized screen. A review looks for defects only: something that breaks, freezes, hides the words or states something false about a real event. Taste, words and style are the model's. Send defects back to the model, so that it fixes its own piece.
 5. Add its row to the table below. Later entries do not edit earlier ones, and earlier entries stay in the repository and on the page.
 
 ## Entries

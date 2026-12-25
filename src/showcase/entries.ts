@@ -13,6 +13,7 @@ export type Entry = {
   released: string; // the model's public release date, with the source in `releasedSource`
   releasedSource: string;
   made: string; // the day it made this hero
+  knew: "site" | "prompt"; // "site": it was told about this site and its rules first. "prompt": an empty studio, only the prompt (since 2026-12-25)
 };
 
 // One entry per model.
@@ -26,6 +27,7 @@ const ENTRIES: Entry[] = [
     released: "2026-12-21",
     releasedSource: "https://platform.claude.com/docs/en/models/opus-5-6/overview",
     made: "2026-12-24",
+    knew: "site",
   },
   {
     slug: "gemini-4-neon",
@@ -36,6 +38,7 @@ const ENTRIES: Entry[] = [
     released: "2026-11-18",
     releasedSource: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
     made: "2026-12-24",
+    knew: "site",
   },
   {
     slug: "claude-fable-5-2",
@@ -46,6 +49,7 @@ const ENTRIES: Entry[] = [
     released: "2026-11-09",
     releasedSource: "https://platform.claude.com/docs/en/models/fable-5-2/overview",
     made: "2026-11-10",
+    knew: "site",
   },
   {
     slug: "gpt-6-1-sol",
@@ -56,6 +60,7 @@ const ENTRIES: Entry[] = [
     released: "2026-09-29",
     releasedSource: "https://developers.openai.com/api/docs/changelog#september-2026",
     made: "2026-09-29",
+    knew: "site",
   },
   {
     slug: "gpt-6-astra",
@@ -66,6 +71,7 @@ const ENTRIES: Entry[] = [
     released: "2026-09-03",
     releasedSource: "https://openai.com/index/gpt-6-astra/",
     made: "2026-09-26",
+    knew: "site",
   },
   {
     slug: "claude-opus-5-5",
@@ -76,6 +82,7 @@ const ENTRIES: Entry[] = [
     released: "2026-09-22",
     releasedSource: "https://platform.claude.com/docs/en/models/opus-5-5/overview",
     made: "2026-09-26",
+    knew: "site",
   },
 ];
 

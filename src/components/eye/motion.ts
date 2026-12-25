@@ -42,7 +42,7 @@ const subs = new Set<Tick>();
 let raf = 0;
 let last = 0;
 function loop(now: number) {
-  const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+  const dt = last ? Math.min(0.05, Math.max(0.001, (now - last) / 1000)) : 1 / 60;
   last = now;
   const y = window.scrollY;
   input.velocity = approach(input.velocity, (y - input.scrollY) / dt, 10, dt);

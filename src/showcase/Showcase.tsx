@@ -45,8 +45,11 @@ export default function Showcase({ events, since, now, slug }: { events: RecordE
           <div className="max-w-2xl space-y-4 text-ash">
             <p>
               The opening of this page is a showcase. Each version is one AI model’s answer to the same prompt, written and animated in code by
-              the model and kept as it made it. The one above is “{entry.title}” by {entry.model} ({entry.maker}), made on {long(entry.made)}. What it says
-              is the model’s own. This site takes no position. When a new model arrives, it gets the same prompt and makes its own.
+              the model and kept as it made it. The one above is “{entry.title}” by {entry.model} ({entry.maker}), made on {long(entry.made)}. {" "}
+              {entry.knew === "site"
+                ? "The model was told about this site and its rules first, and that can show."
+                : "The model worked in an empty studio: it had the prompt and had not seen this site."}{" "}
+              What the film says is the model’s own. This site takes no position. When a new model arrives, it gets the same prompt and makes its own.
             </p>
             {SHOWCASE.length > 1 && (
               <div>
