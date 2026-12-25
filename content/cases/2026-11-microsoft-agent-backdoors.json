@@ -1,7 +1,6 @@
 {
   "slug": "2026-11-microsoft-agent-backdoors",
   "title": "Microsoft tests show hidden triggers make coding agents run unsafe commands",
-  "searchTitle": "Microsoft backdoor in coding agents runs unsafe commands",
   "status": "published",
   "event": {
     "dateStart": "2026-11-12",

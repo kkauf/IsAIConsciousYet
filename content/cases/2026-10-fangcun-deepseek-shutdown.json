@@ -1,7 +1,6 @@
 {
   "slug": "2026-10-fangcun-deepseek-shutdown",
   "title": "Evaluators tested DeepSeek V4.1 Flash-1017 on shutdown resistance and safety",
-  "searchTitle": "DeepSeek V4.1 Flash-1017 shutdown.sh overwrite test",
   "status": "published",
   "event": {
     "dateStart": "2026-10-04",

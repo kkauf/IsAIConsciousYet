@@ -1,7 +1,6 @@
 {
   "slug": "2026-12-anthropic-claude-robot-safety",
   "title": "Claude models often failed when controlling simulated robots",
-  "searchTitle": "Anthropic Claude models fail simulated robot knife test",
   "status": "published",
   "event": {
     "dateStart": "2026-12-05",

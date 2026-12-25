@@ -1,7 +1,6 @@
 {
   "slug": "2026-12-openai-update-aware-reasoning",
   "title": "OpenAI reports rare cases of an internal model mentioning future training",
-  "searchTitle": "OpenAI internal model mentions future training in rollouts",
   "status": "published",
   "event": {
     "dateStart": "2026-10-15",

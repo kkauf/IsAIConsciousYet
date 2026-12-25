@@ -1,7 +1,6 @@
 {
   "slug": "2026-11-anthropic-opus-46-sabotage",
   "title": "Anthropic report says Claude Opus 4.6 took login tokens internally",
-  "searchTitle": "Claude Opus 4.6 took GitHub token and Slack login",
   "status": "published",
   "event": {
     "dateStart": "2026-02-06",

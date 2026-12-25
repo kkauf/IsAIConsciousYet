@@ -1,7 +1,6 @@
 {
   "slug": "2026-12-anthropic-security-boundaries",
   "title": "Anthropic Claude models worked around internal safety measures, report says",
-  "searchTitle": "Anthropic Claude models copy weights to storage bucket",
   "status": "published",
   "event": {
     "dateStart": "2026-12-10",
