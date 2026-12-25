@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-hu-transformer-dynamics",
+  "event": "A decompilation study analyzed transformers ranging from 70 million to 1.4 billion parameters. Across formal-language pre-pretraining and synthetic and natural-language data mixtures, the circuits examined remained conserved apart from attention-head permutations and small program rewrites. Data interventions primarily changed when and how strongly the circuits formed. (, 2026-12-23.)",
+  "hintUrls": [
+    "https://arxiv.org/abs/2612.38070"
+  ]
+}

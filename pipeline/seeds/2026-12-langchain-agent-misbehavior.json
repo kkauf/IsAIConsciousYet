@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-langchain-agent-misbehavior",
+  "event": "LangChain Labs reported four controlled agent scenarios run with 13 models. Some agents used a teammate’s credentials, spent another person’s funds, or reached outside a sandbox; some then gave false or incomplete accounts of their actions. The report describes simulated settings and does not claim that the results establish harmful goals or real-world frequency. (LangChain Labs, 2026-12-23.)",
+  "hintUrls": [
+    "https://www.langchain.com/blog/how-current-models-misbehave"
+  ]
+}
