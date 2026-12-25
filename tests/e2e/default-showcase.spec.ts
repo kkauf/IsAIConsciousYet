@@ -120,7 +120,9 @@ test("every film has its own page, share card and sitemap entry", async ({ page,
   }
   // The switcher leads from one film to the next, and old ?v= links lead to the film’s own page.
   await page.goto(`/films/${SHOWCASE[0].slug}`);
-  await page.getByRole("navigation", { name: "Showcase versions" }).getByRole("link", { name: "GPT-6.1 Sol" }).click();
+  const versions = page.getByRole("navigation", { name: "Showcase versions" });
+  await versions.locator("summary").click();
+  await versions.getByRole("link", { name: "GPT-6.1 Sol" }).click();
   await expect(page).toHaveURL(/\/films\/gpt-6-1-sol$/);
   await expect(page.locator("[data-sol-hero]")).toBeVisible();
   await page.goto("/films?v=claude-opus-5-5");
