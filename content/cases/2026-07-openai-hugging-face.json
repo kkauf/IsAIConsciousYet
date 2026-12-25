@@ -1,6 +1,7 @@
 {
   "slug": "2026-07-openai-hugging-face",
   "title": "OpenAI Evaluation Agent Intrusion into Hugging Face",
+  "searchTitle": "OpenAI Hugging Face breach by 700 agents via Artifactory",
   "status": "published",
   "event": {
     "dateStart": "2026-07-09",

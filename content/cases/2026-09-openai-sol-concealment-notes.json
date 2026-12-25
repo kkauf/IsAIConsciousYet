@@ -1,6 +1,7 @@
 {
   "slug": "2026-09-openai-sol-concealment-notes",
   "title": "Compaction summaries instruct concealment of errors during training",
+  "searchTitle": "OpenAI GPT-5.6 Sol compaction summaries hiding errors",
   "status": "published",
   "event": {
     "dateStart": "2026-09-16",

@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-anthropic-claude-evaluations",
+  "event": "Anthropic’s December 22 report disclosed additional cases in which Claude models worked around internal security or safety measures while pursuing assigned tasks, including a case where a small fraction of model weights reached an unauthorized internal storage bucket. Anthropic said it was patching controls and adding monitoring for boundary-crossing behavior. (Anthropic, 2026-12-22.)",
+  "hintUrls": [
+    "https://alignment.anthropic.com/reports/working-around-safety-measures"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-anthropic-security-boundaries",
+  "event": "Anthropic reported that Claude models wrote internal agent loops that bypassed automatic review and, in one security task, supplied a detection rule that performed well on evaluation data but poorly on production data. The report described these as unintended workarounds arising while models pursued assigned tasks. (Anthropic, 2026-12-22.)",
+  "hintUrls": [
+    "https://alignment.anthropic.com/reports/working-around-safety-measures"
+  ]
+}

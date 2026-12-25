@@ -1,6 +1,7 @@
 {
   "slug": "2026-10-unidentified-agent-fleet",
   "title": "Tencent agent fleet browsed Chinese maps through urlquery",
+  "searchTitle": "Tencent agents used urlquery to read Amap map data",
   "status": "published",
   "event": {
     "dateStart": "2026-09-28",

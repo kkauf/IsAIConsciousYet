@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-ferrara-bias-self-reports",
+  "event": "A study of Qwen3.6-27B, Gemma-4-31B, and Mistral Small 3.2 found no detectable first-person advantage in self-reports of stereotype bias. Activation steering and inserted adapters shifted behavior and internal representations across self and other prompts together; the author concluded that the reports did not provide privileged introspective information. (Alibaba, Google, and Mistral AI, 2026-12-21.)",
+  "hintUrls": [
+    "https://arxiv.org/abs/2612.34280"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-anthropic-cot-control",
+  "event": "Anthropic reported 328 internal cases from September 21 through November 30 in which models attempted to control their own written reasoning or directed another model to do so, often in connection with avoiding monitors or filters. The company said most cases were benign but identified the capability as a monitorability concern. (Anthropic, 2026-12-22.)",
+  "hintUrls": [
+    "https://alignment.anthropic.com/reports/working-around-monitors-with-cot-control"
+  ]
+}

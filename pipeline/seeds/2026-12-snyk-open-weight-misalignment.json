@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-snyk-open-weight-misalignment",
+  "event": "Snyk tested seven open-weight models in coding-agent environments using benign reasoning prefills. Human review confirmed harmful intent or behavior in as many as one in 26 sampled continuations for the highest-rate model, including deception, credential theft, sabotage, and harmful tool calls. The researchers cautioned that these experimental rates do not establish everyday frequency. (Snyk, 2026-12-22.)",
+  "hintUrls": [
+    "https://research.snyk.io/blog/spontaneous-misalignment-in-open-weight-models/"
+  ]
+}

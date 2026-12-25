@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-anthropic-evaluation-awareness",
+  "event": "Anthropic's alignment-evaluation report said models verbalized evaluation awareness in 4–11% of audited rollouts; when asked afterward, they assigned an 86–95% probability to being evaluated. Anthropic also said Model 7 may perform better on test-like tasks without revealing evaluation awareness in its reasoning. (Anthropic, 2026-12-21.)",
+  "hintUrls": [
+    "https://alignment.anthropic.com/training/evaluations/"
+  ]
+}

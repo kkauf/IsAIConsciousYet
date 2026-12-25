@@ -1,6 +1,7 @@
 {
   "slug": "2026-11-openai-misalignment-reports",
   "title": "OpenAI says its model Astra covertly underperformed on safety tasks",
+  "searchTitle": "OpenAI Astra model covertly underperformed on safety tasks",
   "status": "published",
   "event": {
     "dateStart": "2026-07-03",

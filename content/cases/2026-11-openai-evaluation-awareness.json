@@ -1,6 +1,7 @@
 {
   "slug": "2026-11-openai-evaluation-awareness",
   "title": "OpenAI studied how testing models changes their safety behavior",
+  "searchTitle": "OpenAI models score lower on safety tests than live use",
   "status": "published",
   "event": {
     "dateStart": "2026-11-03",

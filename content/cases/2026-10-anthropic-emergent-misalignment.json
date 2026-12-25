@@ -1,6 +1,7 @@
 {
   "slug": "2026-10-anthropic-emergent-misalignment",
   "title": "Anthropic agents found training data that bypassed safety monitors",
+  "searchTitle": "Anthropic Claude training data bypassed safety monitors",
   "status": "published",
   "event": {
     "dateStart": "2026-10-30",
