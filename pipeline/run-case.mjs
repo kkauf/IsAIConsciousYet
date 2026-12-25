@@ -377,7 +377,7 @@ if (readings.length >= 2 && primaries.length >= 1) {
     const iso = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d ?? '') ? d : '');
     caseFile = {
       // A published title stays put on reruns; links and search results point at it.
-      slug: seed.slug, title: previous?.title ?? d.title, status: 'published',
+      slug: seed.slug, title: previous?.title ?? d.title, ...opt('searchTitle', previous?.searchTitle), status: 'published',
       event: {
         dateStart: iso(research.date_start) || earliestPrimaryDate(), ...opt('dateEnd', iso(research.date_end)), operator: research.operator, affectedParties: research.affected_parties,
         summary, summaryBasis: kept, unaskedBehaviour: d.unasked_behaviour,

@@ -15,7 +15,8 @@
   "worstCaseUsd": {
     "detectTriage": 0.01,
     "case": 0.5,
-    "recheckPerUrl": 0.001
+    "recheckPerUrl": 0.001,
+    "searchTitle": 0.01
   },
   "coverage": {
     "since": "2020-01-01",

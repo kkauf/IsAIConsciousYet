@@ -6,11 +6,12 @@ import Timeline from "@/components/Timeline";
 import VoteSection from "@/components/VoteSection";
 import { allCases, DATA_LINKS, SITE_URL } from "@/lib/cases/load";
 import { loadCoverage, months, takeaway } from "@/lib/coverage";
+import { answerTo, QUESTION_PAGES } from "@/lib/questions";
 
+// The search title names the question of the whole site; "Is Claude conscious?" has its own page (/questions/is-claude-conscious).
 export const metadata: Metadata = {
-  title: "Is AI Conscious Yet? — Does Claude have an inner life?",
-  description:
-    "What Anthropic found inside Claude, how named researchers read it differently, and what further evidence could clarify how it works. Explore all published records.",
+  title: "Is AI conscious yet? What experts say, word for word",
+  description: `Nobody has shown that AI is conscious, and nobody has ruled it out. What named people say about ${allCases().length} events, word for word, each with its source.`,
   alternates: { canonical: SITE_URL, types: DATA_LINKS },
   openGraph: {
     url: SITE_URL,
@@ -158,6 +159,28 @@ export default function Home() {
             </div>
           </section>
         )}
+
+        <section aria-labelledby="short" className="border-t border-rule py-10 md:py-14 grid gap-5 md:grid-cols-[14rem_1fr] md:gap-8">
+          <h2 id="short" className="font-serif text-3xl text-bone">Short answers</h2>
+          <dl className="max-w-2xl space-y-8">
+            <div>
+              <dt className="font-serif text-2xl leading-snug">Is AI conscious yet?</dt>
+              <dd className="mt-2 leading-relaxed text-[#c5c7cc]">
+                Nobody has shown that any AI system is conscious, and nobody has ruled it out. This site records {sorted.length} events that made people ask, and what named people say about each.
+              </dd>
+            </div>
+            {QUESTION_PAGES.map((q) => (
+              <div key={q.slug}>
+                <dt className="font-serif text-2xl leading-snug">
+                  <Link href={`/questions/${q.slug}`} className={link}>{q.question}</Link>
+                </dt>
+                <dd className="mt-2 leading-relaxed text-[#c5c7cc]">
+                  {q.answer} {answerTo(q).said.length} statements by named people, word for word.
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         <section
           id="method"

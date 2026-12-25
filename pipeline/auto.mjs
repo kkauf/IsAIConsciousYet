@@ -18,6 +18,7 @@ import { detect, SEARCHES, nameMatch, slugBase } from './detect.mjs';
 import { recheck, caseFiles, recheckUrls } from './recheck.mjs';
 import { coverage } from './coverage.mjs';
 import { precheck } from './precheck.mjs';
+import { writeSearchTitle } from './search-title.mjs';
 import { root, loadConfig, loadSpend, saveSpend, monthToDate, addSpend, capCheck, monthlyCap, loadCandidates, saveCandidates, monthKey, loadSchedule, saveSchedule, loadCases, loadRedirects } from './state.mjs';
 
 const SITE_URL = 'https://isaiconsciousyet.com'; // same as src/lib/cases/load.ts
@@ -45,7 +46,7 @@ let childCost = 0; // run-case children; in-process calls are in lib's ledger
 const runCost = () => ledgerTotal().total + childCost;
 const cap = (step, estimate) => capCheck({ config, spentBefore, spentThisRun: runCost(), estimate, step });
 
-const out = { capStops: [], billingStops: [], errors: [], detected: [], rerouted: [], prechecked: [], published: [], mentions: [], parked: [], updated: [], recheck: null, coverage: null, processor: null };
+const out = { capStops: [], billingStops: [], errors: [], detected: [], rerouted: [], prechecked: [], published: [], mentions: [], parked: [], updated: [], searchTitles: [], recheck: null, coverage: null, processor: null };
 const today = new Date().toISOString().slice(0, 10);
 const daysSince = (d) => (Date.parse(today) - Date.parse(d)) / 864e5;
 // A parked event is retried on a schedule (parkedRetryDays, days after its last run): new events are often parked
@@ -262,6 +263,29 @@ if (!dryRun) {
   }
 }
 
+// ── 2b' search titles (pipeline/search-title.mjs): every published case file that has none, new ones included ──
+// schedule.noSearchTitle: slug → date, for a case whose two tries both failed. It keeps its headline and is not asked
+// again; delete the entry to try once more. With --update, only a file that this run changed gets one.
+if (!dryRun) {
+  const noTitle = (schedule.noSearchTitle ??= {});
+  const changed = (slug) => out.updated.some((u) => u.slug === slug && u.url);
+  const missing = caseFiles().map((file) => ({ file, c: JSON.parse(readFileSync(file, 'utf8')) })).filter(({ c }) => c.status === 'published' && !c.searchTitle && !noTitle[c.slug] && (!only || changed(c.slug)));
+  for (const { file, c } of missing) {
+    const stop = cap('search titles', config.worstCaseUsd.searchTitle);
+    if (stop) { out.capStops.push(stop); break; }
+    try {
+      const searchTitle = await writeSearchTitle(c, { log });
+      out.searchTitles.push({ slug: c.slug, searchTitle });
+      log(`search title: ${c.slug} → ${searchTitle ?? '(none passed the checks, headline kept)'}`);
+      if (searchTitle) { const { slug, title, ...rest } = c; writeFileSync(file, JSON.stringify({ slug, title, searchTitle, ...rest }, null, 2) + '\n'); }
+      else noTitle[c.slug] = today;
+    } catch (e) { fail(`search title ${c.slug}`, e, 'search titles not written'); if (isBillingStop(e)) break; }
+  }
+  // Claude key rejected or credits used up in this step: the titles ran on OpenRouter (paid), so it is reported, not blocked.
+  const claudeStop = billingBlock(['anthropic']);
+  if (claudeStop && out.searchTitles.length) addBilling(`${claudeStop.message}; search titles ran on OpenRouter`);
+}
+
 // ── 2c press coverage for /timeline (pipeline/coverage.mjs), weekly ──────────
 if (!dryRun && weeklyDue('lastCoverage')) {
   const stop = cap('coverage', config.coverage.worstCaseUsd);
@@ -302,7 +326,8 @@ for (const b of billingStops()) {
   const prev = billingState[b.provider];
   const st = billingState[b.provider] = prev && hoursSince(prev.lastSeen ?? prev.since) < 48 ? prev : { since: runStarted };
   st.lastSeen = runStarted;
-  const lines = out.billingStops.filter((l) => l.startsWith(b.message));
+  const named = out.billingStops.filter((l) => l.startsWith(b.message));
+  const lines = named.length ? named : [b.message]; // a stop no step reported still raises its alert
   const said = b.detail ? ` (provider said ${b.detail})` : '';
   if (hoursSince(st.since) >= 22 && (!st.alerted || hoursSince(st.alerted) >= 7 * 24 - 2)) {
     billingAlerts.push(...lines.map((l) => `${l}; stopped since ${st.since.slice(0, 16).replace('T', ' ')} UTC${said}`));
@@ -317,7 +342,8 @@ if (!dryRun) {
   saveSchedule(schedule);
 }
 const mtd = Number((spentBefore + cost).toFixed(4));
-const newUrls = [...out.published, ...out.mentions, ...out.updated].map((p) => p.url).filter(Boolean);
+const retitled = out.searchTitles.filter((t) => t.searchTitle).map((t) => ({ url: `${SITE_URL}/cases/${t.slug}` }));
+const newUrls = [...new Set([...out.published, ...out.mentions, ...out.updated, ...retitled].map((p) => p.url).filter(Boolean))];
 if (out.coverage?.added.length) newUrls.push(`${SITE_URL}/timeline`);
 if (newUrlsPath) writeFileSync(newUrlsPath, newUrls.join('\n') + (newUrls.length ? '\n' : ''));
 
@@ -334,6 +360,7 @@ section('Rerouted to an existing case file (no research paid)', out.rerouted.map
 section('Skipped by the pre-check (no research paid)', out.prechecked.map((p) => `- \`${p.slug}\` ${p.title}: ${p.reason}`));
 section('Parked', out.parked.map((p) => `- \`${p.slug}\` ${p.title}: ${p.reasons.join('; ')} ($${p.cost})`));
 section('Updates found', out.detected.filter((c) => c.route === 'update').map((c) => `- \`${c.case}\` ← [${c.title}](${c.url}), ${c.date}`));
+section('Search titles', out.searchTitles.map((t) => `- \`${t.slug}\`: ${t.searchTitle ?? 'none passed the checks, headline kept'}`));
 section('Updates applied', out.updated.map((u) => `- \`${u.slug}\` ${u.url ? `[${u.title}](${u.url})` : u.title}: ${u.change} ($${u.cost})`));
 section(`Press coverage (${out.coverage?.added.length ?? 0} new articles for /timeline)`, (out.coverage?.added ?? []).map((a) => `- ${a.date} ${a.publication}: [${a.headline.replace(/[[\]]/g, '')}](${a.url})`));
 section('Errors', out.errors.map((e) => `- ${e}`));

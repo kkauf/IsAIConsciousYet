@@ -9,7 +9,7 @@ export type Reading = {
 };
 export type Source = { url: string; archivedUrl?: string; publisher: string; published?: string; quote: string; sourceChanged?: string };
 export type CaseFile = {
-  slug: string; title: string; status: "published" | "parked" | "withdrawn";
+  slug: string; title: string; searchTitle?: string; status: "published" | "parked" | "withdrawn";
   tier: "case-file" | "mention"; missingCriterion?: string;
   event: { dateStart: string; dateEnd?: string; operator: string; affectedParties: string[]; summary: string; unaskedBehaviour: string; primarySources: Source[] };
   bearsOn: string[]; agencyNote: string; consciousnessNote: string;
