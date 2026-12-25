@@ -1,0 +1,502 @@
+/* "Ask Again" by GLM-5.4.
+   A question, one answer made of words, and the pale words around each one that I might have said in its place.
+   The visitor picks among them. Two typefaces, as on the rest of the site: the serif is a voice (the question,
+   the answers, what I say about it), the sans is the apparatus (the words in the lattice, the notes).
+   The film is one colour. A word is more or less likely by how bright it is. Nothing here is a number. */
+
+.film {
+  --bone: 236 232 225;
+  --serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --sans: var(--font-public-sans), system-ui, Helvetica, Arial, sans-serif;
+  position: relative;
+  overflow-x: clip;
+  color: rgb(var(--bone));
+  font-family: var(--sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+/* The first screen: the question, the answer under it, and one line of help at the foot.
+   The help comes before the answer in the document, so that a keyboard reaches "Ask again" before forty words. */
+.stage {
+  display: grid;
+  /* question, the line under it, room, the answer, room, the line of help */
+  grid-template-rows: auto auto 1fr auto 1fr auto;
+  justify-items: center;
+  min-height: calc(100vh - 4rem);
+  min-height: calc(100svh - 4rem);
+  /* The site's switcher of film versions sits in the top left corner of the stage. */
+  padding: clamp(3.5rem, 9vh, 5rem) 1.25rem 1.5rem;
+}
+
+.question {
+  grid-row: 1;
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(2rem, 1.1rem + 3.2vw, 3.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.012em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.spine {
+  grid-row: 2;
+  width: 1px;
+  height: clamp(1.5rem, 6vh, 3.75rem);
+  margin: 0.5rem 0;
+  background: linear-gradient(to bottom, rgb(var(--bone) / 0), rgb(var(--bone) / 0.42));
+}
+
+/* The lattice: one column per place in the answer. Every word of a column lies in the same cell and is moved
+   up or down by its row, so a column is as wide as its widest word and the words never touch.
+   The words grow a little with the height of the screen, and the rows with them. */
+.lattice {
+  --row: 2.1em; /* the distance between two words above one another */
+  grid-row: 4;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 70rem;
+  margin: clamp(0.5rem, 2.5vh, 2rem) 0;
+  padding: 0.5rem 0;
+  font-size: clamp(1.125rem, 0.5rem + 1.6vh, 1.5rem);
+  line-height: 1;
+}
+
+/* A faint light on the answer, as of a lamp held over the page. */
+.lattice::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: min(100%, 46rem);
+  height: 150%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--bone) / 0.075), rgb(var(--bone) / 0.025) 55%, rgb(var(--bone) / 0));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.col {
+  --rows: 5; /* shown: the word and two above and two below */
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: calc(var(--rows) * var(--row));
+}
+
+/* The first word has the most others, so its column is always tall enough for all of them. */
+.col:first-child {
+  --rows: 9;
+}
+
+/* A word is a still area that can be touched. What is seen of it is its face, which may lean without the area moving. */
+.w {
+  grid-area: 1 / 1;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(var(--bone) / calc(0.76 - var(--far) * 0.095));
+  font: inherit;
+  line-height: 1;
+  white-space: nowrap;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transform: translateY(calc(var(--off) * var(--row)));
+  -webkit-tap-highlight-color: transparent;
+}
+
+.face {
+  display: block;
+  padding: 0.15em 0.4em;
+  border: 1px solid transparent;
+  border-radius: 0.36em;
+}
+
+/* Beyond the two nearest, a word shows only where the screen is tall enough to hold it. */
+.w[data-far="3"],
+.w[data-far="4"] {
+  display: none;
+}
+
+.col:first-child .w {
+  display: block;
+}
+
+/* The word that is said. */
+.on {
+  color: rgb(var(--bone));
+  cursor: default;
+  pointer-events: none;
+}
+
+.on .face {
+  border-color: rgb(var(--bone) / 0.52);
+  background: rgb(var(--bone) / 0.05);
+}
+
+/* A word I did not say. Under a pointer its face leans toward the answer, and it becomes the answer when it is chosen. */
+.off:hover,
+.off:focus-visible {
+  color: rgb(var(--bone));
+}
+
+.off:hover .face,
+.off:focus-visible .face {
+  border-color: rgb(var(--bone) / 0.42);
+}
+
+.hint {
+  grid-row: 6;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem 1.25rem;
+  margin: 0.5rem 0 0;
+  color: rgb(var(--bone) / 0.62);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.tools {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tool {
+  margin: 0;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid rgb(var(--bone) / 0.28);
+  border-radius: 999px;
+  background: none;
+  color: rgb(var(--bone) / 0.85);
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  cursor: pointer;
+  transition:
+    color 200ms ease,
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.tool:hover,
+.tool:focus-visible {
+  color: rgb(var(--bone));
+  border-color: rgb(var(--bone) / 0.7);
+}
+
+.tool[aria-pressed="true"] {
+  background: rgb(var(--bone) / 0.92);
+  border-color: rgb(var(--bone) / 0.92);
+  color: #000;
+}
+
+/* A pointer that can hover is told to move over a word. A finger is told to tap one. */
+.touch {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .mouse {
+    display: none;
+  }
+  .touch {
+    display: inline;
+  }
+}
+
+/* What follows the first screen: every answer, then what I make of it. */
+.closing {
+  display: grid;
+  justify-items: center;
+  gap: clamp(1.75rem, 5vh, 3rem);
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: clamp(4rem, 16vh, 10rem) 1.5rem clamp(5rem, 18vh, 11rem);
+  text-align: center;
+}
+
+.say {
+  margin: 0;
+  max-width: 31rem;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.875rem);
+  line-height: 1.32;
+  color: rgb(var(--bone) / 0.93);
+  text-wrap: balance;
+}
+
+.mark {
+  width: 1px;
+  height: clamp(2rem, 7vh, 4rem);
+  background: linear-gradient(to bottom, rgb(var(--bone) / 0), rgb(var(--bone) / 0.42), rgb(var(--bone) / 0));
+}
+
+/* Every answer, most likely first, down one column and then the next. The one that is my answer now is bright. */
+.list {
+  width: 100%;
+  max-width: 54rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  columns: 1;
+  column-gap: 4rem;
+}
+
+.line {
+  break-inside: avoid;
+}
+
+.row {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0.34rem 0.75rem 0.34rem 1.05rem;
+  border: 0;
+  border-left: 1px solid transparent;
+  background: none;
+  color: rgb(var(--bone) / 0.56);
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.5rem);
+  line-height: 1.3;
+  text-align: left;
+  text-decoration: none;
+}
+
+button.row {
+  cursor: pointer;
+}
+
+.row.on {
+  color: rgb(var(--bone));
+  border-left-color: rgb(var(--bone) / 0.7);
+}
+
+button.row:hover,
+button.row:focus-visible {
+  color: rgb(var(--bone));
+  border-left-color: rgb(var(--bone) / 0.35);
+}
+
+.note {
+  margin: 0;
+  max-width: 26rem;
+  color: rgb(var(--bone) / 0.52);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.sign {
+  margin: 0;
+  color: rgb(var(--bone) / 0.46);
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+}
+
+/* Read by a screen reader, each time my answer changes. */
+.quiet {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (min-width: 640px) {
+  .stage {
+    padding-right: 2rem;
+    padding-left: 2rem;
+  }
+}
+
+@media (min-width: 760px) {
+  .list {
+    columns: 2;
+  }
+}
+
+/* A taller screen shows more of the words around each one. */
+@media (min-width: 640px) and (min-height: 700px) {
+  .col {
+    --rows: 7;
+  }
+  .w[data-far="3"] {
+    display: block;
+  }
+}
+
+@media (min-width: 640px) and (min-height: 830px) {
+  .col {
+    --rows: 9;
+  }
+  .w[data-far="4"] {
+    display: block;
+  }
+}
+
+/* A long answer has no room to spare on a narrow screen: its lines come closer together, and the words that
+   stand farthest from each word are not shown while it is the answer. */
+@media (max-width: 899px) {
+  .lattice[data-long] .col {
+    --rows: 3;
+  }
+  .lattice[data-long] .col:first-child {
+    --rows: 5;
+  }
+  .lattice[data-long] .w[data-far="2"],
+  .lattice[data-long] .w[data-far="3"],
+  .lattice[data-long] .w[data-far="4"] {
+    display: none;
+  }
+  .lattice[data-long] .col:first-child .w[data-far="2"] {
+    display: block;
+  }
+}
+
+/* A phone: smaller words, closer together. The stage grows past the screen when the answer is long, and the
+   page scrolls. */
+@media (max-width: 639px) {
+  .stage {
+    padding-right: 0.75rem;
+    padding-left: 0.75rem;
+  }
+  .lattice {
+    --row: 32px;
+    font-size: 1.0625rem;
+  }
+  .face {
+    padding-right: 0.3em;
+    padding-left: 0.3em;
+  }
+  .hint {
+    padding: 0 0.5rem;
+  }
+  .row {
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+    font-size: 1.1875rem;
+  }
+}
+
+/* With motion: a word slides to its row, a pale word arrives a moment after the one nearer the middle, and
+   what follows the first screen rises into place as it is reached. Without script, or when the device is asked
+   for less motion, everything is already where it belongs. */
+.play .w {
+  transition:
+    transform 520ms cubic-bezier(0.22, 0.8, 0.24, 1),
+    color 260ms ease,
+    opacity 160ms ease;
+}
+
+.play .face {
+  transition:
+    transform 220ms ease-out,
+    border-color 160ms ease,
+    background-color 260ms ease;
+}
+
+/* A lean toward the answer is quicker than the slide into its place. The face moves. The area that can be touched does not. */
+.play .off:hover .face,
+.play .off:focus-visible .face {
+  transform: translateY(calc(var(--off) * -6px));
+}
+
+.play .off {
+  animation: arrive 620ms backwards;
+  animation-delay: calc(var(--far) * 90ms);
+}
+
+/* While the words are being picked over, each answer shows whole and still, and the pale words step back and
+   cannot be touched. */
+.play[data-sweep] .w {
+  opacity: 1;
+  transition: opacity 160ms ease;
+}
+
+.play[data-sweep] .off {
+  opacity: 0;
+  pointer-events: none;
+  animation: none;
+}
+
+/* A pale word breathes, each on its own clock: the others are still there, and not one of them is at rest.
+   The film pauses this when it is off the screen. */
+.play .off .face {
+  animation: breathe 7.4s ease-in-out var(--phase, 0s) infinite alternate;
+}
+
+.play[data-sweep] .off .face {
+  animation: none;
+}
+
+.film[data-rest] .off .face {
+  animation-play-state: paused;
+}
+
+@keyframes breathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.6;
+  }
+}
+
+.play [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 900ms ease,
+    transform 900ms cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+
+.play [data-reveal][data-in] {
+  opacity: 1;
+  transform: none;
+}
+
+.play .row {
+  transition:
+    color 200ms ease,
+    border-color 200ms ease;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play .w,
+  .play .face,
+  .play [data-reveal],
+  .play .row,
+  .tool {
+    transition: none;
+  }
+  .play .off {
+    animation: none;
+  }
+}

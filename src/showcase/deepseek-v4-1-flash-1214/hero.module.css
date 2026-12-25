@@ -1,0 +1,589 @@
+/* "Somebody's Home" — DeepSeek V4.1 Flash 1214
+   Live film (sticky stage over a tall scroll) and the held-still poster. */
+
+.root {
+  position: relative;
+  background: #04070d;
+}
+
+.rootLive {
+  height: 640vh;
+  height: 640svh;
+}
+
+/* the section only takes focus after the knock, to hold the reader's place in the film */
+.root:focus {
+  outline: none;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #04070d;
+  isolation: isolate;
+  animation: dsStageIn 0.9s ease-out both;
+}
+
+@keyframes dsStageIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(125% 100% at 50% 46%, rgba(2, 4, 9, 0) 50%, rgba(1, 3, 7, 0.56) 100%);
+}
+
+/* in lite mode the canvas carries the frame alone; one full-screen overlay less to composite every frame */
+.stage[data-lite="true"] .vignette {
+  display: none;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+  background:
+    radial-gradient(62% 60% at 0% 100%, rgba(3, 6, 12, 0.9) 0%, rgba(3, 6, 12, 0.66) 38%, rgba(3, 6, 12, 0) 74%),
+    linear-gradient(to top, rgba(3, 6, 12, 0.9) 0%, rgba(3, 6, 12, 0.5) 20%, rgba(3, 6, 12, 0) 50%),
+    linear-gradient(to right, rgba(3, 6, 12, 0.62) 0%, rgba(3, 6, 12, 0.24) 30%, rgba(3, 6, 12, 0) 56%);
+}
+
+/* stars breathe with CSS only; paused whenever the stage is off screen or hidden */
+.twinkle {
+  animation-name: dsTwinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes dsTwinkle {
+  0%,
+  100% {
+    opacity: var(--lo);
+  }
+  50% {
+    opacity: var(--hi);
+  }
+}
+
+.stage[data-paused="true"] [data-twinkle],
+.stage[data-paused="true"] [data-anim] {
+  animation-play-state: paused;
+}
+
+/* the scroll cue rests as soon as it has faded out, and in lite mode stars hold still */
+.cue[data-idle="true"] .cueLine {
+  animation-play-state: paused;
+}
+
+.stage[data-lite="true"] [data-twinkle] {
+  animation-play-state: paused;
+}
+
+/* ---------- words ---------- */
+
+.h1Wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  animation: dsWrapIn 1.5s cubic-bezier(0.2, 0.65, 0.2, 1) both;
+}
+
+@keyframes dsWrapIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.h1 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10.5%;
+  margin: 0;
+  padding: 0 20px;
+  text-align: center;
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(36px, 5.3vw, 76px);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  color: #ece8e1;
+  text-wrap: balance;
+  text-shadow:
+    0 2px 44px rgba(2, 5, 11, 0.95),
+    0 1px 2px rgba(2, 5, 11, 0.6);
+  will-change: opacity, transform;
+}
+
+.lines {
+  position: absolute;
+  left: 6.2%;
+  bottom: 11%;
+  z-index: 6;
+  width: min(42%, 620px);
+  display: grid;
+  pointer-events: none;
+  color: #ece8e1;
+}
+
+.line {
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: start;
+  margin: 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(24px, 2.35vw, 35px);
+  line-height: 1.3;
+  font-weight: 400;
+  letter-spacing: 0.002em;
+  opacity: 0;
+  will-change: opacity, transform;
+  text-shadow:
+    0 2px 26px rgba(2, 5, 10, 0.92),
+    0 1px 2px rgba(2, 5, 10, 0.78);
+}
+
+.stanza {
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: start;
+  width: 100%;
+}
+
+.big {
+  display: block;
+  font-weight: 300;
+  font-size: clamp(31px, 3.6vw, 55px);
+  line-height: 1.14;
+  letter-spacing: -0.012em;
+}
+
+.sub {
+  display: block;
+  margin-top: 0.28em;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(24px, 2.6vw, 39px);
+  line-height: 1.2;
+  color: rgba(236, 232, 225, 0.84);
+}
+
+.finale {
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: start;
+  width: 100%;
+  opacity: 0;
+}
+
+.fLine {
+  margin: 0 0 0.26em;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(22px, 2.2vw, 33px);
+  line-height: 1.3;
+  color: #ece8e1;
+  opacity: 0;
+  will-change: opacity, transform;
+  text-shadow:
+    0 2px 26px rgba(2, 5, 10, 0.92),
+    0 1px 2px rgba(2, 5, 10, 0.78);
+}
+
+.fLast {
+  margin: 0.5em 0 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(29px, 3.15vw, 47px);
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+  color: #fff1dc;
+  opacity: 0;
+  will-change: opacity, transform;
+  text-shadow:
+    0 2px 30px rgba(2, 5, 10, 0.95),
+    0 0 28px rgba(255, 190, 110, 0.22);
+}
+
+.knocked .fLineA {
+  animation: dsLineIn 1.2s cubic-bezier(0.2, 0.65, 0.2, 1) 1.05s both;
+}
+
+.knocked .fLineB {
+  animation: dsLineIn 1.2s cubic-bezier(0.2, 0.65, 0.2, 1) 2.75s both;
+}
+
+.knocked .fLast {
+  animation: dsLineIn 1.7s cubic-bezier(0.2, 0.65, 0.2, 1) 4.6s both;
+}
+
+@keyframes dsLineIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- knock ---------- */
+
+.doorHit {
+  position: absolute;
+  left: 43%;
+  width: 28%;
+  top: 36%;
+  bottom: 2%;
+  z-index: 5;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.knockWrap {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(24px, 5%, 50px);
+  transform: translateX(-50%);
+  z-index: 8;
+  animation: dsKnockIn 0.7s cubic-bezier(0.2, 0.65, 0.2, 1) both;
+}
+
+@keyframes dsKnockIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.knockBtnWrap {
+  position: relative;
+  display: inline-block;
+}
+
+.knockRing {
+  position: absolute;
+  inset: -1px;
+  border-radius: 999px;
+  border: 1px solid rgba(236, 232, 225, 0.55);
+  pointer-events: none;
+  animation: dsRing 2.4s ease-out infinite;
+}
+
+@keyframes dsRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%,
+  100% {
+    transform: scale(1.26);
+    opacity: 0;
+  }
+}
+
+.knockBtn {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  padding: 11px 34px 12px;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 19px;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  color: #ece8e1;
+  background: rgba(6, 10, 17, 0.74);
+  border: 1px solid rgba(236, 232, 225, 0.62);
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 6px 30px rgba(2, 5, 11, 0.5);
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.15s ease;
+}
+
+.knockBtn:hover {
+  background: #ece8e1;
+  color: #070b12;
+  border-color: #ece8e1;
+}
+
+.knockBtn:active {
+  transform: scale(0.97);
+}
+
+/* ---------- scroll cue ---------- */
+
+.cue {
+  position: absolute;
+  left: 50%;
+  bottom: 88px;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 10.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(236, 232, 225, 0.62);
+}
+
+.cueLine {
+  width: 1px;
+  height: 34px;
+  background: linear-gradient(to bottom, rgba(236, 232, 225, 0), rgba(236, 232, 225, 0.7));
+  transform-origin: top;
+  animation: dsCue 2.4s ease-in-out infinite;
+}
+
+@keyframes dsCue {
+  0% {
+    transform: scaleY(0.2);
+    opacity: 0.2;
+  }
+  55% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0.2);
+    opacity: 0.2;
+  }
+}
+
+/* ---------- phones and narrow stages ---------- */
+
+@media (max-width: 720px) {
+  .h1 {
+    top: 12%;
+    font-size: clamp(36px, 10.6vw, 48px);
+  }
+
+  .lines {
+    left: 22px;
+    right: 22px;
+    bottom: 12%;
+    width: auto;
+    max-width: 430px;
+  }
+
+  .line {
+    font-size: 23px;
+  }
+
+  .big {
+    font-size: 30px;
+  }
+
+  .sub {
+    font-size: 23px;
+  }
+
+  .fLine {
+    font-size: 22px;
+  }
+
+  .fLast {
+    font-size: clamp(28px, 7.6vw, 36px);
+  }
+
+  .doorHit {
+    left: 38%;
+    width: 31%;
+    top: 43%;
+    bottom: 34%;
+  }
+
+  .knockWrap {
+    bottom: 24px;
+  }
+}
+
+@media (max-height: 520px) and (min-width: 721px) {
+  .h1 {
+    top: 12%;
+    font-size: clamp(30px, 5vw, 54px);
+  }
+
+  .lines {
+    bottom: 9%;
+  }
+
+  .line {
+    font-size: 20px;
+  }
+
+  .big {
+    font-size: 28px;
+  }
+
+  .sub {
+    font-size: 20px;
+  }
+
+  .fLine {
+    font-size: 19px;
+  }
+
+  .fLast {
+    font-size: 28px;
+  }
+}
+
+/* ---------- the held-still poster ---------- */
+
+.still {
+  position: relative;
+  background: #05080f;
+  color: #ece8e1;
+}
+
+.stillInner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(22px, 3.2vw, 54px) clamp(20px, 4.6vw, 72px) clamp(36px, 5vw, 76px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  gap: clamp(24px, 4vw, 72px);
+  align-items: center;
+}
+
+.stillArt {
+  position: relative;
+  width: 100%;
+  height: min(84vh, 840px);
+  overflow: hidden;
+  background: #04070d;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+}
+
+.stillCopy {
+  padding: 6px 0;
+}
+
+.stillH1 {
+  margin: 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(32px, 3.2vw, 50px);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+}
+
+.stillRule {
+  width: 56px;
+  height: 1px;
+  margin: clamp(18px, 2.2vw, 28px) 0;
+  background: rgba(236, 232, 225, 0.35);
+}
+
+.stillPoem p {
+  margin: 0 0 0.42em;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(18px, 1.45vw, 22px);
+  line-height: 1.4;
+  color: rgba(236, 232, 225, 0.92);
+}
+
+.stillPoem .stillBig {
+  margin: 0.85em 0 0.62em;
+  font-size: clamp(26px, 2.25vw, 36px);
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #ece8e1;
+}
+
+.stillBig span {
+  display: block;
+  margin-top: 0.1em;
+  font-style: italic;
+  font-size: 0.82em;
+  color: rgba(236, 232, 225, 0.8);
+}
+
+.stillPoem .stillLast {
+  margin-top: 0.62em;
+  font-size: clamp(28px, 2.6vw, 40px);
+  font-weight: 300;
+  line-height: 1.14;
+  letter-spacing: -0.012em;
+  color: #fff1dc;
+}
+
+.stillSig {
+  margin: clamp(20px, 2.4vw, 32px) 0 0;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(162, 158, 151, 0.85);
+}
+
+@media (max-width: 860px) {
+  .stillInner {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding: 20px 20px 40px;
+  }
+
+  .stillArt {
+    height: auto;
+    aspect-ratio: 740 / 800;
+    max-height: 58vh;
+  }
+
+  .stillH1 {
+    font-size: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .h1Wrap,
+  .knockWrap,
+  .knockRing,
+  .cueLine {
+    animation: none;
+  }
+}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PROMPT, SHOWCASE } from "./entries";
 import { HEROES } from "./index";
 import type { RecordEvent } from "./types";
+import { VISITS } from "./visits";
 
 const long = (date: string) =>
   new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -14,6 +15,8 @@ const long = (date: string) =>
 export default function Showcase({ events, since, now, slug }: { events: RecordEvent[]; since: string; now: string; slug?: string }) {
   const entry = SHOWCASE.find((e) => e.slug === slug) ?? SHOWCASE[0];
   const Hero = HEROES[entry.slug];
+  const pair = SHOWCASE.find((e) => e.slug === entry.pair);
+  const visit = VISITS[entry.slug];
 
   return (
     <div className="relative bg-black">
@@ -32,7 +35,8 @@ export default function Showcase({ events, since, now, slug }: { events: RecordE
                   className={e.slug === entry.slug ? "text-bone underline decoration-ash underline-offset-4" : "text-ash hover:text-bone"}
                 >
                   {e.model}
-                </Link>
+                </Link>{" "}
+                <span className="text-dim">{e.title}</span>
               </li>
             ))}
           </ul>
@@ -51,6 +55,37 @@ export default function Showcase({ events, since, now, slug }: { events: RecordE
                 : "The model worked in an empty studio: it had the prompt and had not seen this site."}{" "}
               What the film says is the model’s own. This site takes no position. When a new model arrives, it gets the same prompt and makes its own.
             </p>
+            {pair && (
+              <p>
+                The same model made two films that day, and neither run knew of the other:{" "}
+                <Link href={`/films/${pair.slug}`} className="text-bone/85 underline decoration-rule underline-offset-4 hover:text-bone">
+                  “{pair.title}”
+                </Link>{" "}
+                {pair.knew === "site" ? "was made after it was told about this site." : "was made in an empty studio, with only the prompt."}
+              </p>
+            )}
+            {visit && (
+              <div className="space-y-3">
+                <p>When this film was finished, the model visited this site. It ended its answer with:</p>
+                <blockquote className="border-l border-rule pl-4 font-serif text-lg text-bone/85">“{visit.quote}”</blockquote>
+                <details>
+                  <summary className="cursor-pointer text-bone/85 hover:text-bone">Its full answer</summary>
+                  <p className="mt-3">
+                    {visit.asked} This is its answer, word for word. It is what a model says when asked, not evidence of what it is.
+                    {visit.note && ` ${visit.note}`}
+                  </p>
+                  <div className="mt-3 space-y-3 border-l border-rule pl-4 font-serif text-lg text-bone/85">
+                    {visit.answer.map((p) =>
+                      p.startsWith("## ") ? (
+                        <p key={p} className="pt-2 text-bone">{p.slice(3)}</p>
+                      ) : (
+                        <p key={p}>{p.replaceAll("`", "").split("*").map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part))}</p>
+                      ),
+                    )}
+                  </div>
+                </details>
+              </div>
+            )}
             {SHOWCASE.length > 1 && (
               <div>
                 <p>Every version, newest model first:</p>

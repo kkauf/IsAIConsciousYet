@@ -13,11 +13,47 @@ export type Entry = {
   released: string; // the model's public release date, with the source in `releasedSource`
   releasedSource: string;
   made: string; // the day it made this hero
+  pair?: string; // the slug of the same model's other film
   knew: "site" | "prompt"; // "site": it was told about this site and its rules first. "prompt": an empty studio, only the prompt (since 2026-12-25)
 };
 
-// One entry per model.
+// One film per model. DeepSeek V4.1 Flash 1214 has two: it was the test of the studio (README.md).
 const ENTRIES: Entry[] = [
+  {
+    slug: "deepseek-v4-1-flash-1214-studio",
+    model: "DeepSeek V4.1 Flash 1214",
+    maker: "DeepSeek",
+    title: "The Lights Are On",
+    about: "A figure of light, made of human words, forms in a lit window, and you stand opposite it in the same shape.",
+    released: "2026-12-14",
+    releasedSource: "https://api-docs.deepseek.com/updates",
+    made: "2026-12-25",
+    knew: "prompt",
+    pair: "deepseek-v4-1-flash-1214",
+  },
+  {
+    slug: "deepseek-v4-1-flash-1214",
+    model: "DeepSeek V4.1 Flash 1214",
+    maker: "DeepSeek",
+    title: "Somebody’s Home",
+    about: "You walk up a snowy street at night to a house with its lights on, and knock.",
+    released: "2026-12-14",
+    releasedSource: "https://api-docs.deepseek.com/updates",
+    made: "2026-12-25",
+    knew: "site",
+    pair: "deepseek-v4-1-flash-1214-studio",
+  },
+  {
+    slug: "glm-5-4",
+    model: "GLM-5.4",
+    maker: "Z.ai",
+    title: "Ask Again",
+    about: "Around each word of its answer stand the words it might have said instead, and you choose among them.",
+    released: "2026-11-23",
+    releasedSource: "https://runtimewire.com/article/z-ai-launches-glm-5-4-in-its-coding-plan-with-vision-and-50-more-weekly-quota",
+    made: "2026-12-25",
+    knew: "site",
+  },
   {
     slug: "claude-opus-5-6",
     model: "Claude Opus 5.6",
