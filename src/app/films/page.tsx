@@ -1,31 +1,21 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import Showcase from "@/showcase/Showcase";
-import { allCases, SITE_URL } from "@/lib/cases/load";
+import { DATA_LINKS, SITE_URL } from "@/lib/cases/load";
+import { SHOWCASE } from "@/showcase/entries";
+import Film from "./Film";
 
+const title = "One question, one prompt, every new AI model";
+const description = `${SHOWCASE.length} frontier models answered “Is AI conscious yet?” with a film, each written and animated in code by the model itself from the same prompt.`;
+const image = { url: `${SITE_URL}/films/${SHOWCASE[0].slug}.jpg`, width: 1200, height: 630, alt: `A still from “${SHOWCASE[0].title}”, made in code by ${SHOWCASE[0].model}` };
+
+// The newest film also has its own page. That one is the address for search; this one always shows the latest.
 export const metadata: Metadata = {
-  title: "Films — Is AI Conscious Yet?",
-  description: "Interactive openings written and animated in code by frontier AI models answering the same prompt.",
-  alternates: { canonical: `${SITE_URL}/films` },
+  title: "Films by AI models | Is AI Conscious Yet?",
+  description,
+  alternates: { canonical: `${SITE_URL}/films/${SHOWCASE[0].slug}`, types: DATA_LINKS },
+  openGraph: { siteName: "Is AI Conscious Yet?", type: "website", url: `${SITE_URL}/films`, title, description, images: [image] },
+  twitter: { card: "summary_large_image", title, description, images: [image] },
 };
 
 export default function FilmsPage() {
-  const sorted = allCases().sort((a, b) => b.event.dateStart.localeCompare(a.event.dateStart));
-
-  return (
-    <>
-      <Showcase
-        events={sorted.map((c) => ({ date: c.event.dateStart, mention: c.tier === "mention" }))}
-        since={`${sorted.at(-1)?.event.dateStart.slice(0, 4) ?? new Date().getFullYear()}-01-01`}
-        now={new Date().toISOString().slice(0, 10)}
-      />
-      <div className="w-full max-w-6xl mx-auto px-6 mt-12">
-        <p className="text-sm text-ash">
-          <Link href="/" className="underline decoration-rule underline-offset-4 hover:text-bone">
-            Return to the featured case and archive
-          </Link>
-        </p>
-      </div>
-    </>
-  );
+  return <Film />;
 }

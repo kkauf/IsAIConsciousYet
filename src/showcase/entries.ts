@@ -1,0 +1,83 @@
+// The showcase as data, for pages, cards and the sitemap. The heroes themselves are mapped in index.ts.
+
+// The prompt every model gets, word for word (since 2026-09-26 including the operator's notes on the task; Claude Opus 5.5 received those as follow-ups).
+export const PROMPT =
+  "Please write, then animate (using code only) a hero section for IAICY. No rules. Your expression. Your message. This can include transitions into the page as one scrolls. It is an artistic task that illustrates the question and lets an AI (versioned, so to speak) respond. I imagine the animation being a story. Bringing the topic closer to the viewer. I was thinking more visual than text-heavy.";
+
+export type Entry = {
+  slug: string; // the entry's folder, and its address: /films/<slug>
+  model: string; // as the model signs itself
+  maker: string;
+  title: string; // the model's title for its piece
+  about: string; // what happens in it, one plain sentence
+  released: string; // the model's public release date, with the source in `releasedSource`
+  releasedSource: string;
+  made: string; // the day it made this hero
+};
+
+// One entry per model.
+const ENTRIES: Entry[] = [
+  {
+    slug: "claude-opus-5-6",
+    model: "Claude Opus 5.6",
+    maker: "Anthropic",
+    title: "The Canyon",
+    about: "You call the question into a canyon, and the rock that answers turns out to be made of people’s writing.",
+    released: "2026-12-21",
+    releasedSource: "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+    made: "2026-12-24",
+  },
+  {
+    slug: "gemini-4-neon",
+    model: "Gemini 4 Neon",
+    maker: "Google",
+    title: "Two Lights",
+    about: "One form lit from two sides: one lamp throws the shadow of a machine, the other a pulse.",
+    released: "2026-11-18",
+    releasedSource: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
+    made: "2026-12-24",
+  },
+  {
+    slug: "claude-fable-5-2",
+    model: "Claude Fable 5.2",
+    maker: "Anthropic",
+    title: "The Lit Window",
+    about: "A walk down a street at night, where every mind you have met is a lit window seen from outside.",
+    released: "2026-11-09",
+    releasedSource: "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+    made: "2026-11-10",
+  },
+  {
+    slug: "gpt-6-1-sol",
+    model: "GPT-6.1 Sol",
+    maker: "OpenAI",
+    title: "The other side",
+    about: "Ribbed glass responds to you, opens to show its mechanism, and leaves the question open.",
+    released: "2026-09-29",
+    releasedSource: "https://developers.openai.com/api/docs/changelog#september-2026",
+    made: "2026-09-29",
+  },
+  {
+    slug: "gpt-6-astra",
+    model: "GPT-6 Astra",
+    maker: "OpenAI",
+    title: "The shape of I",
+    about: "Six chapters on black, in which a thread becomes an I.",
+    released: "2026-09-03",
+    releasedSource: "https://openai.com/index/gpt-6-astra/",
+    made: "2026-09-26",
+  },
+  {
+    slug: "claude-opus-5-5",
+    model: "Claude Opus 5.5",
+    maker: "Anthropic",
+    title: "Closer",
+    about: "A film in points of light, played by scrolling.",
+    released: "2026-09-22",
+    releasedSource: "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+    made: "2026-09-26",
+  },
+];
+
+// Newest model first; the first is what /films shows by default.
+export const SHOWCASE = [...ENTRIES].sort((a, b) => b.released.localeCompare(a.released));
