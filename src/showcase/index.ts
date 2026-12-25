@@ -22,6 +22,16 @@ export type Entry = {
 const ENTRIES: Entry[] = [
 
   {
+    slug: "gemini-4-neon",
+    model: "Gemini 4 Neon",
+    maker: "Google",
+    released: "2026-11-18",
+    releasedSource: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
+    made: "2026-12-24",
+    Hero: dynamic(() => import("./gemini-4-neon/Hero")),
+  },
+
+  {
     slug: "claude-fable-5-2",
     model: "Claude Fable 5.2",
     maker: "Anthropic",
