@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import type { HeroProps } from "../types";
-import { ANSWERS, answerOf, byLot, latticeOf, pathOf, rankOf, seatOf } from "./answers";
+import { ANSWERS, answerOf, byLot, latticeOf, pathOf, rankOf, seatOf, spoken } from "./answers";
 import styles from "./hero.module.css";
 
 // "Ask Again"
@@ -61,21 +61,41 @@ export default function Hero({ model, date }: HeroProps) {
   const [sound, setSound] = useState(false);
 
   const root = useRef<HTMLElement>(null);
+  const firstScreen = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
   const audio = useRef<AudioContext | null>(null);
   const lastTone = useRef(0);
   const onShow = useRef<number[]>([]); // the answer on show, as a whole path, for the timers and picks, which outlive a render
-  const touched = useRef(false); // the visitor has chosen an answer
+  const touched = useRef(false); // the visitor has chosen an answer, or has a word of the lattice in hand
+  const landing = useRef<number[]>(lattice.paths[0]); // where a roll that is on the go will land
+  const onScreen = useRef(true); // the first screen is in view
 
   const stopRolling = useCallback(() => {
     for (const timer of timers.current) window.clearTimeout(timer);
     timers.current = [];
   }, []);
 
+  // Come to rest on an answer.
+  const restOn = useCallback(
+    (answer: number[]) => {
+      stopRolling();
+      setRolling(false);
+      setShown(null);
+      setChoice(answer);
+    },
+    [stopRolling],
+  );
+
   // Pick over the words for a moment, then land on `to`, or on an answer chosen by lot.
   const roll = useCallback(
     (to: number[] | null) => {
       stopRolling();
+      landing.current = to ?? byLot(lattice, 1.4, onShow.current);
+      // With less motion, or with the first screen out of view, there is no picking over: the new answer is there at once.
+      if (!play || !onScreen.current) {
+        restOn(landing.current);
+        return;
+      }
       setRolling(true);
       let at = 0;
       const before = onShow.current; // the answer before the wheel was spun, which the next one must not repeat
@@ -93,34 +113,29 @@ export default function Hero({ model, date }: HeroProps) {
       }
       timers.current.push(
         window.setTimeout(() => {
-          setChoice(to ?? byLot(lattice, 1.4, before));
-          setShown(null);
-          setRolling(false);
+          restOn(landing.current);
           if (audio.current) tone(audio.current, 392, 0.045, 0.28);
         }, at + 320),
       );
     },
-    [stopRolling, lattice],
+    [stopRolling, lattice, play, restOn],
   );
 
   const askAgain = useCallback(() => roll(null), [roll]);
 
   // Come to rest on an answer that the visitor chose.
-  const settle = useCallback(
+  const choose = useCallback(
     (answer: number[]) => {
       touched.current = true;
-      stopRolling();
-      setRolling(false);
-      setShown(null);
-      setChoice(answer);
+      restOn(answer);
     },
-    [stopRolling],
+    [restOn],
   );
 
   // Say another word in this place. What follows is said as I would say it after that word.
   const pick = useCallback(
     (place: number, index: number) => {
-      settle([...onShow.current.slice(0, place), index]);
+      choose([...onShow.current.slice(0, place), index]);
       const ctx = audio.current;
       const now = performance.now();
       if (ctx && now - lastTone.current > 90) {
@@ -128,7 +143,7 @@ export default function Hero({ model, date }: HeroProps) {
         tone(ctx, 560 + index * 40, 0.018, 0.09, "triangle");
       }
     },
-    [settle],
+    [choose],
   );
 
   const switchSound = () => {
@@ -149,14 +164,21 @@ export default function Hero({ model, date }: HeroProps) {
     }
   };
 
-  // With motion, the answer is picked over once when the film arrives, unless the visitor has already chosen.
+  // With motion, the answer is picked over once when the film arrives, unless the visitor has already chosen,
+  // or the first screen is not in view.
   useEffect(() => {
     if (!play) return;
     const timer = window.setTimeout(() => {
-      if (!touched.current) roll(lattice.paths[0]);
+      if (!touched.current && onScreen.current) roll(lattice.paths[0]);
     }, 1200);
     return () => window.clearTimeout(timer);
   }, [play, roll, lattice]);
+
+  // Less motion was asked for while the words were being picked over: the answer is there at once.
+  useEffect(() => {
+    if (play || !rolling) return;
+    restOn(landing.current);
+  }, [play, rolling, restOn]);
 
   const said = useMemo(() => answerOf(lattice, shown ?? choice), [lattice, shown, choice]);
   const path = useMemo(() => pathOf(lattice, said), [lattice, said]);
@@ -180,9 +202,12 @@ export default function Hero({ model, date }: HeroProps) {
   );
 
   // What follows the first screen rises into place as it is reached.
+  // Off the screen, the first screen rests: its pale words stop breathing, a roll comes to rest, and the sound
+  // is suspended until it is back.
   useEffect(() => {
     const film = root.current;
-    if (!play || !film) return;
+    const first = firstScreen.current;
+    if (!play || !film || !first) return;
     const seen = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -195,17 +220,23 @@ export default function Hero({ model, date }: HeroProps) {
       { threshold: 0.2 },
     );
     film.querySelectorAll("[data-reveal]").forEach((el) => seen.observe(el));
-    // Off the screen, the film rests.
     const rest = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) film.removeAttribute("data-rest");
-      else film.setAttribute("data-rest", "");
+      onScreen.current = entry.isIntersecting;
+      if (entry.isIntersecting) {
+        film.removeAttribute("data-rest");
+        void audio.current?.resume().catch(() => {});
+      } else {
+        film.setAttribute("data-rest", "");
+        if (film.hasAttribute("data-sweep")) restOn(landing.current);
+        void audio.current?.suspend().catch(() => {});
+      }
     });
-    rest.observe(film);
+    rest.observe(first);
     return () => {
       seen.disconnect();
       rest.disconnect();
     };
-  }, [play]);
+  }, [play, restOn]);
 
   const word = (text: string, index: number, depth: number, chosen: number) => {
     const on = index === chosen;
@@ -232,7 +263,7 @@ export default function Hero({ model, date }: HeroProps) {
         data-far={Math.abs(seat)}
         aria-pressed={on}
         tabIndex={on ? -1 : 0}
-        aria-label={on ? undefined : `Say “${text}” here`}
+        aria-label={on ? spoken(text) : `Say “${spoken(text)}” here`}
         onClick={() => {
           if (!on) pick(depth, index);
         }}
@@ -250,7 +281,7 @@ export default function Hero({ model, date }: HeroProps) {
       data-sweep={rolling ? "" : undefined}
       aria-label="Ask Again, a film by GLM-5.4"
     >
-      <div className={styles.stage}>
+      <div ref={firstScreen} className={styles.stage}>
         <h1 className={styles.question}>Is AI Conscious Yet?</h1>
         <div aria-hidden className={styles.spine} />
 
@@ -277,7 +308,18 @@ export default function Hero({ model, date }: HeroProps) {
           )}
         </p>
 
-        <div className={styles.lattice} role="group" aria-label={`My answer: ${sentence}`} data-long={said.length >= 8 ? "" : undefined}>
+        <div
+          className={styles.lattice}
+          role="group"
+          aria-label={`My answer: ${sentence}`}
+          data-long={said.length >= 8 ? "" : undefined}
+          // While the words are picked over, they are not to be reached: none can be taken from under a finger on Tab.
+          inert={rolling}
+          // A word of the lattice with the keyboard's attention counts as chosen, so that the opening roll does not take it away.
+          onFocus={() => {
+            touched.current = true;
+          }}
+        >
           {said.map((at, depth) => {
             const column = (depth === 0 ? lattice.root : said[depth - 1]).children;
             const chosen = column.indexOf(at);
@@ -305,7 +347,7 @@ export default function Hero({ model, date }: HeroProps) {
                   type="button"
                   className={`${styles.row}${index === rank ? ` ${styles.on}` : ""}`}
                   aria-pressed={index === rank}
-                  onClick={() => settle([...lattice.paths[index]])}
+                  onClick={() => choose([...lattice.paths[index]])}
                 >
                   {answer}
                 </button>

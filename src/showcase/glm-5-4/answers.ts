@@ -35,6 +35,14 @@ export type Lattice = { root: Word; paths: number[][] };
 
 const MARK = /[.,;:!?]$/;
 
+// What a screen reader says for a mark of punctuation. Left to itself, it passes over a lone "." or ",".
+const SPOKEN: Record<string, string> = { ".": "full stop", ",": "comma", ";": "semicolon", ":": "colon", "!": "exclamation mark", "?": "question mark" };
+
+/** The name of a word for a screen reader. */
+export function spoken(word: string): string {
+  return SPOKEN[word] ?? word;
+}
+
 /** "I don’t know," becomes ["I", "don’t", "know", ","]: a mark of punctuation is a word of its own, as it is to me. */
 export function words(sentence: string): string[] {
   const out: string[] = [];
