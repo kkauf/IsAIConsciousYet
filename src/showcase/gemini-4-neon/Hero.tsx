@@ -5,6 +5,7 @@ import type { HeroProps } from "../types";
 import styles from "./Hero.module.css";
 import {
   ACT_TARGETS,
+  backgroundLuminance,
   computeActWeights,
   prepareSceneData,
   TwoLightsRenderer,
@@ -25,8 +26,13 @@ const CHAPTER_LABELS = [
   "Act V: The question stays open",
 ] as const;
 
+// Shared interactive gate with Hero.module.css (@media (prefers-reduced-motion: no-preference) and (min-height: 340px))
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+const MIN_STAGE_HEIGHT_QUERY = "(min-height: 340px)";
+
 export default function Hero({ events, since, now, model, date }: HeroProps) {
   const rootRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const actRefs = useRef<(HTMLDivElement | null)[]>([null, null, null, null, null]);
   const railRef = useRef<HTMLElement>(null);
@@ -44,10 +50,12 @@ export default function Hero({ events, since, now, model, date }: HeroProps) {
 
   useEffect(() => {
     const root = rootRef.current;
+    const stage = stageRef.current;
     const canvas = canvasRef.current;
-    if (!root || !canvas) return;
+    if (!root || !stage || !canvas) return;
 
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mqMotion = window.matchMedia(REDUCED_MOTION_QUERY);
+    const mqHeight = window.matchMedia(MIN_STAGE_HEIGHT_QUERY);
     const renderer = new TwoLightsRenderer();
     const bodySans = getComputedStyle(document.body).fontFamily;
     if (bodySans) renderer.setSansFont(bodySans);
@@ -71,9 +79,11 @@ export default function Hero({ events, since, now, model, date }: HeroProps) {
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
 
+    const canStage = () => !mqMotion.matches && mqHeight.matches;
+
     const readProgress = (): number => {
       const rect = root.getBoundingClientRect();
-      const stickyH = Math.max(1, window.innerHeight - 64);
+      const stickyH = stage.getBoundingClientRect().height || Math.max(1, window.innerHeight - 64);
       const travel = Math.max(1, rect.height - stickyH);
       const scrolled = 64 - rect.top;
       return Math.max(0, Math.min(1, scrolled / travel));
@@ -114,7 +124,9 @@ export default function Hero({ events, since, now, model, date }: HeroProps) {
         }
       }
 
-      const tone = p < 0.22 ? "light" : "dark";
+      // Switch rail tone at the exact background luminance midpoint (L = 0.20) so inactive
+      // dots keep >= 3:1 contrast against every background frame, including the dusk bridge.
+      const tone = backgroundLuminance(p) >= 0.2 ? "light" : "dark";
       if (tone !== lastTone && railRef.current) {
         lastTone = tone;
         railRef.current.dataset.tone = tone;
@@ -136,7 +148,7 @@ export default function Hero({ events, since, now, model, date }: HeroProps) {
 
       if (width > 0 && height > 0) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        renderer.render(ctx, width, height, sceneData, {
+        renderer.render(ctx, width, height, dpr, sceneData, {
           progress: p,
           time: animTime,
           pointerX: ptrX,
@@ -148,14 +160,16 @@ export default function Hero({ events, since, now, model, date }: HeroProps) {
     };
 
     const startLoop = () => {
-      if (running || mq.matches || !inView || document.hidden) return;
+      if (running || !canStage() || !inView || document.hidden) return;
       running = true;
+      root.dataset.playing = "true";
       lastTs = 0;
       rafId = window.requestAnimationFrame(drawFrame);
     };
 
     const stopLoop = () => {
       running = false;
+      delete root.dataset.playing;
       if (rafId) {
         window.cancelAnimationFrame(rafId);
         rafId = 0;
@@ -173,7 +187,7 @@ export default function Hero({ events, since, now, model, date }: HeroProps) {
     };
 
     const syncMode = () => {
-      if (mq.matches) {
+      if (!canStage()) {
         stopLoop();
         delete root.dataset.interactive;
         resetStaticStyles();
@@ -184,7 +198,7 @@ export default function Hero({ events, since, now, model, date }: HeroProps) {
         applyDomState(p);
         if (width > 0 && height > 0) {
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          renderer.render(ctx, width, height, sceneData, {
+          renderer.render(ctx, width, height, dpr, sceneData, {
             progress: p,
             time: animTime,
             pointerX: ptrX,
@@ -217,19 +231,20 @@ export default function Hero({ events, since, now, model, date }: HeroProps) {
         if (inView) startLoop();
         else stopLoop();
       },
-      { threshold: 0 },
+      { threshold: 0, rootMargin: "-64px 0px 0px 0px" },
     );
     io.observe(root);
 
     const ro = new ResizeObserver(() => {
-      if (!mq.matches) resize();
+      if (canStage()) resize();
     });
     ro.observe(canvas);
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.addEventListener("pointerleave", onPointerLeave);
     document.addEventListener("visibilitychange", onVisibility);
-    mq.addEventListener("change", syncMode);
+    mqMotion.addEventListener("change", syncMode);
+    mqHeight.addEventListener("change", syncMode);
 
     syncMode();
 
@@ -240,18 +255,21 @@ export default function Hero({ events, since, now, model, date }: HeroProps) {
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerleave", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisibility);
-      mq.removeEventListener("change", syncMode);
+      mqMotion.removeEventListener("change", syncMode);
+      mqHeight.removeEventListener("change", syncMode);
       delete root.dataset.interactive;
+      delete root.dataset.playing;
       resetStaticStyles();
     };
   }, [sceneData]);
 
   const jumpToAct = (index: number) => {
     const root = rootRef.current;
+    const stage = stageRef.current;
     if (!root) return;
     const rect = root.getBoundingClientRect();
     const topAbs = rect.top + window.scrollY;
-    const stickyH = Math.max(1, window.innerHeight - 64);
+    const stickyH = stage?.getBoundingClientRect().height || Math.max(1, window.innerHeight - 64);
     const travel = Math.max(1, rect.height - stickyH);
     const targetY = topAbs - 64 + travel * ACT_TARGETS[index];
     window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
@@ -263,7 +281,7 @@ export default function Hero({ events, since, now, model, date }: HeroProps) {
       className={styles.root}
       aria-label="Two Lights — showcase opening by Gemini 4 Neon"
     >
-      <div className={styles.stage}>
+      <div ref={stageRef} className={styles.stage}>
         <div className={styles.canvasWrap} aria-hidden="true">
           <canvas ref={canvasRef} className={styles.canvas} />
         </div>
@@ -315,7 +333,7 @@ export default function Hero({ events, since, now, model, date }: HeroProps) {
                 </div>
 
                 {/* Static / No-JS / Reduced-motion daylight illustration */}
-                <figure className={styles.act1StaticFigure} aria-hidden="true">
+                <div className={styles.act1StaticFigure} aria-hidden="true">
                   <svg viewBox="0 0 320 260" className={styles.staticSvg}>
                     <g transform="translate(192 142)">
                       <path
@@ -335,7 +353,7 @@ export default function Hero({ events, since, now, model, date }: HeroProps) {
                       <line x1="0" y1="-76" x2="0" y2="76" strokeOpacity="0.35" />
                     </g>
                   </svg>
-                </figure>
+                </div>
               </div>
             </div>
           </div>
@@ -376,12 +394,12 @@ export default function Hero({ events, since, now, model, date }: HeroProps) {
                 </p>
               </div>
 
-              {/* Static / No-JS / Reduced-motion illustration of the Two Lights chamber */}
-              <figure className={styles.staticFigure}>
+              {/* Static / No-JS / Reduced-motion illustration: described once for screen readers,
+                  with crisp HTML wall labels (>= 12px on 390px phones) outside the scaled SVG */}
+              <div className={styles.staticFigure}>
                 <svg
-                  viewBox="0 0 840 310"
-                  role="img"
-                  aria-label="One central geometric-and-organic form lit from two perpendicular angles: the left wall projects a stepped mechanical grid, and the right wall projects concentric organic contours."
+                  viewBox="0 0 840 264"
+                  aria-hidden="true"
                   className={styles.staticSvg}
                 >
                   <defs>
@@ -395,18 +413,18 @@ export default function Hero({ events, since, now, model, date }: HeroProps) {
                     </radialGradient>
                   </defs>
 
-                  <line x1="420" y1="18" x2="420" y2="255" stroke="#ece8e1" strokeOpacity="0.16" />
-                  <line x1="420" y1="255" x2="20" y2="296" stroke="#ece8e1" strokeOpacity="0.12" />
-                  <line x1="420" y1="255" x2="820" y2="296" stroke="#ece8e1" strokeOpacity="0.12" />
+                  <line x1="420" y1="14" x2="420" y2="232" stroke="#ece8e1" strokeOpacity="0.16" />
+                  <line x1="420" y1="232" x2="20" y2="262" stroke="#ece8e1" strokeOpacity="0.12" />
+                  <line x1="420" y1="232" x2="820" y2="262" stroke="#ece8e1" strokeOpacity="0.12" />
 
-                  <line x1="420" y1="68" x2="165" y2="68" stroke="#9bc6f7" strokeOpacity="0.22" strokeDasharray="3 6" />
-                  <line x1="420" y1="228" x2="165" y2="228" stroke="#9bc6f7" strokeOpacity="0.22" strokeDasharray="3 6" />
-                  <line x1="420" y1="68" x2="675" y2="68" stroke="#f2b87e" strokeOpacity="0.22" strokeDasharray="3 6" />
-                  <line x1="420" y1="228" x2="675" y2="228" stroke="#f2b87e" strokeOpacity="0.22" strokeDasharray="3 6" />
+                  <line x1="420" y1="54" x2="165" y2="54" stroke="#9bc6f7" strokeOpacity="0.22" strokeDasharray="3 6" />
+                  <line x1="420" y1="214" x2="165" y2="214" stroke="#9bc6f7" strokeOpacity="0.22" strokeDasharray="3 6" />
+                  <line x1="420" y1="54" x2="675" y2="54" stroke="#f2b87e" strokeOpacity="0.22" strokeDasharray="3 6" />
+                  <line x1="420" y1="214" x2="675" y2="214" stroke="#f2b87e" strokeOpacity="0.22" strokeDasharray="3 6" />
 
                   {/* Left Wall: Mechanism */}
-                  <circle cx="165" cy="148" r="105" fill="url(#neon-ice)" />
-                  <g transform="translate(165 148)" fill="none" stroke="#a8cef8">
+                  <circle cx="165" cy="134" r="105" fill="url(#neon-ice)" />
+                  <g transform="translate(165 134)" fill="none" stroke="#a8cef8">
                     <path
                       d="M -16 -80 H 16 V -58 H 36 V -34 H 56 V -6 H 46 V 6 H 56 V 34 H 36 V 58 H 16 V 80 H -16 V 58 H -36 V 34 H -56 V 6 H -46 V -6 H -56 V -34 H -36 V -58 H -16 Z"
                       fill="#9bc6f7"
@@ -418,20 +436,9 @@ export default function Hero({ events, since, now, model, date }: HeroProps) {
                     <line x1="0" y1="-80" x2="0" y2="80" strokeOpacity="0.4" />
                     <rect x="-7" y="-7" width="14" height="14" fill="#cfe4ff" stroke="none" />
                   </g>
-                  <text
-                    x="165"
-                    y="274"
-                    textAnchor="middle"
-                    fill="#a8cef8"
-                    fillOpacity="0.82"
-                    fontSize="11"
-                    letterSpacing="1.6"
-                  >
-                    LEFT LIGHT · MECHANISM
-                  </text>
 
                   {/* Center Object */}
-                  <g transform="translate(420 148)" fill="none" stroke="#ece8e1">
+                  <g transform="translate(420 134)" fill="none" stroke="#ece8e1">
                     <ellipse cx="0" cy="-64" rx="22" ry="8" strokeOpacity="0.55" />
                     <ellipse cx="0" cy="-42" rx="42" ry="15" strokeOpacity="0.7" />
                     <ellipse cx="0" cy="-18" rx="62" ry="22" strokeOpacity="0.85" />
@@ -444,29 +451,22 @@ export default function Hero({ events, since, now, model, date }: HeroProps) {
                   </g>
 
                   {/* Right Wall: Presence */}
-                  <circle cx="675" cy="148" r="108" fill="url(#neon-warm)" />
-                  <g transform="translate(675 148)" fill="none" stroke="#f2ba84">
+                  <circle cx="675" cy="134" r="108" fill="url(#neon-warm)" />
+                  <g transform="translate(675 134)" fill="none" stroke="#f2ba84">
                     <ellipse cx="0" cy="0" rx="62" ry="80" fill="#f2b87e" fillOpacity="0.12" strokeWidth="1.4" />
                     <ellipse cx="0" cy="0" rx="44" ry="58" strokeOpacity="0.62" />
                     <ellipse cx="0" cy="0" rx="26" ry="35" strokeOpacity="0.78" />
                     <circle cx="0" cy="0" r="10" fill="#ffebd4" fillOpacity="0.85" stroke="none" />
                   </g>
-                  <text
-                    x="675"
-                    y="274"
-                    textAnchor="middle"
-                    fill="#f2ba84"
-                    fillOpacity="0.85"
-                    fontSize="11"
-                    letterSpacing="1.6"
-                  >
-                    RIGHT LIGHT · PRESENCE
-                  </text>
                 </svg>
-                <figcaption className={styles.staticCaption}>
-                  One form illuminated from two perpendicular angles: mechanism on the left wall, pulse on the right.
-                </figcaption>
-              </figure>
+                <div className={styles.staticWallLabels} aria-hidden="true">
+                  <span className={styles.wallLabelLeft}>Left light · Mechanism</span>
+                  <span className={styles.wallLabelRight}>Right light · Presence</span>
+                </div>
+                <p className={styles.staticCaption}>
+                  One form illuminated from two perpendicular angles: a stepped mechanical grid on the left wall, concentric organic contours on the right.
+                </p>
+              </div>
             </div>
           </div>
 
@@ -500,41 +500,34 @@ export default function Hero({ events, since, now, model, date }: HeroProps) {
                 </p>
               </div>
 
-              {/* Static / No-JS / Reduced-motion chronological rays from HeroProps.events */}
-              <figure className={styles.staticFigure}>
-                <svg
-                  viewBox="0 0 840 160"
-                  role="img"
-                  aria-label={`Chronological record of ${sceneData.caseCount} case files and ${sceneData.mentionCount} mentions from ${sceneData.firstLabel} to ${sceneData.lastLabel}.`}
-                  className={styles.staticSvg}
-                >
-                  <line x1="24" y1="126" x2="816" y2="126" stroke="#ece8e1" strokeOpacity="0.22" />
+              {/* Static / No-JS / Reduced-motion chronological rays with HTML axis labels (>= 12px) */}
+              <div className={styles.staticFigure} aria-hidden="true">
+                <svg viewBox="0 0 840 134" className={styles.staticSvg}>
+                  <line x1="16" y1="122" x2="824" y2="122" stroke="#ece8e1" strokeOpacity="0.22" />
                   {sceneData.events.map((ev, idx) => {
-                    const x = 24 + ev.t * 792;
+                    const x = 16 + ev.t * 808;
                     const color = ev.mention ? "#e3a94b" : "#ece8e1";
                     return (
                       <g key={`${ev.date}-${idx}`}>
                         <line
                           x1={x}
-                          y1="126"
+                          y1="122"
                           x2="420"
-                          y2="16"
+                          y2="14"
                           stroke={color}
                           strokeOpacity={ev.mention ? 0.2 : 0.24}
                           strokeWidth="1"
                         />
-                        <circle cx={x} cy="126" r={ev.mention ? 2.2 : 2.6} fill={color} />
+                        <circle cx={x} cy="122" r={ev.mention ? 2.2 : 2.6} fill={color} />
                       </g>
                     );
                   })}
-                  <text x="24" y="148" fill="#a29e97" fontSize="10" letterSpacing="1.2">
-                    {sceneData.firstLabel.toUpperCase()}
-                  </text>
-                  <text x="816" y="148" textAnchor="end" fill="#a29e97" fontSize="10" letterSpacing="1.2">
-                    {sceneData.lastLabel.toUpperCase()}
-                  </text>
                 </svg>
-              </figure>
+                <div className={styles.staticAxisLabels}>
+                  <span>{sceneData.firstLabel}</span>
+                  <span>{sceneData.lastLabel}</span>
+                </div>
+              </div>
             </div>
           </div>
 

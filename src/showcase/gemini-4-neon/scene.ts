@@ -108,6 +108,17 @@ function mixRgb(
   return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 }
 
+function srgbToLinear(c: number): number {
+  const v = c / 255;
+  return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+}
+
+/** WCAG 2.1 relative luminance of the current scene background, used to switch rail tone at >= 3:1 contrast. */
+export function backgroundLuminance(p: number): number {
+  const [r, g, b] = backgroundForProgress(p);
+  return 0.2126 * srgbToLinear(r) + 0.7152 * srgbToLinear(g) + 0.0722 * srgbToLinear(b);
+}
+
 /** Exact stepped 90-degree architectural contour points (right half, top to bottom) for sharp shadows. */
 const MECH_STEPS: readonly [number, number][] = [
   [0.19, -0.88],
@@ -260,12 +271,43 @@ export function computeActWeights(p: number): {
 
 export const ACT_TARGETS: readonly number[] = [0, 0.36, 0.58, 0.795, 0.965];
 
+type RecordCacheKey = {
+  width: number;
+  height: number;
+  dpr: number;
+  data: SceneData | null;
+  sweepBucket: number;
+  cx: number;
+  cy: number;
+  font: string;
+};
+
 export class TwoLightsRenderer {
   private grainPattern: CanvasPattern | null = null;
   private sansFont = "system-ui, Helvetica, Arial, sans-serif";
   private projX = new Float32Array(RINGS * (SEGS + 1));
   private projY = new Float32Array(RINGS * (SEGS + 1));
   private projZ = new Float32Array(RINGS * (SEGS + 1));
+
+  // Offscreen cache for Act IV's event rays so per-frame cost is O(1) regardless of event count
+  private recordCanvas: HTMLCanvasElement | null = null;
+  private recordCtx: CanvasRenderingContext2D | null = null;
+  private recordKey: RecordCacheKey = {
+    width: 0,
+    height: 0,
+    dpr: 0,
+    data: null,
+    sweepBucket: -1,
+    cx: 0,
+    cy: 0,
+    font: "",
+  };
+
+  // Cached gradients for the central aura and lower scrim in steady-state dark acts
+  private auraGrad: CanvasGradient | null = null;
+  private auraKey = "";
+  private scrimGrad: CanvasGradient | null = null;
+  private scrimKey = "";
 
   setSansFont(fontFamily: string): void {
     if (fontFamily.trim()) this.sansFont = fontFamily.trim();
@@ -298,11 +340,13 @@ export class TwoLightsRenderer {
     ctx: CanvasRenderingContext2D,
     width: number,
     height: number,
+    dpr: number,
     data: SceneData,
     frame: SceneFrame,
   ): void {
     const { progress: p, time, pointerX, pointerY } = frame;
-    const isPhone = width < 720;
+    const isCompact = height < 460;
+    const isPortraitPhone = width < 720 && !isCompact;
 
     // 1. Background ground
     const [br, bg, bb] = backgroundForProgress(p);
@@ -344,13 +388,29 @@ export class TwoLightsRenderer {
       ctx.restore();
     }
 
-    // Sculpture placement & scale tailored for desktop (1440x900) and phone (390x844)
-    const act1CenterX = isPhone ? width * 0.46 : width * 0.65;
-    const act1CenterY = isPhone ? height * 0.365 : height * 0.49;
+    // Sculpture placement & scale tailored for desktop, portrait phone, and compact landscape
+    const act1CenterX = isPortraitPhone
+      ? width * 0.46
+      : isCompact
+        ? width * 0.73
+        : width * 0.65;
+    const act1CenterY = isPortraitPhone
+      ? height * 0.365
+      : isCompact
+        ? height * 0.57
+        : height * 0.49;
     const midCenterX = width * 0.5;
-    const midCenterY = isPhone ? height * 0.37 : height * 0.43;
-    const recordCenterY = isPhone ? height * 0.29 : height * 0.34;
-    const seamCenterY = isPhone ? height * 0.42 : height * 0.46;
+    const midCenterY = isPortraitPhone
+      ? height * 0.37
+      : isCompact
+        ? height * 0.33
+        : height * 0.43;
+    const recordCenterY = isPortraitPhone
+      ? height * 0.29
+      : isCompact
+        ? height * 0.21
+        : height * 0.34;
+    const seamCenterY = isPortraitPhone ? height * 0.42 : height * 0.46;
 
     const toCenter = smoothstep(0.18, 0.34, p);
     const toRecord = smoothstep(0.68, 0.76, p);
@@ -361,15 +421,16 @@ export class TwoLightsRenderer {
     cy = lerp(cy, recordCenterY, toRecord);
     cy = lerp(cy, seamCenterY, toSeam);
 
-    // On phone in Act 3, keep central object compact enough so Left/Right walls never collide with it
-    const baseDim = isPhone
+    const baseDim = isPortraitPhone
       ? Math.min(width * 0.275, height * 0.145)
-      : Math.min(width * 0.142, height * 0.245);
-    const roomScaleFactor = isPhone ? 0.66 : 0.93;
+      : isCompact
+        ? Math.min(width * 0.105, height * 0.24)
+        : Math.min(width * 0.142, height * 0.245);
+    const roomScaleFactor = isPortraitPhone ? 0.66 : isCompact ? 0.82 : 0.93;
     const scale =
       baseDim *
       lerp(1.04, roomScaleFactor, roomOn) *
-      lerp(1, isPhone ? 0.72 : 0.64, toRecord) *
+      lerp(1, isPortraitPhone ? 0.72 : isCompact ? 0.62 : 0.64, toRecord) *
       lerp(1, 0.85, toSeam);
 
     // 2. Act 1 architectural daylight corner & single mechanical shadow
@@ -385,13 +446,14 @@ export class TwoLightsRenderer {
         pointerX,
         pointerY,
         time,
-        isPhone,
+        isPortraitPhone,
+        isCompact,
       );
     }
 
     // 3. Act 2 dusk double-exposure ghost shadow
     if (slipGhost > 0.01) {
-      this.drawSlipShadow(ctx, cx, cy, scale, slipGhost, organic, time, isPhone);
+      this.drawSlipShadow(ctx, cx, cy, scale, slipGhost, organic, time, isPortraitPhone);
     }
 
     // 4. Act 3 Gallery Corner + Two Opposing Lights + Simultaneous Shadows
@@ -407,23 +469,26 @@ export class TwoLightsRenderer {
         time,
         pointerX,
         pointerY,
-        isPhone,
+        isPortraitPhone,
+        isCompact,
       );
     }
 
-    // 5. Act 4 Chronological Light Rays from HeroProps.events
+    // 5. Act 4 Chronological Light Rays from HeroProps.events (offscreen cached — O(1) per frame)
     if (recordOn > 0.01) {
       this.drawEventRays(
         ctx,
         width,
         height,
+        dpr,
         cx,
         cy,
         data,
         recordOn,
         recordSweep,
         time,
-        isPhone,
+        isPortraitPhone,
+        isCompact,
       );
     }
 
@@ -447,18 +512,23 @@ export class TwoLightsRenderer {
 
     // 7. Act 5 Quiet Vertical Seam parting cleanly around the closing words
     if (seamCollapse > 0.05) {
-      this.drawClosingSeam(ctx, width, height, seamCollapse, time, isPhone);
+      this.drawClosingSeam(ctx, width, height, seamCollapse, time, isPortraitPhone, isCompact);
     }
 
-    // 8. Soft edge-to-edge lower reading scrim in Acts 2-4 (zero rectangular box artifacts)
+    // 8. Soft edge-to-edge lower reading scrim in Acts 2-4 (cached across steady-state frames)
     const lowerScrim = smoothstep(0.26, 0.32, p) * (1 - smoothstep(0.84, 0.9, p));
     if (lowerScrim > 0.01) {
-      const scrimTop = height * (isPhone ? 0.64 : 0.69);
-      const grad = ctx.createLinearGradient(0, scrimTop, 0, height);
-      grad.addColorStop(0, `rgba(${br | 0}, ${bg | 0}, ${bb | 0}, 0)`);
-      grad.addColorStop(0.55, `rgba(${br | 0}, ${bg | 0}, ${bb | 0}, ${(0.72 * lowerScrim).toFixed(3)})`);
-      grad.addColorStop(1, `rgba(${br | 0}, ${bg | 0}, ${bb | 0}, ${(0.92 * lowerScrim).toFixed(3)})`);
-      ctx.fillStyle = grad;
+      const scrimTop = Math.round(height * (isPortraitPhone ? 0.64 : isCompact ? 0.62 : 0.69));
+      const key = `${scrimTop}|${height}|${br | 0}|${bg | 0}|${bb | 0}|${Math.round(lowerScrim * 40)}`;
+      if (key !== this.scrimKey || !this.scrimGrad) {
+        const grad = ctx.createLinearGradient(0, scrimTop, 0, height);
+        grad.addColorStop(0, `rgba(${br | 0}, ${bg | 0}, ${bb | 0}, 0)`);
+        grad.addColorStop(0.55, `rgba(${br | 0}, ${bg | 0}, ${bb | 0}, ${(0.72 * lowerScrim).toFixed(3)})`);
+        grad.addColorStop(1, `rgba(${br | 0}, ${bg | 0}, ${bb | 0}, ${(0.92 * lowerScrim).toFixed(3)})`);
+        this.scrimGrad = grad;
+        this.scrimKey = key;
+      }
+      ctx.fillStyle = this.scrimGrad;
       ctx.fillRect(0, scrimTop, width, height - scrimTop);
     }
   }
@@ -474,12 +544,12 @@ export class TwoLightsRenderer {
     pointerX: number,
     pointerY: number,
     time: number,
-    isPhone: boolean,
+    isPortraitPhone: boolean,
+    isCompact: boolean,
   ): void {
     ctx.save();
     ctx.globalAlpha = alpha;
 
-    // Subtle architectural floor line and soft vertical corner line (faded near top to clear Showcase pill)
     const wallY = cy + scale * 1.18;
     ctx.strokeStyle = "rgba(38, 34, 29, 0.1)";
     ctx.lineWidth = 1;
@@ -488,27 +558,27 @@ export class TwoLightsRenderer {
     ctx.lineTo(width, wallY);
     ctx.stroke();
 
-    const cornerX = isPhone ? width * 0.5 : width * 0.515;
-    const cornerTop = isPhone ? 132 : 88;
-    const cornerGrad = ctx.createLinearGradient(0, cornerTop, 0, wallY);
-    cornerGrad.addColorStop(0, "rgba(38, 34, 29, 0)");
-    cornerGrad.addColorStop(0.22, "rgba(38, 34, 29, 0.09)");
-    cornerGrad.addColorStop(1, "rgba(38, 34, 29, 0.11)");
-    ctx.strokeStyle = cornerGrad;
-    ctx.beginPath();
-    ctx.moveTo(cornerX, cornerTop);
-    ctx.lineTo(cornerX, wallY);
-    ctx.stroke();
+    const cornerX = isPortraitPhone ? width * 0.5 : isCompact ? width * 0.56 : width * 0.515;
+    const cornerTop = isPortraitPhone ? 132 : isCompact ? 76 : 88;
+    if (wallY > cornerTop + 8) {
+      const cornerGrad = ctx.createLinearGradient(0, cornerTop, 0, wallY);
+      cornerGrad.addColorStop(0, "rgba(38, 34, 29, 0)");
+      cornerGrad.addColorStop(0.22, "rgba(38, 34, 29, 0.09)");
+      cornerGrad.addColorStop(1, "rgba(38, 34, 29, 0.11)");
+      ctx.strokeStyle = cornerGrad;
+      ctx.beginPath();
+      ctx.moveTo(cornerX, cornerTop);
+      ctx.lineTo(cornerX, wallY);
+      ctx.stroke();
+    }
 
-    // Crisp oblique mechanical cast shadow on the warm gallery plaster
-    const shX = cx + scale * ((isPhone ? 0.52 : 0.66) - pointerX * 0.15);
+    const shX = cx + scale * ((isPortraitPhone ? 0.52 : isCompact ? 0.58 : 0.66) - pointerX * 0.15);
     const shY = cy + scale * (0.14 - pointerY * 0.08);
     const shScale = scale * 1.02;
 
     ctx.save();
     ctx.translate(shX, shY);
 
-    // Subtle soft penumbra behind the sharp mechanical silhouette
     const halo = ctx.createRadialGradient(0, 0, shScale * 0.12, 0, 0, shScale * 1.32);
     halo.addColorStop(0, "rgba(28, 25, 21, 0.11)");
     halo.addColorStop(0.65, "rgba(28, 25, 21, 0.04)");
@@ -518,12 +588,10 @@ export class TwoLightsRenderer {
     ctx.arc(0, 0, shScale * 1.32, 0, Math.PI * 2);
     ctx.fill();
 
-    // Exact 90-degree stepped shadow silhouette
     traceMechSilhouette(ctx, shScale);
     ctx.fillStyle = "rgba(34, 30, 25, 0.135)";
     ctx.fill();
 
-    // Subtle crisp calibration lines inside the shadow
     ctx.strokeStyle = "rgba(34, 30, 25, 0.15)";
     ctx.lineWidth = 0.85;
     for (const col of [-0.52, -0.22, 0.22, 0.52]) {
@@ -535,7 +603,6 @@ export class TwoLightsRenderer {
       ctx.stroke();
     }
 
-    // Calibrated mechanical escapement bar stepping discretely
     const tick = (Math.floor(time * 1.2) % 5) - 2;
     ctx.fillStyle = "rgba(34, 30, 25, 0.34)";
     ctx.fillRect(-0.19 * shScale, tick * 0.22 * shScale - 1.5, 0.38 * shScale, 3);
@@ -552,14 +619,13 @@ export class TwoLightsRenderer {
     alpha: number,
     organic: number,
     time: number,
-    isPhone: boolean,
+    isPortraitPhone: boolean,
   ): void {
     ctx.save();
     ctx.globalAlpha = alpha;
 
-    const spread = scale * ((isPhone ? 0.34 : 0.38) + organic * (isPhone ? 0.32 : 0.44));
+    const spread = scale * ((isPortraitPhone ? 0.34 : 0.38) + organic * (isPortraitPhone ? 0.32 : 0.44));
 
-    // Cool mechanical echo drifting left (crisp 90-degree silhouette)
     ctx.save();
     ctx.translate(cx - spread, cy);
     traceMechSilhouette(ctx, scale * 0.92);
@@ -568,7 +634,6 @@ export class TwoLightsRenderer {
     ctx.stroke();
     ctx.restore();
 
-    // Warm organic echo slipping out to the right (liquid-smooth curve)
     ctx.save();
     ctx.translate(cx + spread, cy);
     const glow = ctx.createRadialGradient(0, 0, scale * 0.08, 0, 0, scale * 1.2);
@@ -599,21 +664,25 @@ export class TwoLightsRenderer {
     time: number,
     pointerX: number,
     pointerY: number,
-    isPhone: boolean,
+    isPortraitPhone: boolean,
+    isCompact: boolean,
   ): void {
     ctx.save();
     ctx.globalAlpha = alpha;
 
-    const cornerX = cx + pointerX * (isPhone ? 5 : 16);
-    const floorY = cy + scale * (isPhone ? 1.46 : 1.24);
-    const topY = Math.max(18, cy - scale * (isPhone ? 1.52 : 1.38));
+    const cornerX = cx + pointerX * (isPortraitPhone ? 5 : 14);
+    const floorY = cy + scale * (isPortraitPhone ? 1.46 : isCompact ? 1.26 : 1.24);
+    const topY = Math.max(10, cy - scale * (isPortraitPhone ? 1.52 : isCompact ? 1.25 : 1.38));
 
-    // Carefully separated gallery wall positions so phone AND desktop both have clean air around the center form
-    const wallOffset = isPhone ? width * 0.345 : Math.min(width * 0.3, 420);
+    const wallOffset = isPortraitPhone
+      ? width * 0.345
+      : isCompact
+        ? Math.min(width * 0.275, 260)
+        : Math.min(width * 0.3, 420);
     const leftX = cx - wallOffset;
     const rightX = cx + wallOffset;
-    const wallY = cy - (isPhone ? 2 : 6) + pointerY * 4;
-    const wallScale = scale * (isPhone ? 0.72 : 0.93);
+    const wallY = cy - (isPortraitPhone ? 2 : isCompact ? 2 : 6) + pointerY * 4;
+    const wallScale = scale * (isPortraitPhone ? 0.72 : isCompact ? 0.88 : 0.93);
 
     // 1. Minimalist architectural 90-degree gallery corner
     ctx.strokeStyle = "rgba(236, 232, 225, 0.11)";
@@ -622,16 +691,16 @@ export class TwoLightsRenderer {
     ctx.moveTo(cornerX, topY);
     ctx.lineTo(cornerX, floorY);
     ctx.moveTo(cornerX, floorY);
-    ctx.lineTo(0, floorY + (isPhone ? 36 : 86));
+    ctx.lineTo(0, floorY + (isPortraitPhone ? 36 : isCompact ? 28 : 86));
     ctx.moveTo(cornerX, floorY);
-    ctx.lineTo(width, floorY + (isPhone ? 36 : 86));
+    ctx.lineTo(width, floorY + (isPortraitPhone ? 36 : isCompact ? 28 : 86));
     ctx.moveTo(cornerX, topY);
-    ctx.lineTo(0, Math.max(0, topY - (isPhone ? 22 : 52)));
+    ctx.lineTo(0, Math.max(0, topY - (isPortraitPhone ? 22 : isCompact ? 16 : 52)));
     ctx.moveTo(cornerX, topY);
-    ctx.lineTo(width, Math.max(0, topY - (isPhone ? 22 : 52)));
+    ctx.lineTo(width, Math.max(0, topY - (isPortraitPhone ? 22 : isCompact ? 16 : 52)));
     ctx.stroke();
 
-    // 2. Soft feathered crossing light cones (smooth falloff to zero — no abrupt rectangle cutoff)
+    // 2. Soft feathered crossing light cones
     const beamLeftEnd = Math.max(0, leftX - wallScale * 1.45);
     const beamIce = ctx.createLinearGradient(cx + scale * 0.5, cy, beamLeftEnd, wallY);
     beamIce.addColorStop(0, "rgba(155, 198, 245, 0)");
@@ -662,7 +731,6 @@ export class TwoLightsRenderer {
     ctx.closePath();
     ctx.fill();
 
-    // Subtle optical guide rays linking the central form's poles to both wall shadows
     ctx.save();
     ctx.setLineDash([2.5, 6]);
     ctx.lineWidth = 0.8;
@@ -683,7 +751,7 @@ export class TwoLightsRenderer {
     ctx.stroke();
     ctx.restore();
 
-    // 3. LEFT WALL SHADOW — Projection I: MECHANISM (razor-sharp 90-degree stepped architecture)
+    // 3. LEFT WALL SHADOW — Projection I: MECHANISM
     ctx.save();
     ctx.translate(leftX, wallY);
     ctx.transform(0.84, -0.09, 0, 1, 0, 0);
@@ -704,7 +772,6 @@ export class TwoLightsRenderer {
     ctx.lineWidth = 1.25;
     ctx.stroke();
 
-    // Nested crisp stepped mechanical frames
     for (const s of [0.64, 0.34]) {
       traceMechSilhouette(ctx, wallScale * s);
       ctx.strokeStyle = s > 0.5 ? "rgba(168, 206, 248, 0.42)" : "rgba(196, 224, 255, 0.56)";
@@ -712,7 +779,6 @@ export class TwoLightsRenderer {
       ctx.stroke();
     }
 
-    // Orthogonal architectural grid & bus channels
     ctx.strokeStyle = "rgba(168, 206, 248, 0.3)";
     ctx.lineWidth = 0.75;
     for (const gy of [-0.54, -0.26, 0, 0.26, 0.54]) {
@@ -730,7 +796,6 @@ export class TwoLightsRenderer {
       ctx.stroke();
     }
 
-    // Precision corner nodes at inner intersections
     ctx.fillStyle = "rgba(196, 224, 255, 0.65)";
     for (const gx of [-0.4, 0.4]) {
       for (const gy of [-0.54, -0.26, 0.26, 0.54]) {
@@ -738,7 +803,6 @@ export class TwoLightsRenderer {
       }
     }
 
-    // Quantized clockwork scan line stepping across mechanical strata
     const stepIdx = (Math.floor(time * 2.2) % (RINGS - 4)) + 2;
     const stepY = Y_LEVELS[stepIdx];
     const stepW = mechProfile(stepY) * wallScale;
@@ -749,14 +813,13 @@ export class TwoLightsRenderer {
     ctx.lineTo(stepW, stepY * wallScale);
     ctx.stroke();
 
-    // Central calibrated square aperture
     const box = wallScale * 0.115;
     ctx.fillStyle = "rgba(202, 228, 255, 0.9)";
     ctx.fillRect(-box * 0.5, -box * 0.5, box, box);
 
     ctx.restore();
 
-    // 4. RIGHT WALL SHADOW — Projection II: PRESENCE (liquid-smooth breathing organic contours)
+    // 4. RIGHT WALL SHADOW — Projection II: PRESENCE
     ctx.save();
     ctx.translate(rightX, wallY);
     ctx.transform(0.84, 0.09, 0, 1, 0, 0);
@@ -795,7 +858,6 @@ export class TwoLightsRenderer {
       ctx.stroke();
     }
 
-    // Soft glowing warm core
     const coreR = wallScale * (0.088 + 0.028 * pulse);
     const coreGrad = ctx.createRadialGradient(0, 0, 1, 0, 0, coreR * 2.3);
     coreGrad.addColorStop(0, "rgba(255, 242, 224, 0.94)");
@@ -808,118 +870,250 @@ export class TwoLightsRenderer {
 
     ctx.restore();
 
-    // 5. Gallery plate captions below each wall shadow
-    const labelY = wallY + wallScale * 1.14 + (isPhone ? 12 : 18);
-    ctx.font = `500 ${isPhone ? 9 : 11}px ${this.sansFont}`;
+    // 5. Gallery plate captions below each wall shadow (11px minimum across all viewports)
+    const labelY = wallY + wallScale * 1.1 + (isPortraitPhone ? 12 : isCompact ? 7 : 18);
+    ctx.font = `500 11px ${this.sansFont}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    ctx.fillStyle = "rgba(168, 206, 248, 0.82)";
-    ctx.fillText(isPhone ? "WALL I · MECHANISM" : "LEFT LIGHT · MECHANISM", leftX, labelY);
-    ctx.fillStyle = "rgba(246, 196, 146, 0.85)";
-    ctx.fillText(isPhone ? "WALL II · PRESENCE" : "RIGHT LIGHT · PRESENCE", rightX, labelY);
+    ctx.fillStyle = "rgba(168, 206, 248, 0.85)";
+    ctx.fillText(isPortraitPhone ? "MECHANISM" : "LEFT LIGHT · MECHANISM", leftX, labelY);
+    ctx.fillStyle = "rgba(246, 196, 146, 0.88)";
+    ctx.fillText(isPortraitPhone ? "PRESENCE" : "RIGHT LIGHT · PRESENCE", rightX, labelY);
 
     ctx.restore();
+  }
+
+  /**
+   * Renders Act IV's chronological event rays into an offscreen cached layer using at most
+   * 3 shared gradients total (1 halo + 1 bone ray gradient + 1 amber ray gradient), regardless
+   * of event count. Steady-state frames perform a single O(1) drawImage call with 0 gradients.
+   */
+  private rebuildRecordLayer(
+    width: number,
+    height: number,
+    dpr: number,
+    cx: number,
+    cy: number,
+    data: SceneData,
+    sweep: number,
+    isPortraitPhone: boolean,
+    isCompact: boolean,
+  ): void {
+    if (typeof document === "undefined") return;
+    if (!this.recordCanvas) {
+      this.recordCanvas = document.createElement("canvas");
+      this.recordCtx = this.recordCanvas.getContext("2d");
+    }
+    const off = this.recordCanvas;
+    const g = this.recordCtx;
+    if (!off || !g) return;
+
+    const pixelW = Math.max(1, Math.round(width * dpr));
+    const pixelH = Math.max(1, Math.round(height * dpr));
+    if (off.width !== pixelW || off.height !== pixelH) {
+      off.width = pixelW;
+      off.height = pixelH;
+    }
+
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, width, height);
+
+    const padX = isPortraitPhone ? 24 : isCompact ? 32 : Math.max(64, width * 0.09);
+    const spanW = Math.max(1, width - padX * 2);
+    const axisY = isPortraitPhone ? height * 0.54 : isCompact ? height * 0.48 : height * 0.61;
+
+    // 1. Single convergence halo inside the unresolved central object (1 gradient)
+    const haloR = isPortraitPhone ? 88 : isCompact ? 62 : 138;
+    const convergeGlow = g.createRadialGradient(cx, cy, 4, cx, cy, haloR);
+    convergeGlow.addColorStop(0, `rgba(236, 232, 225, ${(0.11 * sweep).toFixed(3)})`);
+    convergeGlow.addColorStop(0.55, `rgba(227, 169, 75, ${(0.05 * sweep).toFixed(3)})`);
+    convergeGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+    g.fillStyle = convergeGlow;
+    g.beginPath();
+    g.arc(cx, cy, haloR, 0, Math.PI * 2);
+    g.fill();
+
+    // Horizontal chronological baseline
+    g.strokeStyle = "rgba(236, 232, 225, 0.22)";
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(padX, axisY);
+    g.lineTo(padX + spanW, axisY);
+    g.stroke();
+
+    // Endpoint labels from real HeroProps dates (11px minimum)
+    g.font = `500 11px ${this.sansFont}`;
+    g.fillStyle = "rgba(162, 158, 151, 0.9)";
+    g.textBaseline = "top";
+    g.textAlign = "left";
+    g.fillText(data.firstLabel.toUpperCase(), padX, axisY + (isCompact ? 7 : 12));
+    g.textAlign = "right";
+    g.fillText(data.lastLabel.toUpperCase(), padX + spanW, axisY + (isCompact ? 7 : 12));
+
+    // 2. Two shared vertical gradients cover ALL event rays (case files + mentions)
+    // Because every ray runs from y = axisY to y = cy, a vertical gradient evaluates identically along each ray.
+    const caseRayGrad = g.createLinearGradient(0, axisY, 0, cy);
+    caseRayGrad.addColorStop(0, "rgba(236, 232, 225, 0.48)");
+    caseRayGrad.addColorStop(0.75, "rgba(236, 232, 225, 0.15)");
+    caseRayGrad.addColorStop(1, "rgba(236, 232, 225, 0)");
+
+    const mentionRayGrad = g.createLinearGradient(0, axisY, 0, cy);
+    mentionRayGrad.addColorStop(0, "rgba(227, 169, 75, 0.43)");
+    mentionRayGrad.addColorStop(0.75, "rgba(227, 169, 75, 0.13)");
+    mentionRayGrad.addColorStop(1, "rgba(227, 169, 75, 0)");
+
+    // Scale ray opacity slightly when hundreds of events overlap so the fan stays legible
+    const count = data.events.length;
+    const densityGain = count > 80 ? Math.max(0.28, Math.sqrt(80 / count)) : 1;
+
+    // Pass A: Batched settled rays (reveal >= 0.99) — 2 strokes total for any N
+    for (const isMention of [true, false]) {
+      g.save();
+      g.globalAlpha = densityGain;
+      g.strokeStyle = isMention ? mentionRayGrad : caseRayGrad;
+      g.lineWidth = isMention ? 0.9 : 1.05;
+      g.beginPath();
+      let hasAny = false;
+      for (let i = 0; i < count; i++) {
+        const ev = data.events[i];
+        if (ev.mention !== isMention) continue;
+        const reveal = smoothstep(ev.t * 0.82, ev.t * 0.82 + 0.16, sweep);
+        if (reveal < 0.99) continue;
+        const ex = padX + ev.t * spanW;
+        g.moveTo(ex, axisY);
+        g.lineTo(cx, cy);
+        hasAny = true;
+      }
+      if (hasAny) g.stroke();
+      g.restore();
+    }
+
+    // Pass B: Currently revealing frontier rays (at most a small slice of events while actively scrolling)
+    for (let i = 0; i < count; i++) {
+      const ev = data.events[i];
+      const reveal = smoothstep(ev.t * 0.82, ev.t * 0.82 + 0.16, sweep);
+      if (reveal <= 0.01 || reveal >= 0.99) continue;
+      const ex = padX + ev.t * spanW;
+      g.save();
+      g.globalAlpha = reveal * densityGain;
+      g.strokeStyle = ev.mention ? mentionRayGrad : caseRayGrad;
+      g.lineWidth = ev.mention ? 0.9 : 1.05;
+      g.beginPath();
+      g.moveTo(ex, axisY);
+      g.lineTo(lerp(ex, cx, reveal), lerp(axisY, cy, reveal));
+      g.stroke();
+      g.restore();
+    }
+
+    // Pass C: Batched stems, soft halos, and dots along the chronological baseline
+    for (const isMention of [true, false]) {
+      const stemH = isMention ? 5 : 8;
+      const haloRad = isMention ? 4.8 : 5.4;
+      const dotRad = isMention ? 2.1 : 2.5;
+      const rgb = isMention ? "227, 169, 75" : "236, 232, 225";
+
+      // Stems
+      g.strokeStyle = `rgba(${rgb}, ${isMention ? 0.58 : 0.54})`;
+      g.lineWidth = 1;
+      g.beginPath();
+      for (let i = 0; i < count; i++) {
+        const ev = data.events[i];
+        if (ev.mention !== isMention) continue;
+        const reveal = smoothstep(ev.t * 0.82, ev.t * 0.82 + 0.16, sweep);
+        if (reveal <= 0.01) continue;
+        const ex = padX + ev.t * spanW;
+        g.moveTo(ex, axisY);
+        g.lineTo(ex, axisY - stemH * reveal);
+      }
+      g.stroke();
+
+      // Halos
+      g.fillStyle = `rgba(${rgb}, ${(0.22 * densityGain).toFixed(3)})`;
+      g.beginPath();
+      for (let i = 0; i < count; i++) {
+        const ev = data.events[i];
+        if (ev.mention !== isMention) continue;
+        const reveal = smoothstep(ev.t * 0.82, ev.t * 0.82 + 0.16, sweep);
+        if (reveal <= 0.01) continue;
+        const ex = padX + ev.t * spanW;
+        g.moveTo(ex + haloRad, axisY);
+        g.arc(ex, axisY, haloRad, 0, Math.PI * 2);
+      }
+      g.fill();
+
+      // Crisp event dots
+      g.fillStyle = `rgba(${rgb}, 0.96)`;
+      g.beginPath();
+      for (let i = 0; i < count; i++) {
+        const ev = data.events[i];
+        if (ev.mention !== isMention) continue;
+        const reveal = smoothstep(ev.t * 0.82, ev.t * 0.82 + 0.16, sweep);
+        if (reveal <= 0.01) continue;
+        const ex = padX + ev.t * spanW;
+        g.moveTo(ex + dotRad, axisY);
+        g.arc(ex, axisY, dotRad, 0, Math.PI * 2);
+      }
+      g.fill();
+    }
   }
 
   private drawEventRays(
     ctx: CanvasRenderingContext2D,
     width: number,
     height: number,
+    dpr: number,
     cx: number,
     cy: number,
     data: SceneData,
     alpha: number,
     sweep: number,
     time: number,
-    isPhone: boolean,
+    isPortraitPhone: boolean,
+    isCompact: boolean,
   ): void {
-    ctx.save();
-    ctx.globalAlpha = alpha;
+    const sweepBucket = sweep >= 0.999 ? 64 : Math.round(sweep * 64);
+    const rCx = Math.round(cx);
+    const rCy = Math.round(cy);
+    const k = this.recordKey;
 
-    const padX = isPhone ? 24 : Math.max(64, width * 0.09);
-    const spanW = width - padX * 2;
-    const axisY = isPhone ? height * 0.54 : height * 0.61;
-
-    // Subtle convergence halo inside the unresolved central object
-    const convergeGlow = ctx.createRadialGradient(cx, cy, 4, cx, cy, isPhone ? 88 : 138);
-    convergeGlow.addColorStop(0, `rgba(236, 232, 225, ${(0.11 * sweep).toFixed(3)})`);
-    convergeGlow.addColorStop(0.55, `rgba(227, 169, 75, ${(0.05 * sweep).toFixed(3)})`);
-    convergeGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
-    ctx.fillStyle = convergeGlow;
-    ctx.beginPath();
-    ctx.arc(cx, cy, isPhone ? 88 : 138, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Horizontal chronological baseline
-    ctx.strokeStyle = "rgba(236, 232, 225, 0.22)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(padX, axisY);
-    ctx.lineTo(padX + spanW, axisY);
-    ctx.stroke();
-
-    // Endpoint labels from real HeroProps dates
-    ctx.font = `500 ${isPhone ? 10 : 11}px ${this.sansFont}`;
-    ctx.fillStyle = "rgba(162, 158, 151, 0.88)";
-    ctx.textBaseline = "top";
-    ctx.textAlign = "left";
-    ctx.fillText(data.firstLabel.toUpperCase(), padX, axisY + 12);
-    ctx.textAlign = "right";
-    ctx.fillText(data.lastLabel.toUpperCase(), padX + spanW, axisY + 12);
-
-    const count = data.events.length;
-    for (let i = 0; i < count; i++) {
-      const ev = data.events[i];
-      const reveal = smoothstep(ev.t * 0.82, ev.t * 0.82 + 0.16, sweep);
-      if (reveal <= 0.01) continue;
-
-      const ex = padX + ev.t * spanW;
-      const twinkle = 0.84 + 0.16 * Math.sin(time * 1.35 + i * 1.17);
-      const rayAlpha = reveal * (ev.mention ? 0.26 : 0.3) * twinkle;
-
-      const rayGrad = ctx.createLinearGradient(ex, axisY, cx, cy);
-      if (ev.mention) {
-        rayGrad.addColorStop(0, `rgba(227, 169, 75, ${(rayAlpha * 1.8).toFixed(3)})`);
-        rayGrad.addColorStop(0.75, `rgba(227, 169, 75, ${(rayAlpha * 0.55).toFixed(3)})`);
-        rayGrad.addColorStop(1, "rgba(227, 169, 75, 0)");
-      } else {
-        rayGrad.addColorStop(0, `rgba(236, 232, 225, ${(rayAlpha * 1.75).toFixed(3)})`);
-        rayGrad.addColorStop(0.75, `rgba(236, 232, 225, ${(rayAlpha * 0.55).toFixed(3)})`);
-        rayGrad.addColorStop(1, "rgba(236, 232, 225, 0)");
-      }
-      ctx.strokeStyle = rayGrad;
-      ctx.lineWidth = ev.mention ? 0.9 : 1.05;
-      ctx.beginPath();
-      ctx.moveTo(ex, axisY);
-      ctx.lineTo(lerp(ex, cx, reveal), lerp(axisY, cy, reveal));
-      ctx.stroke();
-
-      // Short calibration stem
-      const stemH = ev.mention ? 5 : 8;
-      ctx.strokeStyle = ev.mention
-        ? `rgba(227, 169, 75, ${(0.6 * reveal).toFixed(3)})`
-        : `rgba(236, 232, 225, ${(0.55 * reveal).toFixed(3)})`;
-      ctx.beginPath();
-      ctx.moveTo(ex, axisY);
-      ctx.lineTo(ex, axisY - stemH * reveal);
-      ctx.stroke();
-
-      // Soft pinpoint glow + crisp dot
-      ctx.fillStyle = ev.mention
-        ? `rgba(227, 169, 75, ${(0.22 * reveal).toFixed(3)})`
-        : `rgba(236, 232, 225, ${(0.22 * reveal).toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(ex, axisY, ev.mention ? 4.8 : 5.4, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = ev.mention
-        ? `rgba(227, 169, 75, ${(0.96 * reveal).toFixed(3)})`
-        : `rgba(236, 232, 225, ${(0.96 * reveal).toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(ex, axisY, ev.mention ? 2.1 : 2.5, 0, Math.PI * 2);
-      ctx.fill();
+    if (
+      !this.recordCanvas ||
+      k.width !== width ||
+      k.height !== height ||
+      k.dpr !== dpr ||
+      k.data !== data ||
+      k.sweepBucket !== sweepBucket ||
+      k.cx !== rCx ||
+      k.cy !== rCy ||
+      k.font !== this.sansFont
+    ) {
+      this.rebuildRecordLayer(
+        width,
+        height,
+        dpr,
+        cx,
+        cy,
+        data,
+        sweepBucket / 64,
+        isPortraitPhone,
+        isCompact,
+      );
+      k.width = width;
+      k.height = height;
+      k.dpr = dpr;
+      k.data = data;
+      k.sweepBucket = sweepBucket;
+      k.cx = rCx;
+      k.cy = rCy;
+      k.font = this.sansFont;
     }
 
+    if (!this.recordCanvas) return;
+
+    ctx.save();
+    const breath = 0.93 + 0.07 * Math.sin(time * 1.15);
+    ctx.globalAlpha = alpha * breath;
+    ctx.drawImage(this.recordCanvas, 0, 0, width, height);
     ctx.restore();
   }
 
@@ -977,20 +1171,28 @@ export class TwoLightsRenderer {
       }
     }
 
-    // Soft interior ambient glow behind sculpture in dark acts
+    // Soft interior ambient glow behind sculpture in dark acts (cached gradient)
     if (dayAmount < 0.85) {
       const darkVis = (1 - dayAmount) * (1 - seamCollapse);
-      const aura = ctx.createRadialGradient(cx, cy, scale * 0.04, cx, cy, scale * 1.38);
-      aura.addColorStop(0, `rgba(236, 232, 225, ${(0.095 * darkVis).toFixed(3)})`);
-      aura.addColorStop(0.5, `rgba(195, 202, 215, ${(0.035 * darkVis).toFixed(3)})`);
-      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = aura;
+      const rCx = Math.round(cx);
+      const rCy = Math.round(cy);
+      const rScale = Math.round(scale);
+      const visBucket = Math.round(darkVis * 40);
+      const aKey = `${rCx}|${rCy}|${rScale}|${visBucket}`;
+      if (aKey !== this.auraKey || !this.auraGrad) {
+        const aura = ctx.createRadialGradient(rCx, rCy, rScale * 0.04, rCx, rCy, rScale * 1.38);
+        aura.addColorStop(0, `rgba(236, 232, 225, ${(0.095 * darkVis).toFixed(3)})`);
+        aura.addColorStop(0.5, `rgba(195, 202, 215, ${(0.035 * darkVis).toFixed(3)})`);
+        aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+        this.auraGrad = aura;
+        this.auraKey = aKey;
+      }
+      ctx.fillStyle = this.auraGrad;
       ctx.beginPath();
-      ctx.arc(cx, cy, scale * 1.38, 0, Math.PI * 2);
+      ctx.arc(rCx, rCy, rScale * 1.38, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Inner sculptural core rings (subtle translucent volume inside the outer shell)
     if (widthSquash > 0.08) {
       const innerScale = scale * 0.45;
       for (let r = 4; r < RINGS - 4; r += 3) {
@@ -1020,7 +1222,6 @@ export class TwoLightsRenderer {
       }
     }
 
-    // Faint translucent surface bands give subtle physical body to the 3D sculpture
     if (widthSquash > 0.12) {
       for (let r = 1; r < RINGS - 2; r += 2) {
         const o0 = r * (SEGS + 1);
@@ -1042,7 +1243,6 @@ export class TwoLightsRenderer {
       }
     }
 
-    // Two-pass depth rendering: back hemisphere first, then front hemisphere with directional rim-tinting
     for (let pass = 0; pass < 2; pass++) {
       const wantFront = pass === 1;
 
@@ -1080,9 +1280,7 @@ export class TwoLightsRenderer {
             cr = 236 - iceMix * 78 + warmMix * 16;
             cg = 232 - iceMix * 32 - warmMix * 42;
             cb = 225 + iceMix * 28 - warmMix * 96;
-            ca =
-              (wantFront ? (isMajor ? 0.88 : 0.44) : 0.14) *
-              (0.35 + 0.65 * depth);
+            ca = (wantFront ? (isMajor ? 0.88 : 0.44) : 0.14) * (0.35 + 0.65 * depth);
           }
 
           ctx.strokeStyle = `rgba(${cr | 0}, ${cg | 0}, ${cb | 0}, ${ca.toFixed(3)})`;
@@ -1131,25 +1329,24 @@ export class TwoLightsRenderer {
     height: number,
     collapse: number,
     time: number,
-    isPhone: boolean,
+    isPortraitPhone: boolean,
+    isCompact: boolean,
   ): void {
     ctx.save();
     const cx = width * 0.5;
     const alpha = smoothstep(0.08, 0.72, collapse);
     const breath = 0.82 + 0.18 * Math.sin(time * 0.95);
 
-    // Part cleanly above and below the centered closing statement so the text breathes without any mask box
-    const upperTop = height * 0.06;
-    const upperBot = height * (isPhone ? 0.29 : 0.31);
-    const lowerTop = height * (isPhone ? 0.71 : 0.69);
-    const lowerBot = height * (isPhone ? 0.91 : 0.99);
+    const upperTop = height * 0.04;
+    const upperBot = height * (isCompact ? 0.18 : isPortraitPhone ? 0.29 : 0.31);
+    const lowerTop = height * (isCompact ? 0.82 : isPortraitPhone ? 0.71 : 0.69);
+    const lowerBot = height * (isPortraitPhone ? 0.91 : 0.99);
 
     const drawSeamSegment = (y0: number, y1: number, fadeEndBottom: boolean) => {
       const h = y1 - y0;
       if (h <= 4) return;
       const midY = (y0 + y1) * 0.5;
 
-      // Soft feathered cool-left & warm-right breath (elliptical radial glow — zero hard box edges!)
       ctx.save();
       ctx.translate(cx - 10, midY);
       ctx.scale(26, h * 0.46);
@@ -1174,7 +1371,6 @@ export class TwoLightsRenderer {
       ctx.fill();
       ctx.restore();
 
-      // The razor-sharp 1px bone seam
       const seamGrad = ctx.createLinearGradient(0, y0, 0, y1);
       seamGrad.addColorStop(0, "rgba(236, 232, 225, 0)");
       seamGrad.addColorStop(0.28, `rgba(236, 232, 225, ${(0.68 * alpha).toFixed(3)})`);
@@ -1195,7 +1391,7 @@ export class TwoLightsRenderer {
     };
 
     drawSeamSegment(upperTop, upperBot, false);
-    drawSeamSegment(lowerTop, lowerBot, !isPhone);
+    drawSeamSegment(lowerTop, lowerBot, !isPortraitPhone);
 
     ctx.restore();
   }
