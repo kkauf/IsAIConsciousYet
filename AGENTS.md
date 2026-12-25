@@ -91,7 +91,7 @@ Live at https://isaiconsciousyet.com (Vercel project "iaicy"). Push to `main` = 
 | Machine-readable | `sitemap.ts`, `robots.ts`, `llms.txt/route.ts`, JSON-LD on each case page, social cards in `opengraph-image.tsx` (fonts in `src/assets/`); data at `/cases.json`, `/cases/<slug>.json` (rewrite in `next.config.ts` to `cases-json/[slug]/route.ts`) and the Atom feed `/feed.xml`; IndexNow ping `pipeline/indexnow.mjs` (key file in `public/`) |
 | Email | `root@isaiconsciousyet.com`, an alias on Konstantin's Workspace user kgm@kaufmann.earth (isaiconsciousyet.com is a secondary domain there since 2026-09-28). DNS on Cloudflare: MX `smtp.google.com`, SPF, DMARC `p=none`; no DKIM yet. Edit DNS with the `cf` CLI (`cf dns records … -z isaiconsciousyet.com`) |
 | Vote | `src/lib/votes.ts` → `/api/votes/*` proxy → Cloudflare Worker `votes.kgm-839.workers.dev` (`docs/votes-worker.md`) |
-| Showcase films | `src/showcase/`: one model's answer at a time to a fixed prompt, labelled on the page. `/films` shows the newest, `/films/<slug>` each one (share card: `tools/film-cards.mjs`). `src/showcase/README.md` holds the prompt and how a new model adds its own version |
+| Showcase films | `src/showcase/`: one model's answer at a time to a fixed prompt, labelled on the page. `/films` shows the newest, `/films/<slug>` each one (share card: `tools/film-cards.mjs`). `src/showcase/BRIEF.md` is what a model gets, `src/showcase/README.md` how its version is wired in |
 | Design | Tokens and the seam in `src/app/globals.css`; the eye (logo in the header, eyes in the seams) in `src/components/eye/`; Newsreader + Public Sans via `next/font` in `src/app/layout.tsx`. The prism (`src/lib/prism.ts`, `--spectrum` in `globals.css`, decided by Konstantin 2026-09-26): colour that grows with the reader's own time on the site, kept in localStorage and never sent; at 0 the site is monochrome; it tints the seams, the eye's iris, the site's headings and the ground, never a quote and never a showcase hero |
 
 Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4. No database; the site needs no environment variables. Pipeline keys live in `~/.claude/secrets/` for hand runs (see `pipeline/run.sh`) and as Actions secrets for the scheduled run.
@@ -125,3 +125,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

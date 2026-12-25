@@ -17,11 +17,13 @@ export default function Showcase({ events, since, now, slug }: { events: RecordE
 
   return (
     <div className="relative bg-black">
-      {/* Dark backing, so the switcher reads on any hero, light or dark */}
-      <nav aria-label="Showcase versions" className="absolute inset-x-0 top-4 z-10 mx-auto w-full max-w-6xl px-6 text-sm text-ash">
-        <div className="inline-flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-2xl bg-black/85 px-4 py-1.5 backdrop-blur">
-          <a href="#showcase" className="hover:text-bone">Showcase</a>
-          <ul className="flex flex-wrap gap-x-3 gap-y-1">
+      {/* One small line, so the stage belongs to the film. Dark backing, so it reads on any film, light or dark. */}
+      <nav aria-label="Showcase versions" className="absolute left-0 top-4 z-10 max-w-full px-6 text-sm text-ash lg:left-[max(0px,calc(50%-36rem))]">
+        <details key={entry.slug} className="w-fit rounded-2xl bg-black/85 px-4 py-1.5 backdrop-blur">
+          <summary className="cursor-pointer hover:text-bone">
+            <span className="text-bone">{entry.model}</span>, one of {SHOWCASE.length} films
+          </summary>
+          <ul className="space-y-1 pb-1 pt-2">
             {SHOWCASE.map((e) => (
               <li key={e.slug}>
                 <Link
@@ -34,7 +36,7 @@ export default function Showcase({ events, since, now, slug }: { events: RecordE
               </li>
             ))}
           </ul>
-        </div>
+        </details>
       </nav>
       <Hero key={entry.slug} events={events} since={since} now={now} model={entry.model} date={entry.made} />
       <aside id="showcase" aria-labelledby="showcase-title" className="mx-auto mt-10 w-full max-w-6xl scroll-mt-24 px-6">
@@ -43,8 +45,8 @@ export default function Showcase({ events, since, now, slug }: { events: RecordE
           <div className="max-w-2xl space-y-4 text-ash">
             <p>
               The opening of this page is a showcase. Each version is one AI model’s answer to the same prompt, written and animated in code by
-              the model and kept as it made it. The one above is “{entry.title}” by {entry.model} ({entry.maker}), made on {long(entry.made)}. When a new
-              model arrives, it gets the same prompt and makes its own.
+              the model and kept as it made it. The one above is “{entry.title}” by {entry.model} ({entry.maker}), made on {long(entry.made)}. What it says
+              is the model’s own. This site takes no position. When a new model arrives, it gets the same prompt and makes its own.
             </p>
             {SHOWCASE.length > 1 && (
               <div>

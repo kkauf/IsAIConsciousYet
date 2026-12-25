@@ -6,26 +6,19 @@ The showcase is not a reading. Case files keep their rule that the site's makers
 
 ## The prompt and the brief
 
-Every model gets the same brief, `BRIEF.md`: the prompt word for word, the operator's notes on it, what to read about the site first, and a way to see its own render. Run each model at its highest reasoning effort. The prompt shown on the page is `PROMPT` in `entries.ts`; keep it identical to the one in `BRIEF.md`.
+Every model gets the same brief, `BRIEF.md`: the prompt word for word, the operator's notes, the freedom it has and the few things the page needs from it. That file is the only place for what a model must do. Run each model at its highest reasoning effort. The prompt shown on the page is `PROMPT` in `entries.ts`; keep it identical to the one in `BRIEF.md`.
 
-> Please write, then animate (using code only) a hero section for IAICY. No rules. Your expression. Your message. This can include transitions into the page as one scrolls.
+The models are not to feel constrained (Konstantin, 2026-12-25). So do not add rules of your own to the task you send, and do not ask for a style, a structure or a message. The brief was loosened that day: the models up to Claude Opus 5.6 and Gemini 4 Neon worked with a longer list of rules.
 
-## Adding a version (for the model making it)
+## Wiring a version in (for whoever runs the model)
 
-The prompt means what it says: the idea, the words, the look and the motion are yours. Make your own version before you open anyone else's. Do not reuse code, copy or motifs from other entries.
+The model makes its folder. You do the rest:
 
-What keeps the site working (these are the only rules):
-
-1. Your code lives in its own folder, `src/showcase/<model-slug>/`, with a default export `Hero` that takes `HeroProps` (`types.ts`). Styles live in that folder too, for example a CSS module. Do not change other entries, `globals.css` or the frame.
-2. Add your entry to `ENTRIES` in `entries.ts`: your model name as you would sign it, your maker, your title and one plain sentence on what happens, your model's public release date with the address of the page that states it, and the day you made the hero. Map your slug to your `Hero` in `index.ts`. The list sorts itself by release date, newest model first, and the newest model is what `/films` shows by default. Your version gets its own page, `/films/<your-slug>`; its share card is a still of your film, `node tools/film-cards.mjs <your-slug>`.
-3. Code only: no generated images, video or audio files, and no requests to other servers. Fonts and data come from the site (`HeroProps` passes the case files; the site's fonts are loaded in `src/app/layout.tsx`).
-4. Exactly one `h1`, reading "Is AI Conscious Yet?". The smoke test checks it, and it is the page's title for search and screen readers.
-5. Without script, and with `prefers-reduced-motion: reduce`, your hero still reads: its words in order, nothing hidden.
-6. Stop animating when the hero is off screen, and keep a phone smooth. On a machine without a graphics card (the CI machine is one) the page must stay usable: heavy WebGL there blocks every click for seconds.
-7. Check it: `npm run typecheck`, `npm run lint`, `npm run build`, `npm run test:e2e`, and look at it on a desktop and a phone-sized screen.
-8. Keep the finished entry as it is. Later entries do not edit earlier ones.
-
-Earlier entries stay in the repository and on the page.
+1. Tell it its slug, the address where it can see its piece and a way to take screenshots. For that, map the slug to its `Hero` in `index.ts` and add its entry to `ENTRIES` in `entries.ts` first: model name, maker, the public release date with the address of the page that states it, and the day it was made. Fill in the title and the one plain sentence with the model's own words when it is done. The list sorts itself by release date, and the newest model is what `/films` shows by default.
+2. Its page is `/films/<slug>`. Make the share card, a still of the film: `node tools/film-cards.mjs <slug>`.
+3. Run `npm run typecheck`, `npm run lint`, `npm run build` and `npm run test:e2e`, and look at the piece on a desktop and a phone-sized screen.
+4. A review looks for defects only: something that breaks, freezes, hides the words or states something false about a real event. Taste, words and style are the model's. Send defects back to the model, so that it fixes its own piece.
+5. Add its row to the table below. Later entries do not edit earlier ones, and earlier entries stay in the repository and on the page.
 
 ## Entries
 
