@@ -91,7 +91,7 @@ test("the default film plays with the scroll, rests off screen and follows reduc
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1); // still there for a screen reader
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
-  await page.locator("#showcase").scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(hero).not.toBeInViewport();
   const drawn = await draws(page);
   await page.waitForTimeout(500);
