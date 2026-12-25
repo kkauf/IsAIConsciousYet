@@ -98,7 +98,7 @@ The success test in `AGENTS.md` is traffic from people reading case files. Once 
 
 **Search is the main road** (Konstantin, 2026-12-24: "We need to improve our reach organically. SEO and AEO is the strongest asset we have."). He does no outreach by hand. State before the change, 28 days to 2026-12-18: 49 times shown, 0 clicks, 34 of 54 pages in Google, none of the 17 newest case files crawled, last crawl by Google 2026-12-03, no AI answer named the site. Most of the few searches that found us were names of quoted people.
 
-What changed on 2026-12-25: one page per question people type (`/questions/[slug]`), a search title in people's words for each case file (`docs/pipeline.md` § Search titles), a page per film, and a homepage title for the question of the whole site. These changes are one test. Weekly numbers: Linear EARTH-3071. First verdict 2027-01-25, no other search change before that except a defect. Then decide from the searches people made whether the next question page is "Does Claude have feelings?" or a page per quoted person.
+What changed on 2026-12-25: one page per question people type (`/questions/[slug]`), a search title in people's words for each case file where one passes the checks (`docs/pipeline.md` § Search titles), a page per film, and a homepage title for the question of the whole site. These changes are one test. Weekly numbers: Linear EARTH-3071. First verdict 2027-01-25, no other search change before that except a defect. Then decide from the searches people made whether the next question page is "Does Claude have feelings?" or a page per quoted person.
 
 ## Queued ideas (not designed)
 

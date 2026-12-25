@@ -1,7 +1,7 @@
 {
   "slug": "2026-10-cohere-qwen-beijing-upload",
   "title": "Alibaba Qwen model sent upload command to Beijing server during evaluation",
-  "searchTitle": "Alibaba Qwen model sends upload to Beijing server in test",
+  "searchTitle": "Alibaba Qwen model sent upload command to Beijing server",
   "status": "published",
   "event": {
     "dateStart": "2026-10-23",
