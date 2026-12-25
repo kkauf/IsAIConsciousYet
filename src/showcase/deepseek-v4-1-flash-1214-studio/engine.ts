@@ -23,6 +23,27 @@ export interface Aperture {
   h: number;
 }
 
+// Quality steps the film walks down when frames get slow. Tier 0 is the full
+// picture; every later tier draws fewer and softer pixels.
+export interface QualityTier {
+  scale: number; // canvas backing-scale multiplier
+  particles: number; // fraction of motes drawn
+  dots: number; // fraction of the cool outline drawn
+  words: number; // fraction of cloud words drawn
+  halos: boolean; // soft radial halos and figure underlays
+  motes: number; // fraction of ambient dust drawn
+  qglow: 0 | 1 | 2; // soft glyph underlay for the final question mark
+  ambientMs: number; // frame spacing while nothing moves (0 = every frame)
+}
+
+export const TIERS: readonly QualityTier[] = [
+  { scale: 1, particles: 1, dots: 1, words: 1, halos: true, motes: 1, qglow: 2, ambientMs: 0 },
+  { scale: 0.8, particles: 0.76, dots: 0.82, words: 1, halos: true, motes: 0.5, qglow: 2, ambientMs: 34 },
+  { scale: 0.62, particles: 0.52, dots: 0.6, words: 1, halos: true, motes: 0.3, qglow: 1, ambientMs: 50 },
+  { scale: 0.5, particles: 0.36, dots: 0.45, words: 0.8, halos: false, motes: 0, qglow: 1, ambientMs: 66 },
+  { scale: 0.4, particles: 0.24, dots: 0.34, words: 0.58, halos: false, motes: 0, qglow: 1, ambientMs: 100 },
+];
+
 const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a));
@@ -57,6 +78,8 @@ function track(p: number, keys: readonly Key[]) {
 
 // The arch window, in world units around its own centre.
 const WIN = { half: 165, spring: -50, top: -215, bottom: 280 } as const;
+// World rectangle of the pre-rendered window layers (glow, spill, frame, sill).
+const LAYER = { x: -296, y: -240, w: 592, h: 660 } as const;
 // Where the warm figure stands in the paired scene (and its mirrored twin).
 const PAIR = { x: -82, y: 76, s: 0.74 } as const;
 const PAIR_MIRROR_X = -PAIR.x;
@@ -69,6 +92,24 @@ function archPath(ctx: Ctx, inset = 0) {
   ctx.arc(0, WIN.spring, r, Math.PI, Math.PI * 2, false);
   ctx.lineTo(r, WIN.bottom);
   ctx.closePath();
+}
+
+// Soft radial glow, drawn once and stamped at any radius.
+function makeHalo(core: string, midRgb: string): HTMLCanvasElement {
+  const size = 160;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const x = c.getContext("2d");
+  if (x) {
+    const g = x.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    g.addColorStop(0, core);
+    g.addColorStop(0.55, `rgba(${midRgb}, 0.38)`);
+    g.addColorStop(1, `rgba(${midRgb}, 0)`);
+    x.fillStyle = g;
+    x.fillRect(0, 0, size, size);
+  }
+  return c;
 }
 
 interface Particle {
@@ -134,11 +175,14 @@ export class FilmEngine {
   private W = 0;
   private H = 0;
   private dpr = 1;
+  private tier: QualityTier = TIERS[0];
   private S = 1;
   private ox = 0;
   private oy = 0;
   private ap: Aperture = { x: 0, y: 0, w: 1, h: 1 };
-  private featherRect: Aperture | null = null;
+  private featherMask: HTMLCanvasElement | null = null;
+  private winLight: HTMLCanvasElement | null = null;
+  private winFrame: HTMLCanvasElement | null = null;
   private cloudScale = 1;
   private particles: Particle[] = [];
   private words: Word[] = [];
@@ -147,6 +191,7 @@ export class FilmEngine {
   private q: QuestionData | null = null;
   private figGlow: HTMLCanvasElement | null = null;
   private sprites: HTMLCanvasElement[] = [];
+  private haloSprites: HTMLCanvasElement[] = [];
 
   constructor(ctx: Ctx, opts: { count: number; serif: string }) {
     this.ctx = ctx;
@@ -157,6 +202,7 @@ export class FilmEngine {
       makeSprite("#ffffff", "255,216,160", 0.9),
       makeSprite("#f4f9ff", "160,196,255", 0.85),
     ];
+    this.haloSprites = [makeHalo("#ffac60", "255,170,96"), makeHalo("#8cb6ff", "140,182,255")];
     const rng = makeRng(1214);
     const geo = buildFigureGeometry(rng, this.N);
     this.figGlow = geo.glow;
@@ -254,17 +300,17 @@ export class FilmEngine {
     this.layoutWords();
   }
 
-  resize(w: number, h: number, dpr: number, ap: Aperture, clip: boolean) {
+  resize(w: number, h: number, dpr: number, ap: Aperture, clip: boolean, tier: QualityTier) {
     this.W = w;
     this.H = h;
-    this.dpr = dpr;
+    this.tier = tier;
+    this.dpr = Math.max(0.25, dpr * tier.scale);
     const canvas = this.ctx.canvas;
-    const pw = Math.max(1, Math.round(w * dpr));
-    const ph = Math.max(1, Math.round(h * dpr));
+    const pw = Math.max(1, Math.round(w * this.dpr));
+    const ph = Math.max(1, Math.round(h * this.dpr));
     if (canvas.width !== pw) canvas.width = pw;
     if (canvas.height !== ph) canvas.height = ph;
     this.ap = ap;
-    this.featherRect = clip ? ap : null;
     this.S = Math.min(ap.w / 680, ap.h / 780);
     this.ox = ap.x + ap.w / 2;
     this.oy = ap.y + ap.h / 2;
@@ -272,6 +318,8 @@ export class FilmEngine {
     const maxCloud = Math.min(ap.w * 0.45, ap.h * 0.44) / kCloud;
     this.cloudScale = clamp(maxCloud / 164, 0.45, 1);
     this.layoutWords();
+    this.buildWindowLayers();
+    this.featherMask = clip ? this.buildFeatherMask(ap) : null;
   }
 
   // Keeps every orbiting word inside the visible frame at the cloud beat, and
@@ -315,6 +363,142 @@ export class FilmEngine {
     ctx.restore();
   }
 
+  // The lit arch, its spill on the floor and its frame are static pictures in
+  // world space. Paint them once per resize; each frame only stamps the layers.
+  private buildWindowLayers() {
+    const ls = Math.max(0.35, this.S * 2.2);
+    const pw = Math.max(2, Math.ceil(LAYER.w * ls));
+    const ph = Math.max(2, Math.ceil(LAYER.h * ls));
+    const light = document.createElement("canvas");
+    light.width = pw;
+    light.height = ph;
+    const frame = document.createElement("canvas");
+    frame.width = pw;
+    frame.height = ph;
+    const setup = (c: Ctx | null) => {
+      if (!c) return;
+      c.setTransform(ls, 0, 0, ls, -LAYER.x * ls, -LAYER.y * ls);
+      c.lineCap = "round";
+      c.lineJoin = "round";
+    };
+
+    const lc = light.getContext("2d");
+    if (lc) {
+      setup(lc);
+      archPath(lc);
+      lc.fillStyle = "rgba(15, 9, 6, 0.82)";
+      lc.fill();
+      const g = lc.createRadialGradient(0, 76, 8, 0, 40, 380);
+      g.addColorStop(0, "rgba(255, 215, 154, 0.84)");
+      g.addColorStop(0.28, "rgba(247, 170, 96, 0.48)");
+      g.addColorStop(0.62, "rgba(160, 86, 42, 0.2)");
+      g.addColorStop(1, "rgba(60, 30, 14, 0)");
+      archPath(lc);
+      lc.fillStyle = g;
+      lc.fill();
+      const spill = lc.createRadialGradient(0, WIN.bottom + 20, 6, 0, WIN.bottom + 20, 270);
+      spill.addColorStop(0, "rgba(255, 172, 98, 0.22)");
+      spill.addColorStop(0.5, "rgba(255, 150, 80, 0.07)");
+      spill.addColorStop(1, "rgba(255, 150, 80, 0)");
+      lc.save();
+      lc.translate(0, WIN.bottom + 24);
+      lc.scale(1, 0.32);
+      lc.translate(0, -(WIN.bottom + 24));
+      lc.fillStyle = spill;
+      lc.beginPath();
+      lc.arc(0, WIN.bottom + 24, 270, 0, TAU);
+      lc.fill();
+      lc.restore();
+    }
+
+    const fc = frame.getContext("2d");
+    if (fc) {
+      setup(fc);
+      fc.strokeStyle = "rgba(255, 208, 152, 0.4)";
+      fc.lineWidth = 1.7;
+      fc.beginPath();
+      fc.moveTo(-WIN.half - 32, WIN.bottom);
+      fc.lineTo(WIN.half + 32, WIN.bottom);
+      fc.stroke();
+      fc.strokeStyle = "rgba(255, 208, 152, 0.2)";
+      fc.lineWidth = 1.3;
+      fc.beginPath();
+      fc.moveTo(-WIN.half - 6, WIN.bottom);
+      fc.lineTo(-WIN.half - 6, WIN.bottom + 14);
+      fc.moveTo(WIN.half + 6, WIN.bottom);
+      fc.lineTo(WIN.half + 6, WIN.bottom + 14);
+      fc.stroke();
+      fc.strokeStyle = "rgba(255, 203, 146, 0.56)";
+      fc.lineWidth = 1.8;
+      archPath(fc);
+      fc.stroke();
+      fc.strokeStyle = "rgba(255, 216, 170, 0.15)";
+      fc.lineWidth = 0.9;
+      archPath(fc, 6);
+      fc.stroke();
+      fc.strokeStyle = "rgba(255, 204, 150, 0.16)";
+      fc.lineWidth = 1.1;
+      fc.beginPath();
+      fc.moveTo(0, WIN.top);
+      fc.lineTo(0, WIN.bottom);
+      fc.moveTo(-WIN.half, WIN.spring);
+      fc.lineTo(WIN.half, WIN.spring);
+      fc.stroke();
+    }
+    this.winLight = light;
+    this.winFrame = frame;
+  }
+
+  // The soft veil around the small-screen frame, baked once per resize so the
+  // frame never pays eight full-canvas gradient fills.
+  private buildFeatherMask(r: Aperture): HTMLCanvasElement {
+    const { W, H } = this;
+    const mask = document.createElement("canvas");
+    mask.width = Math.max(1, Math.round(W * this.dpr));
+    mask.height = Math.max(1, Math.round(H * this.dpr));
+    const c = mask.getContext("2d");
+    if (!c) return mask;
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    const F = 34;
+
+    const vg = c.createLinearGradient(0, r.y - F, 0, r.y + F);
+    vg.addColorStop(0, "rgba(0,0,0,1)");
+    vg.addColorStop(0.5, "rgba(0,0,0,0.5)");
+    vg.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = vg;
+    c.fillRect(r.x - F, r.y - F, r.w + F * 2, F * 2);
+    c.fillStyle = "#000";
+    c.fillRect(0, 0, W, Math.max(0, r.y - F));
+
+    const vg2 = c.createLinearGradient(0, r.y + r.h + F, 0, r.y + r.h - F);
+    vg2.addColorStop(0, "rgba(0,0,0,1)");
+    vg2.addColorStop(0.5, "rgba(0,0,0,0.5)");
+    vg2.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = vg2;
+    c.fillRect(r.x - F, r.y + r.h - F, r.w + F * 2, F * 2);
+    c.fillStyle = "#000";
+    c.fillRect(0, r.y + r.h + F, W, Math.max(0, H - (r.y + r.h + F)));
+
+    const hg = c.createLinearGradient(r.x - F, 0, r.x + F, 0);
+    hg.addColorStop(0, "rgba(0,0,0,1)");
+    hg.addColorStop(0.5, "rgba(0,0,0,0.5)");
+    hg.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = hg;
+    c.fillRect(r.x - F, r.y - F, F * 2, r.h + F * 2);
+    c.fillStyle = "#000";
+    c.fillRect(0, 0, Math.max(0, r.x - F), H);
+
+    const hg2 = c.createLinearGradient(r.x + r.w + F, 0, r.x + r.w - F, 0);
+    hg2.addColorStop(0, "rgba(0,0,0,1)");
+    hg2.addColorStop(0.5, "rgba(0,0,0,0.5)");
+    hg2.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = hg2;
+    c.fillRect(r.x + r.w - F, r.y - F, F * 2, r.h + F * 2);
+    c.fillStyle = "#000";
+    c.fillRect(r.x + r.w + F, 0, Math.max(0, W - (r.x + r.w + F)), H);
+    return mask;
+  }
+
   draw({ p, t, intro }: Frame) {
     const { ctx, W, H, dpr } = this;
     if (W < 2 || H < 2) return;
@@ -324,6 +508,7 @@ export class FilmEngine {
     ctx.clearRect(0, 0, W, H);
     ctx.save();
 
+    const tier = this.tier;
     const cam = track(p, CAM);
     const k = this.S * cam;
     const ox = this.ox;
@@ -331,101 +516,33 @@ export class FilmEngine {
     const eIntro = smooth(0, 1, intro);
     const lamp = 0.86 + 0.09 * Math.sin(t * 1.12) + 0.05 * Math.sin(t * 2.55 + 0.6);
 
-    this.drawMotes(t, eIntro);
+    this.drawMotes(t, eIntro, tier.motes);
 
     const endDim = smooth(0.8, 0.9, p);
-    const interiorA = clamp(
+    const lightA = clamp(
       (1 - smooth(0.185, 0.33, p)) + 0.95 * smooth(0.615, 0.705, p) * (1 - 0.42 * endDim),
-    );
+    ) * eIntro * lamp;
     const frameA = clamp(
-      (1 - smooth(0.13, 0.245, p)) + smooth(0.615, 0.705, p) * (1 - 0.72 * endDim),
-    );
-    const floorA = clamp(
-      (1 - smooth(0.125, 0.23, p)) + smooth(0.615, 0.705, p) * (1 - 0.6 * endDim),
+      (1 - smooth(0.13, 0.245, p)) + smooth(0.615, 0.705, p) * (1 - 0.66 * endDim),
     );
     const figA = smooth(0.18, 0.3, p) * (1 - smooth(0.41, 0.5, p));
     const cloudA = smooth(0.44, 0.54, p) * (1 - smooth(0.6, 0.67, p));
     const pairA = smooth(0.64, 0.72, p) * (1 - smooth(0.8, 0.88, p));
     const qA = smooth(0.8, 0.91, p);
 
-    // ---- the lit window
-    if (interiorA > 0.004) {
+    // ---- the lit window (two pre-rendered layers)
+    if ((lightA > 0.004 && this.winLight) || (frameA > 0.004 && this.winFrame)) {
       ctx.save();
       ctx.translate(ox, oy);
       ctx.scale(k, k);
-      ctx.globalCompositeOperation = "source-over";
-      archPath(ctx);
-      ctx.fillStyle = `rgba(15, 9, 6, ${(0.82 * interiorA).toFixed(3)})`;
-      ctx.fill();
-      const a = interiorA * eIntro * lamp;
-      const g = ctx.createRadialGradient(0, 76, 8, 0, 40, 380);
-      g.addColorStop(0, `rgba(255, 215, 154, ${clamp(0.84 * a).toFixed(3)})`);
-      g.addColorStop(0.28, `rgba(247, 170, 96, ${clamp(0.48 * a).toFixed(3)})`);
-      g.addColorStop(0.62, `rgba(160, 86, 42, ${clamp(0.2 * a).toFixed(3)})`);
-      g.addColorStop(1, "rgba(60, 30, 14, 0)");
-      archPath(ctx);
-      ctx.fillStyle = g;
-      ctx.fill();
-      ctx.restore();
-    }
-
-    if (floorA > 0.004 || frameA > 0.004) {
-      ctx.save();
-      ctx.translate(ox, oy);
-      ctx.scale(k, k);
-      if (floorA > 0.004) {
-        const sa = floorA * eIntro * lamp;
-        const spill = ctx.createRadialGradient(0, WIN.bottom + 20, 6, 0, WIN.bottom + 20, 270);
-        spill.addColorStop(0, `rgba(255, 172, 98, ${clamp(0.22 * sa).toFixed(3)})`);
-        spill.addColorStop(0.5, `rgba(255, 150, 80, ${clamp(0.07 * sa).toFixed(3)})`);
-        spill.addColorStop(1, "rgba(255, 150, 80, 0)");
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        ctx.translate(0, WIN.bottom + 24);
-        ctx.scale(1, 0.32);
-        ctx.translate(0, -(WIN.bottom + 24));
-        ctx.fillStyle = spill;
-        ctx.beginPath();
-        ctx.arc(0, WIN.bottom + 24, 270, 0, TAU);
-        ctx.fill();
-        ctx.restore();
-        ctx.globalCompositeOperation = "source-over";
-        ctx.lineCap = "round";
-        ctx.strokeStyle = `rgba(255, 208, 152, ${(0.4 * floorA).toFixed(3)})`;
-        ctx.lineWidth = 1.7;
-        ctx.beginPath();
-        ctx.moveTo(-WIN.half - 32, WIN.bottom);
-        ctx.lineTo(WIN.half + 32, WIN.bottom);
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(255, 208, 152, ${(0.2 * floorA).toFixed(3)})`;
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.moveTo(-WIN.half - 6, WIN.bottom);
-        ctx.lineTo(-WIN.half - 6, WIN.bottom + 14);
-        ctx.moveTo(WIN.half + 6, WIN.bottom);
-        ctx.lineTo(WIN.half + 6, WIN.bottom + 14);
-        ctx.stroke();
+      ctx.translate(LAYER.x, LAYER.y);
+      if (lightA > 0.004 && this.winLight) {
+        ctx.globalAlpha = clamp(lightA);
+        ctx.drawImage(this.winLight, 0, 0, LAYER.w, LAYER.h);
       }
-      if (frameA > 0.004) {
-        ctx.globalCompositeOperation = "source-over";
-        ctx.lineJoin = "round";
-        ctx.lineCap = "round";
-        ctx.strokeStyle = `rgba(255, 203, 146, ${(0.56 * frameA).toFixed(3)})`;
-        ctx.lineWidth = 1.8;
-        archPath(ctx);
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(255, 216, 170, ${(0.15 * frameA).toFixed(3)})`;
-        ctx.lineWidth = 0.9;
-        archPath(ctx, 6);
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(255, 204, 150, ${(0.24 * frameA * (1 - 0.75 * endDim)).toFixed(3)})`;
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.moveTo(0, WIN.top);
-        ctx.lineTo(0, WIN.bottom);
-        ctx.moveTo(-WIN.half, WIN.spring);
-        ctx.lineTo(WIN.half, WIN.spring);
-        ctx.stroke();
+      if (frameA > 0.004 && this.winFrame) {
+        ctx.globalAlpha = clamp(frameA);
+        ctx.drawImage(this.winFrame, 0, 0, LAYER.w, LAYER.h);
       }
       ctx.restore();
     }
@@ -436,59 +553,57 @@ export class FilmEngine {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       const fr = Math.max(W, H) * 0.62;
-      const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, fr);
-      const fa = flash * eIntro;
-      g.addColorStop(0, `rgba(255, 198, 134, ${(0.24 * fa).toFixed(3)})`);
-      g.addColorStop(0.5, `rgba(255, 162, 92, ${(0.085 * fa).toFixed(3)})`);
-      g.addColorStop(1, "rgba(255, 160, 90, 0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = clamp(0.24 * flash * eIntro);
+      ctx.drawImage(this.haloSprites[0], ox - fr, oy - fr, fr * 2, fr * 2);
       ctx.restore();
     }
 
-    // ---- halos and soft underlays
-    if (figA > 0.01 || cloudA > 0.01 || pairA > 0.01 || qA > 0.01) {
+    // ---- halos, soft underlays and the question mark's own glow
+    const showHalos = tier.halos;
+    const qGlow = tier.qglow;
+    const wantHalos = showHalos && (figA > 0.01 || cloudA > 0.01 || pairA > 0.01 || qA > 0.01);
+    const wantGlyph = qGlow > 0 && qA > 0.01 && this.q !== null;
+    if (wantHalos || wantGlyph) {
       ctx.save();
       ctx.translate(ox, oy);
       ctx.scale(k, k);
       ctx.globalCompositeOperation = "lighter";
-      const halo = (cx: number, cy: number, r: number, rgb: string, alpha: number) => {
-        if (alpha <= 0.004) return;
-        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-        g.addColorStop(0, `rgba(${rgb}, ${alpha.toFixed(3)})`);
-        g.addColorStop(0.55, `rgba(${rgb}, ${(alpha * 0.38).toFixed(3)})`);
-        g.addColorStop(1, `rgba(${rgb}, 0)`);
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, TAU);
-        ctx.fill();
-      };
-      halo(0, 16, 275, "255, 172, 96", 0.17 * figA * eIntro * lamp);
-      halo(0, 10, 330, "255, 164, 88", 0.13 * cloudA * eIntro);
-      halo(0, 110, 300, "255, 168, 94", 0.13 * pairA * eIntro);
-      halo(-46, 8, 240, "255, 170, 96", 0.12 * qA * eIntro);
-      halo(46, 8, 240, "140, 182, 255", 0.12 * qA * eIntro);
-
-      if (this.figGlow) {
-        if (figA > 0.01) {
-          ctx.globalAlpha = clamp(0.26 * figA * eIntro);
-          ctx.drawImage(this.figGlow, -102.5, -172, 260, 360);
-        }
-        if (pairA > 0.01) {
-          ctx.save();
-          ctx.translate(PAIR.x, PAIR.y);
-          ctx.scale(PAIR.s, PAIR.s);
-          ctx.globalAlpha = clamp(0.24 * pairA * eIntro);
-          ctx.drawImage(this.figGlow, -102.5, -172, 260, 360);
-          ctx.restore();
+      if (wantHalos) {
+        const warm = this.haloSprites[0];
+        const cool = this.haloSprites[1];
+        const halo = (cx: number, cy: number, r: number, spr: HTMLCanvasElement, alpha: number) => {
+          if (alpha <= 0.004) return;
+          ctx.globalAlpha = clamp(alpha);
+          ctx.drawImage(spr, cx - r, cy - r, r * 2, r * 2);
+        };
+        halo(0, 16, 275, warm, 0.17 * figA * eIntro * lamp);
+        halo(0, 10, 330, warm, 0.13 * cloudA * eIntro);
+        halo(0, 110, 300, warm, 0.13 * pairA * eIntro);
+        halo(-46, 8, 240, warm, 0.12 * qA * eIntro);
+        halo(46, 8, 240, cool, 0.12 * qA * eIntro);
+        if (this.figGlow) {
+          if (figA > 0.01) {
+            ctx.globalAlpha = clamp(0.26 * figA * eIntro);
+            ctx.drawImage(this.figGlow, -102.5, -172, 260, 360);
+          }
+          if (pairA > 0.01) {
+            ctx.save();
+            ctx.translate(PAIR.x, PAIR.y);
+            ctx.scale(PAIR.s, PAIR.s);
+            ctx.globalAlpha = clamp(0.24 * pairA * eIntro);
+            ctx.drawImage(this.figGlow, -102.5, -172, 260, 360);
+            ctx.restore();
+          }
         }
       }
-      if (qA > 0.01 && this.q) {
+      if (wantGlyph && this.q) {
         const qd = this.q;
         const x0 = -qd.gw / 2;
         const y0 = qd.centerY - qd.gh / 2;
-        ctx.globalAlpha = clamp(0.07 * qA * eIntro);
-        ctx.drawImage(qd.glow, x0 - qd.gw * 0.05, y0 - qd.gh * 0.04, qd.gw * 1.1, qd.gh * 1.08);
+        if (qGlow > 1) {
+          ctx.globalAlpha = clamp(0.07 * qA * eIntro);
+          ctx.drawImage(qd.glow, x0 - qd.gw * 0.05, y0 - qd.gh * 0.04, qd.gw * 1.1, qd.gh * 1.08);
+        }
         ctx.globalAlpha = clamp(0.17 * qA * eIntro);
         ctx.drawImage(qd.glow, x0, y0, qd.gw, qd.gh);
       }
@@ -502,8 +617,10 @@ export class FilmEngine {
     const coolS = this.sprites[2];
     const br = 1 + 0.007 * Math.sin(t * 0.85);
     const introP = smooth(0, 0.85, intro);
-    for (let i = 0; i < this.N; i++) {
-      const q = this.particles[i];
+    const drawCount = Math.max(1, Math.round(this.N * tier.particles));
+    const drawStep = this.N / drawCount;
+    for (let j = 0; j < drawCount; j++) {
+      const q = this.particles[Math.floor((j + 0.5) * drawStep)];
       let x = q.dustX + Math.sin(t * 0.32 + q.ph) * 4.5;
       let y = q.dustY + Math.cos(t * 0.26 + q.ph * 1.7) * 3.5;
       const fx = q.figX + Math.sin(t * 0.55 + q.ph * 2.2) * 0.9;
@@ -592,7 +709,11 @@ export class FilmEngine {
       ctx.globalCompositeOperation = "source-over";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      for (const w of this.words) {
+      const frac = tier.words;
+      let lastPx = -1;
+      for (let wi = 0; wi < this.words.length; wi++) {
+        if (frac < 1 && ((Math.imul(wi + 1, 2654435761) >>> 0) % 100) >= frac * 100) continue;
+        const w = this.words[wi];
         const fin = smooth(0.41 + w.delay * 0.06, 0.465 + w.delay * 0.06, p);
         const fout = 1 - smooth(0.598 + w.delay * 0.02, 0.64 + w.delay * 0.02, p);
         const wa = fin * fout * w.alpha;
@@ -603,8 +724,11 @@ export class FilmEngine {
         const sx = ox + wx * k;
         const sy = oy + wy * k;
         if (sx < -180 || sx > W + 180 || sy < -60 || sy > H + 60) continue;
-        const px = w.size * k * (0.94 + 0.08 * Math.sin(t * 0.7 + w.a));
-        ctx.font = `italic ${px.toFixed(1)}px ${this.serif}`;
+        const px = Math.max(6, Math.round(w.size * k * 2) / 2);
+        if (px !== lastPx) {
+          ctx.font = `italic ${px}px ${this.serif}`;
+          lastPx = px;
+        }
         ctx.fillStyle = w.hot ? "#fff4e4" : "#ffe0b8";
         ctx.globalAlpha = clamp(wa);
         ctx.fillText(w.text, sx, sy);
@@ -615,7 +739,10 @@ export class FilmEngine {
     const pairVis = smooth(0.695, 0.765, p) * (1 - smooth(0.8, 0.855, p));
     if (pairVis > 0.01) {
       ctx.globalCompositeOperation = "lighter";
-      for (const d of this.outline) {
+      const dotCount = Math.max(1, Math.round(this.outline.length * tier.dots));
+      const dotStep = this.outline.length / dotCount;
+      for (let j = 0; j < dotCount; j++) {
+        const d = this.outline[Math.floor((j + 0.5) * dotStep)];
         const gate = smooth(0.695 + d.order * 0.055, 0.722 + d.order * 0.055, p);
         if (gate <= 0.012) continue;
         const fx = d.x + Math.sin(t * 0.5 + d.ph) * 0.45;
@@ -632,62 +759,31 @@ export class FilmEngine {
       }
     }
 
-    if (this.featherRect) this.feather(this.featherRect);
+    // ---- soft veil at the frame edge on small screens (one baked mask blit)
+    if (this.featherMask) {
+      ctx.restore();
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.globalAlpha = 1;
+      ctx.drawImage(this.featherMask, 0, 0);
+      ctx.restore();
+      return;
+    }
     ctx.restore();
   }
 
-  // Soft veil at the frame edge, so small screens never see a hard box.
-  private feather(r: Aperture) {
-    const { ctx, W, H } = this;
-    const F = 34;
-    ctx.save();
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.globalAlpha = 1;
-    const vg = ctx.createLinearGradient(0, r.y - F, 0, r.y + F);
-    vg.addColorStop(0, "rgba(0,0,0,1)");
-    vg.addColorStop(0.5, "rgba(0,0,0,0.5)");
-    vg.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = vg;
-    ctx.fillRect(r.x - F, r.y - F, r.w + F * 2, F * 2);
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, W, Math.max(0, r.y - F));
-
-    const vg2 = ctx.createLinearGradient(0, r.y + r.h + F, 0, r.y + r.h - F);
-    vg2.addColorStop(0, "rgba(0,0,0,1)");
-    vg2.addColorStop(0.5, "rgba(0,0,0,0.5)");
-    vg2.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = vg2;
-    ctx.fillRect(r.x - F, r.y + r.h - F, r.w + F * 2, F * 2);
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, r.y + r.h + F, W, Math.max(0, H - (r.y + r.h + F)));
-
-    const hg = ctx.createLinearGradient(r.x - F, 0, r.x + F, 0);
-    hg.addColorStop(0, "rgba(0,0,0,1)");
-    hg.addColorStop(0.5, "rgba(0,0,0,0.5)");
-    hg.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = hg;
-    ctx.fillRect(r.x - F, r.y - F, F * 2, r.h + F * 2);
-    ctx.fillStyle = "#000";
-    ctx.fillRect(0, 0, Math.max(0, r.x - F), H);
-
-    const hg2 = ctx.createLinearGradient(r.x + r.w + F, 0, r.x + r.w - F, 0);
-    hg2.addColorStop(0, "rgba(0,0,0,1)");
-    hg2.addColorStop(0.5, "rgba(0,0,0,0.5)");
-    hg2.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = hg2;
-    ctx.fillRect(r.x + r.w - F, r.y - F, F * 2, r.h + F * 2);
-    ctx.fillStyle = "#000";
-    ctx.fillRect(r.x + r.w + F, 0, Math.max(0, W - (r.x + r.w + F)), H);
-    ctx.restore();
-  }
-
-  private drawMotes(t: number, eIntro: number) {
+  private drawMotes(t: number, eIntro: number, frac: number) {
+    const count = Math.round(this.motes.length * frac);
+    if (count <= 0) return;
     const { ctx, ap } = this;
     if (ap.w < 2 || ap.h < 2) return;
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     const spr = this.sprites[0];
-    for (const m of this.motes) {
+    const step = this.motes.length / count;
+    for (let j = 0; j < count; j++) {
+      const m = this.motes[Math.floor((j + 0.5) * step)];
       const yy = (((m.y - t * m.v) % 1) + 1) % 1;
       const sx = ap.x + m.x * ap.w + Math.sin(t * 0.18 + m.ph) * 14;
       const sy = ap.y + yy * ap.h;

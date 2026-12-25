@@ -64,7 +64,45 @@
   border-radius: 50%;
   background: var(--warm);
   box-shadow: 0 0 10px 2px rgba(255, 190, 110, 0.6);
-  animation: lampPulse 3.4s ease-in-out infinite;
+}
+
+/* Endless ambient loops run only inside the live film while it is on screen.
+   The still poster (no JS, reduced motion) and an off-screen film never run them. */
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-onscreen="true"] .sigDot {
+    animation: lampPulse 3.4s ease-in-out infinite;
+  }
+
+  .stage[data-onscreen="true"] .hintBead {
+    animation: bead 2.3s cubic-bezier(0.5, 0, 0.4, 1) infinite;
+  }
+
+  .stage[data-onscreen="true"][data-paused="true"] .sigDot,
+  .stage[data-onscreen="true"][data-paused="true"] .hintBead {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid > .title,
+  .foot > .sig,
+  .stage .sigDot,
+  .stage .hintBead {
+    animation: none;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .sigRule {
@@ -253,7 +291,6 @@
   border-radius: 2px;
   background: var(--warm);
   box-shadow: 0 0 8px 1px rgba(255, 190, 110, 0.7);
-  animation: bead 2.3s cubic-bezier(0.5, 0, 0.4, 1) infinite;
 }
 
 @keyframes bead {
