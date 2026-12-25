@@ -85,13 +85,13 @@ Live at https://isaiconsciousyet.com (Vercel project "iaicy"). Push to `main` = 
 
 | Part | Where |
 |---|---|
-| Pages | `src/app/`: `/` (the showcase hero, then the latest case file, the timeline, then the vote), `/cases`, `/cases/[slug]`, `/timeline` (press coverage and case files by month, `src/components/Timeline.tsx`), `/why` |
+| Pages | `src/app/`: `/` (the featured case file, the archive, the timeline, then the vote), `/films` and `/films/[slug]` (the showcase), `/cases`, `/cases/[slug]`, `/timeline` (press coverage and case files by month, `src/components/Timeline.tsx`), `/why` |
 | Case files | JSON in `content/cases/`, written by `pipeline/` (contract: `pipeline/contract.mjs`), read by `src/lib/cases/load.ts`. Press coverage: `content/coverage.json`, written by `pipeline/coverage.mjs`, read by `src/lib/coverage.ts` |
 | Pipeline | `pipeline/run-case.mjs` (one seed), `pipeline/auto.mjs` (twice-daily run: detect, research, updates; weekly re-check and press coverage), config `pipeline/config.json`, state `pipeline/state/`, Action `.github/workflows/pipeline.yml`, run summaries on the Actions run page; an issue labelled `pipeline-run`, assigned to Konstantin, only when a run needs a person |
 | Machine-readable | `sitemap.ts`, `robots.ts`, `llms.txt/route.ts`, JSON-LD on each case page, social cards in `opengraph-image.tsx` (fonts in `src/assets/`); data at `/cases.json`, `/cases/<slug>.json` (rewrite in `next.config.ts` to `cases-json/[slug]/route.ts`) and the Atom feed `/feed.xml`; IndexNow ping `pipeline/indexnow.mjs` (key file in `public/`) |
 | Email | `root@isaiconsciousyet.com`, an alias on Konstantin's Workspace user kgm@kaufmann.earth (isaiconsciousyet.com is a secondary domain there since 2026-09-28). DNS on Cloudflare: MX `smtp.google.com`, SPF, DMARC `p=none`; no DKIM yet. Edit DNS with the `cf` CLI (`cf dns records … -z isaiconsciousyet.com`) |
 | Vote | `src/lib/votes.ts` → `/api/votes/*` proxy → Cloudflare Worker `votes.kgm-839.workers.dev` (`docs/votes-worker.md`) |
-| Showcase hero | `src/showcase/`: the homepage opening, one model's answer at a time to a fixed prompt, labelled on the page. `src/showcase/README.md` holds the prompt and how a new model adds its own version |
+| Showcase films | `src/showcase/`: one model's answer at a time to a fixed prompt, labelled on the page. `/films` shows the newest, `/films/<slug>` each one (share card: `tools/film-cards.mjs`). `src/showcase/README.md` holds the prompt and how a new model adds its own version |
 | Design | Tokens and the seam in `src/app/globals.css`; the eye (logo in the header, eyes in the seams) in `src/components/eye/`; Newsreader + Public Sans via `next/font` in `src/app/layout.tsx`. The prism (`src/lib/prism.ts`, `--spectrum` in `globals.css`, decided by Konstantin 2026-09-26): colour that grows with the reader's own time on the site, kept in localStorage and never sent; at 0 the site is monochrome; it tints the seams, the eye's iris, the site's headings and the ground, never a quote and never a showcase hero |
 
 Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4. No database; the site needs no environment variables. Pipeline keys live in `~/.claude/secrets/` for hand runs (see `pipeline/run.sh`) and as Actions secrets for the scheduled run.
@@ -118,7 +118,7 @@ The smoke tests never click the vote: that would write to the production counter
 
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 

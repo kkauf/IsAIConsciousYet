@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Showcase from "@/showcase/Showcase";
-import { SHOWCASE } from "@/showcase";
+import { SHOWCASE } from "@/showcase/entries";
 import type { RecordEvent } from "@/showcase/types";
 
 export default function ShowcaseOnDemand({
@@ -14,16 +14,16 @@ export default function ShowcaseOnDemand({
   since: string;
   now: string;
 }) {
-  const [show, setShow] = useState(false);
+  const [slug, setSlug] = useState<string>();
 
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get("v");
     if (wanted && SHOWCASE.some((e) => e.slug === wanted)) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setShow(true);
+      setSlug(wanted);
     }
   }, []);
 
-  if (!show) return null;
-  return <Showcase events={events} since={since} now={now} />;
+  if (!slug) return null;
+  return <Showcase slug={slug} events={events} since={since} now={now} />;
 }
