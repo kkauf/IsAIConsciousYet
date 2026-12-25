@@ -179,6 +179,10 @@ A second cap sits outside this repo: the Google project "Kaufmann Health EU" (`k
 
 A failed build publishes nothing; the failure step commits only `pipeline/state` and `pipeline/seeds`, so spend and dedupe survive, and opens an issue linking the run.
 
+## Search titles (2026-12-24)
+
+A case file keeps its neutral headline (`title`, the `h1`). Its `<title>` is `searchTitle`: at most 60 characters, in the words people type. "OpenAI agents set their own creative goals beside assigned work" was found by nobody who searched for the agents' wedding or "daughter". `pipeline/search-title.mjs` asks the drafting model once per case file. Code then checks length, that every name and number stands in the case file, and that nothing is said about a mind. After two failed tries the headline stays. The scheduled run fills every published file that has none. A rerun keeps the title it finds.
+
 ## Merged case files (2026-11-08)
 
 One event has one case file. A new report on a published event is an update of that case file, through the update step above. Until 2026-11-08 the triage let 41 extra case files through for 7 events (19 for OpenAI–Hugging Face). Cause and replay: `docs/plan.md` § Still open.

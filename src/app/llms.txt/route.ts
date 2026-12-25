@@ -1,4 +1,5 @@
 import { allCases, dateRange, SITE_URL } from "@/lib/cases/load";
+import { answerTo, QUESTION_PAGES } from "@/lib/questions";
 import { SHOWCASE } from "@/showcase/entries";
 
 export const dynamic = "force-static";
@@ -10,6 +11,10 @@ export function GET() {
     "# Is AI Conscious Yet?",
     "",
     "> Case files on events where an AI system did something that does not fit the picture of a machine doing what it is told. Each case file gives the event from first-hand sources, competing readings by named people quoted word for word with links, and the evidence that would settle the question. The site takes no position on whether AI is conscious. The record holds only such events: what AI systems do as expected never appears, whether or not anything lies behind it.",
+    "",
+    "## Questions",
+    "",
+    ...QUESTION_PAGES.map((q) => `- [${q.question}](${SITE_URL}/questions/${q.slug}): ${q.answer} ${answerTo(q).said.length} statements by named people, word for word.`),
     "",
     "## Case files",
     "",

@@ -118,3 +118,24 @@ test("timeline draws every article and case file, and the filter hides the other
   await expect(page.locator('.tl-chart [data-href^="/timeline#a-"]').first()).toBeAttached();
   expect((await request.get("/timeline/opengraph-image")).headers()["content-type"]).toContain("image/png");
 });
+
+test("each question page answers first, quotes the case files word for word and is linked from them", async ({ page, request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const data = await (await request.get("/cases.json")).json();
+  const quotes = (data.cases ?? data).flatMap((c: { readings: { quote: string }[] }) => c.readings.map((r) => r.quote));
+  for (const [slug, question] of [["is-claude-conscious", "Is Claude conscious?"], ["is-chatgpt-conscious", "Is ChatGPT conscious?"]]) {
+    expect(sitemap).toContain(`/questions/${slug}</loc>`);
+    await page.goto("/");
+    await page.getByRole("link", { name: question, exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(question);
+    await expect(page.locator("article header")).toContainText("and nobody has ruled it out.");
+    // The quotes in the short answer vanish when one no longer stands in its case file.
+    await expect(page.locator("article header a").first()).toBeVisible();
+    const shown = (await page.locator("blockquote").allTextContents()).map((t) => (quotes.includes(t) ? t : t.replace(/^“|”$/g, "")));
+    expect(shown.length).toBeGreaterThanOrEqual(5);
+    for (const q of shown) expect(quotes).toContain(q);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+  await page.goto("/cases/2026-12-openai-eim1-agents");
+  await expect(page.getByRole("link", { name: /Is ChatGPT conscious\?/ })).toHaveAttribute("href", "/questions/is-chatgpt-conscious");
+});

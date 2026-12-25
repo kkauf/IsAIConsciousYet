@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { allCases, caseLastModified, getCase, dateRange, shortDate, isIsoDate, SITE_URL, type Reading, type Source } from "@/lib/cases/load";
+import { questionFor } from "@/lib/questions";
 import SeamEye from "@/components/eye/SeamEye";
 import WorkspaceSwapFigure from "@/components/WorkspaceSwapFigure";
 import { QUESTIONS } from "../../../../pipeline/contract.mjs";
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const description = `${c.event.unaskedBehaviour} ${c.readings.length} named readings, quoted word for word, and what would settle it.`;
   const url = `${SITE_URL}/cases/${c.slug}`;
   return {
-    title: `${c.title} | Is AI Conscious Yet?`,
+    title: c.searchTitle ?? `${c.title} | Is AI Conscious Yet?`,
     description,
     alternates: { canonical: url, types: { "application/json": `${url}.json`, "application/atom+xml": "/feed.xml" } },
     openGraph: { type: "article", url, title: c.title, description, publishedTime: c.provenance.checkedAt },
@@ -102,6 +103,7 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
   const nature = c.readings.filter((r) => r.aboutNature);
   const others = c.readings.filter((r) => !r.aboutNature);
   const question = rows[c.bearsOn[0]];
+  const asked = questionFor(c);
   const faceOff = nature.length === 2;
   const report = `${REPO}/issues/new?${new URLSearchParams({
     title: `Correction: ${c.title}`,
@@ -273,6 +275,13 @@ export default async function CasePage({ params }: { params: Promise<{ slug: str
               <h2 className="text-ash">About consciousness</h2>
               <p className="mt-2">{c.consciousnessNote}</p>
             </div>
+          )}
+          {asked && (
+            <p>
+              <Link href={`/questions/${asked.slug}`} className="underline decoration-rule underline-offset-4 hover:text-bone">
+                {asked.question} What named people say
+              </Link>
+            </p>
           )}
         </div>
       </section>

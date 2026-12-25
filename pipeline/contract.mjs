@@ -43,6 +43,7 @@ export const CASE_FILE_SCHEMA = {
   required: ['slug', 'title', 'status', 'tier', 'event', 'bearsOn', 'agencyNote', 'consciousnessNote', 'readings', 'whatWouldSettleIt', 'updates', 'provenance'],
   properties: {
     slug: str(), title: str(),
+    searchTitle: str(), // <title> in the words people search for, written by pipeline/search-title.mjs
     status: str({ enum: ['published', 'parked', 'withdrawn'] }),
     // 'mention' = honorable mention: does not fit the machine story but misses (a) or (c); missingCriterion says which.
     tier: str({ enum: ['case-file', 'mention'] }), missingCriterion: str(),
