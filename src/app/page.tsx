@@ -8,10 +8,10 @@ import { allCases, DATA_LINKS, SITE_URL } from "@/lib/cases/load";
 import { loadCoverage, months, takeaway } from "@/lib/coverage";
 import { answerTo, QUESTION_PAGES } from "@/lib/questions";
 
+// The search title names the question of the whole site; "Is Claude conscious?" has its own page (/questions/is-claude-conscious).
 export const metadata: Metadata = {
-  title: "Is AI Conscious Yet? — Does Claude have an inner life?",
-  description:
-    "What Anthropic found inside Claude, how named researchers read it differently, and what further evidence could clarify how it works. Explore all published records.",
+  title: "Is AI conscious yet? What experts say, word for word",
+  description: `Nobody has shown that AI is conscious, and nobody has ruled it out. What named people say about ${allCases().length} events, word for word, each with its source.`,
   alternates: { canonical: SITE_URL, types: DATA_LINKS },
   openGraph: {
     url: SITE_URL,

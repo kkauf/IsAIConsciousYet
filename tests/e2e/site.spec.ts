@@ -119,23 +119,36 @@ test("timeline draws every article and case file, and the filter hides the other
   expect((await request.get("/timeline/opengraph-image")).headers()["content-type"]).toContain("image/png");
 });
 
-test("each question page answers first, quotes the case files word for word and is linked from them", async ({ page, request }) => {
+test("each question page answers first, quotes only its own case files word for word and is linked from them", async ({ page, request }) => {
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  const data = await (await request.get("/cases.json")).json();
-  const quotes = (data.cases ?? data).flatMap((c: { readings: { quote: string }[] }) => c.readings.map((r) => r.quote));
-  for (const [slug, question] of [["is-claude-conscious", "Is Claude conscious?"], ["is-chatgpt-conscious", "Is ChatGPT conscious?"]]) {
+  for (const [slug, question, maker, leads] of [["is-claude-conscious", "Is Claude conscious?", "Anthropic", 1], ["is-chatgpt-conscious", "Is ChatGPT conscious?", "OpenAI", 2]] as const) {
     expect(sitemap).toContain(`/questions/${slug}</loc>`);
     await page.goto("/");
     await page.getByRole("link", { name: question, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(question);
     await expect(page.locator("article header")).toContainText("and nobody has ruled it out.");
-    // The quotes in the short answer vanish when one no longer stands in its case file.
-    await expect(page.locator("article header a").first()).toBeVisible();
-    const shown = (await page.locator("blockquote").allTextContents()).map((t) => (quotes.includes(t) ? t : t.replace(/^“|”$/g, "")));
+    expect((await page.locator('meta[name="description"]').getAttribute("content"))!.length).toBeLessThanOrEqual(155);
+
+    // Every statement shows the words, the name and the source of one reading in the case file it links to.
+    const own = cases.filter((c) => c.event.operator.startsWith(maker));
+    const shown = await page.locator("li:has(blockquote)").evaluateAll((items) => items.map((li) => ({
+      name: li.querySelector("span")!.textContent, quote: li.querySelector("blockquote")!.textContent!, links: [...li.querySelectorAll("a")].map((a) => a.getAttribute("href")!),
+    })));
     expect(shown.length).toBeGreaterThanOrEqual(5);
-    for (const q of shown) expect(quotes).toContain(q);
+    const readingOf = ({ name, quote, links }: (typeof shown)[number]) => own.find((c) => links[1] === `/cases/${c.slug}`)?.readings.find((r: { partyName: string; quote: string; url: string; archivedUrl?: string }) => r.partyName === name && [quote, quote.replace(/^“|”$/g, "")].includes(r.quote) && [r.url, r.archivedUrl].includes(links[0]));
+    for (const s of shown) expect(readingOf(s), `${s.name}: ${s.quote}`).toBeTruthy();
+
+    // The quotes in the short answer are parts of statements below; all of them vanish when one is no longer there.
+    const lead = await page.locator("article header a").evaluateAll((as) => as.map((a) => ({ text: a.textContent!.replace(/^“|”$/g, ""), href: a.getAttribute("href") })));
+    expect(lead).toHaveLength(leads);
+    for (const l of lead) expect(shown.some((s) => s.quote.includes(l.text) && s.links[0] === l.href), l.text).toBe(true);
+
+    // Each event on the page links back to it.
+    const events = await page.locator('section[aria-labelledby="events"] li a').evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    expect(events.sort()).toEqual(own.map((c) => `/cases/${c.slug}`).sort());
+    expect(await (await request.get(events[0]!)).text()).toContain(`href="/questions/${slug}"`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
-  await page.goto("/cases/2026-12-openai-eim1-agents");
-  await expect(page.getByRole("link", { name: /Is ChatGPT conscious\?/ })).toHaveAttribute("href", "/questions/is-chatgpt-conscious");
+  // An event with several makers belongs to no single one.
+  expect(await (await request.get("/cases/2026-11-vals-civilian-targeting")).text()).not.toContain('href="/questions/');
 });

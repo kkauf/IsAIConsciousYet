@@ -20,7 +20,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   if (!q) return { title: "Not found" };
   const { said } = answerTo(q);
   const url = `${SITE_URL}/questions/${q.slug}`;
-  const description = `${q.answer} ${said.length} statements by named people, word for word with links, and what evidence could settle it.`;
+  const description = `${q.answer} ${said.length} statements by named people, word for word, each with its source.`;
   return {
     title: q.title,
     description,
@@ -67,17 +67,18 @@ export default async function QuestionPage(props: Props) {
             <li key={`${r.caseSlug}${r.partyName}`} className="grid gap-4 py-8 md:grid-cols-[16rem_1fr] md:gap-8">
               <p>
                 <span className="text-bone">{r.partyName}</span>
-                {(r.partyDescription || r.partyType === "operator") && (
-                  <span className="block text-ash">{r.partyDescription ?? `from ${q.maker}, which ran the system`}</span>
-                )}
+                {r.who && <span className="block text-ash">{r.who}</span>}
               </p>
               <div className="max-w-3xl">
                 <p className="text-ash first-letter:uppercase">{r.stanceLabel}</p>
                 <blockquote className="mt-3 font-serif text-xl md:text-2xl leading-[1.4]">{/^["“]/.test(r.quote) ? r.quote : `“${r.quote}”`}</blockquote>
                 <p className="mt-3 text-sm text-dim">
-                  <a href={r.sourceChanged && r.archivedUrl ? r.archivedUrl : r.url} className={link}>{host(r.url)}</a>
+                  <a href={r.source} className={link}>{host(r.url)}</a>
                   {isIsoDate(r.date) && <>, {shortDate(r.date)}</>}. About: <Link href={`/cases/${r.caseSlug}`} className={link}>{r.caseTitle}</Link>
                 </p>
+                {r.sourceChanged && (
+                  <p className="mt-1 text-sm text-dim">The source page changed after this quote was checked.{r.archivedUrl && " The link opens the archived copy."}</p>
+                )}
               </div>
             </li>
           ))}
@@ -86,19 +87,19 @@ export default async function QuestionPage(props: Props) {
 
       {settle && (
         <section aria-labelledby="settle" className="mt-20 border-t border-rule pt-6">
-          <h2 id="settle" className="font-serif text-3xl md:text-4xl leading-tight">What evidence could tell the views apart</h2>
+          <h2 id="settle" className="font-serif text-3xl md:text-4xl leading-tight">What could be tested</h2>
           <p className="mt-4 max-w-2xl leading-relaxed text-ash">
-            For the event most discussed here, <Link href={`/cases/${settle.slug}`} className={link}>{settle.title}</Link>:
+            {q.settle.intro} From the case file <Link href={`/cases/${settle.slug}`} className={link}>{settle.title}</Link>:
           </p>
           <ul className="mt-6 max-w-2xl space-y-4 list-disc pl-5 marker:text-dim font-serif text-xl leading-relaxed text-bone/85">
             {settle.whatWouldSettleIt.map((w) => <li key={w}>{w}</li>)}
           </ul>
-          <p className="mt-6 max-w-2xl leading-relaxed text-ash">{settle.consciousnessNote}</p>
+          <p className="mt-6 max-w-2xl leading-relaxed text-ash">{q.settle.limit}</p>
         </section>
       )}
 
       <section aria-labelledby="events" className="mt-20 border-t border-rule pt-6">
-        <h2 id="events" className="font-serif text-3xl md:text-4xl leading-tight">The {cases.length} events on record with models by {q.maker}</h2>
+        <h2 id="events" className="font-serif text-3xl md:text-4xl leading-tight">{cases.length} events with models by {q.maker}</h2>
         <p className="mt-4 max-w-2xl leading-relaxed text-ash">
           What an AI system does is evidence about what it can do. It does not show that anything is felt. More events do not make consciousness more likely.
         </p>
