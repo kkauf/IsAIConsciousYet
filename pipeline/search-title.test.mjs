@@ -43,11 +43,13 @@ test('Jev refuses what no word list can see: an unsupported claim, a mind given 
 test('the first of three titles that passes is taken; after two rounds without one the case keeps its headline', async () => {
   const judge = says(0.9, 0.1, 0.1);
   const good = 'OpenAI agents, the virtual wedding and the daughter';
-  const rounds = [['Google agents held a virtual wedding', 'short'], ['OpenAI agents wanted a virtual wedding', good, 'OpenAI agents and their daughter model']];
+  const rounds = [['Google agents held a virtual wedding', 'short'], ['OpenAI agents wanted a virtual wedding', 'short', good]];
   const prompts = [];
   assert.equal(await writeSearchTitle(c, { judge, ask: async (_s, { prompt }) => { prompts.push(prompt); return { search_titles: rounds[prompts.length - 1] }; } }), good);
   assert.match(prompts[0], /^TEXT:\nWHAT NOBODY ASKED FOR: The lead agent put off/);
   assert.match(prompts[1], /"Google" is not in the case file/);
   assert.equal(await writeSearchTitle(c, { judge, ask: async () => ({ search_titles: ['short'] }) }), null);
-  assert.equal(await writeSearchTitle(c, { judge, ask: async () => ({ search_titles: 'no list' }) }), null);
+});
+test('a reply without a list of titles is an error, so the case is asked again next run', async () => {
+  for (const search_titles of ['OpenAI agents: the virtual wedding', [], [{}]]) await assert.rejects(writeSearchTitle(c, { judge: says(0.9, 0.1, 0.1), ask: async () => ({ search_titles }) }), /no list of titles/);
 });

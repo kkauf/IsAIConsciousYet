@@ -66,9 +66,11 @@ export async function writeSearchTitle(c, { ask = gemini, judge = jev, log = () 
   let note = '';
   for (let i = 0; i < 2; i++) {
     const r = await ask('search-title', { system: SYSTEM, prompt: `${note}TEXT:\n${draftText(c)}`, schema: SCHEMA });
+    // A reply without a list of titles is a failed call, not a case without a title: it is asked again next run.
+    if (!Array.isArray(r.search_titles) || !r.search_titles.length || !r.search_titles.every((t) => typeof t === 'string')) throw new Error('reply holds no list of titles');
     const rejected = [];
-    for (const t of (Array.isArray(r.search_titles) ? r.search_titles : []).slice(0, 3)) {
-      const title = String(t).trim().replace(/\.$/, '');
+    for (const t of r.search_titles.slice(0, 3)) {
+      const title = t.trim().replace(/\.$/, '');
       const faults = await allFaults(title, c, judge);
       if (!faults.length) return title;
       rejected.push(`${JSON.stringify(title)}: ${faults.join('; ')}`);
