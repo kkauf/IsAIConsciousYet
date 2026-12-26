@@ -1,5 +1,5 @@
 // Scheduled run: cap check → detect + triage → run-case on queued seeds → (weekly) coverage + recheck → state → summary.
-// Design: docs/pipeline.md. Runs twice a day in .github/workflows/pipeline.yml; by hand: pipeline/run.sh auto.mjs …
+// Design: docs/pipeline.md. Runs twice a week (Tue & Fri 06:00 UTC) in .github/workflows/pipeline.yml; by hand: pipeline/run.sh auto.mjs …
 // Usage: node pipeline/auto.mjs [--summary summary.md] [--actionable actionable.txt] [--new-urls new-urls.txt] [--dry-run] [--detect-from <file>] [--weekly]
 // --update <slug> --source "<url> [url]" updates that one published case file now, with these sources, and does nothing else:
 // no detect, no new cases, no weekly steps, no cooldown. For news that breaks between two scheduled runs.
@@ -13,7 +13,8 @@
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { ledgerTotal, PRICES, isBillingStop, billingStops, noteBillingStop } from './lib.mjs';
+import { fileURLToPath } from 'node:url';
+import { ledger, ledgerTotal, PRICES, isBillingStop, billingStops, noteBillingStop } from './lib.mjs';
 import { detect, SEARCHES, nameMatch, slugBase } from './detect.mjs';
 import { recheck, caseFiles, recheckUrls } from './recheck.mjs';
 import { coverage } from './coverage.mjs';
@@ -22,6 +23,7 @@ import { writeSearchTitle } from './search-title.mjs';
 import { root, loadConfig, loadSpend, saveSpend, monthToDate, addSpend, capCheck, monthlyCap, loadCandidates, saveCandidates, monthKey, loadSchedule, saveSchedule, loadCases, loadRedirects } from './state.mjs';
 
 const SITE_URL = 'https://isaiconsciousyet.com'; // same as src/lib/cases/load.ts
+const pipelineDir = path.dirname(fileURLToPath(import.meta.url));
 
 const args = process.argv.slice(2);
 const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : undefined);
@@ -63,12 +65,12 @@ const lookbackDays = schedule.lastDetect
 const weeklyDue = (key) => !only && (forceWeekly || !schedule[key] || hoursSince(schedule[key]) >= (config.weeklyStepsEveryDays ?? 7) * 24 - 2);
 const runStarted = new Date().toISOString();
 
-// A provider that is out of money (lib.mjs BillingStop: Gemini spend cap, Parallel or Jev credit) is not called again
-// this run, and every step that needs it is skipped with one "Billing:" line under "needs action".
+// A provider that stops on billing or auth (lib.mjs BillingStop: Claude API, Gemini, OpenRouter, Parallel or Jev)
+// is not called again this run, and every step that needs it is skipped with one "Billing:" line under "needs action".
 const addBilling = (line) => { if (!out.billingStops.includes(line)) { out.billingStops.push(line); log(line); } };
 const billingBlock = (providers) => billingStops().find((b) => providers.includes(b.provider));
-const CASE_PROVIDERS = ['parallel', 'gemini', 'openrouter', 'jev'];
-// Providers that answered normally this run: a run-case without a billing stop reached all three.
+const CASE_PROVIDERS = ['parallel', 'anthropic', 'gemini', 'openrouter', 'jev'];
+// Providers that answered normally this run (recorded from ledger entries).
 const answered = new Set();
 const fail = (step, e, skipped) => {
   if (isBillingStop(e)) addBilling(`${e.message}; ${skipped}`);
@@ -94,7 +96,7 @@ else if (!only) {
 // ── 2 research + gates on queued seeds (oldest first) ────────────────────────
 function runCase(seedFile, extra = []) {
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, [path.join(root, 'pipeline', 'run-case.mjs'), seedFile, '--processor', config.researchProcessor ?? 'pro', ...extra], { cwd: root, stdio: 'inherit', env: process.env });
+    const child = spawn(process.execPath, [path.join(pipelineDir, 'run-case.mjs'), seedFile, '--processor', config.researchProcessor ?? 'pro', ...extra], { cwd: root, stdio: 'inherit', env: process.env });
     child.on('close', (code) => resolve(code));
     child.on('error', () => resolve(-1));
   });
@@ -164,10 +166,7 @@ if (!dryRun && !only) {
       saveCandidates(state);
       break;
     }
-    if (fresh) CASE_PROVIDERS.forEach((p) => answered.add(p));
-    // Claude API key rejected or plan credits used up: the case ran on OpenRouter (paid), so it is reported, not blocked.
-    if (fresh && report.claudeFallback) { noteBillingStop('anthropic', report.claudeFallback.detail); addBilling(`${report.claudeFallback.message}; case ${c.seed} ran on OpenRouter`); }
-    else if (fresh && report.cost?.ledger?.some((l) => l.provider === 'anthropic')) answered.add('anthropic');
+    if (fresh) for (const l of report.cost?.ledger ?? []) answered.add(l.provider);
     c.lastRun = started.slice(0, 10);
     if (code !== 0 || !fresh) {
       c.status = 'error'; // not retried automatically; set back to "pending" in candidates.json to retry
@@ -235,6 +234,7 @@ if (!dryRun) {
       addBilling(`${report.billingStop.message}; update of ${slug} not run`);
       break;
     }
+    if (fresh) for (const l of report.cost?.ledger ?? []) answered.add(l.provider);
     for (const c of cands) c.lastRun = today;
     if (code !== 0 || !fresh) {
       for (const c of cands) c.status = 'error';
@@ -281,9 +281,6 @@ if (!dryRun) {
       else noTitle[c.slug] = today;
     } catch (e) { fail(`search title ${c.slug}`, e, 'search titles not written'); if (isBillingStop(e)) break; }
   }
-  // Claude key rejected or credits used up in this step: the titles ran on OpenRouter (paid), so it is reported, not blocked.
-  const claudeStop = billingBlock(['anthropic']);
-  if (claudeStop && out.searchTitles.length) addBilling(`${claudeStop.message}; search titles ran on OpenRouter`);
 }
 
 // ── 2c press coverage for /timeline (pipeline/coverage.mjs), weekly ──────────
@@ -315,16 +312,17 @@ if (!dryRun && weeklyDue('lastRecheck')) {
 }
 
 // ── 4 state ──────────────────────────────────────────────────────────────────
-// A billing stop opens an issue only once it has lasted about a day (two scheduled runs), then at most weekly.
+// A billing stop opens an issue only once it has lasted at least a day (two scheduled runs), then at most weekly.
 // The case it blocked stays queued and runs again each run, so a stop that clears by itself (a provider
 // hiccup, Google's spend cap resetting on the 1st) mails nobody. schedule.billing: provider → { since, lastSeen, alerted }.
+for (const l of ledger) answered.add(l.provider);
 const billingState = (schedule.billing ??= {});
 for (const p of answered) if (!billingStops().some((b) => b.provider === p)) delete billingState[p];
 const billingAlerts = [];
 for (const b of billingStops()) {
-  // A stop last seen more than two days ago is a new stop (the provider may not have been called in between).
+  // A stop last seen more than five days ago is a new stop (scheduled runs are Tue & Fri, up to 4 days apart).
   const prev = billingState[b.provider];
-  const st = billingState[b.provider] = prev && hoursSince(prev.lastSeen ?? prev.since) < 48 ? prev : { since: runStarted };
+  const st = billingState[b.provider] = prev && hoursSince(prev.lastSeen ?? prev.since) < 5 * 24 ? prev : { since: runStarted };
   st.lastSeen = runStarted;
   const named = out.billingStops.filter((l) => l.startsWith(b.message));
   const lines = named.length ? named : [b.message]; // a stop no step reported still raises its alert
@@ -332,7 +330,7 @@ for (const b of billingStops()) {
   if (hoursSince(st.since) >= 22 && (!st.alerted || hoursSince(st.alerted) >= 7 * 24 - 2)) {
     billingAlerts.push(...lines.map((l) => `${l}; stopped since ${st.since.slice(0, 16).replace('T', ' ')} UTC${said}`));
     if (!dryRun) st.alerted = runStarted;
-  } else out.billingWaiting = `first seen ${st.since.slice(0, 16).replace('T', ' ')} UTC; queued work retries every run, ${st.alerted ? `issue opened ${st.alerted.slice(0, 10)}, repeated weekly` : 'an issue opens if it lasts a day'}${said}`;
+  } else out.billingWaiting = `first seen ${st.since.slice(0, 16).replace('T', ' ')} UTC; queued work retries every run, ${st.alerted ? `issue opened ${st.alerted.slice(0, 10)}, repeated weekly` : 'an issue opens if it lasts past the next run'}${said}`;
 }
 const cost = Number(runCost().toFixed(4));
 if (!dryRun) {
@@ -352,7 +350,7 @@ const md = [];
 md.push(`# Pipeline run ${today}${dryRun ? ' (dry run)' : ''}`, '');
 md.push(`Published ${out.published.length}, honorable mentions ${out.mentions.length}, parked ${out.parked.length}, skipped by pre-check ${out.prechecked.length}, updates found ${out.detected.filter((c) => c.route === 'update').length}, source changes ${out.recheck?.changed.length ?? 0}, errors ${out.errors.length}.`, '');
 if (out.capStops.length) md.push('**Spend cap reached.** ' + out.capStops.join('; ') + '.', '');
-if (out.billingStops.length) md.push('**Provider out of money.** ' + out.billingStops.join(' | ') + '.' + (out.billingWaiting ? ` Not yet an issue: ${out.billingWaiting}.` : ''), '');
+if (out.billingStops.length) md.push('**Provider stopped.** ' + out.billingStops.join(' | ') + '.' + (out.billingWaiting ? ` Not yet an issue: ${out.billingWaiting}.` : ''), '');
 const section = (title, lines) => { if (lines.length) md.push(`## ${title}`, '', ...lines, ''); };
 section('Published', out.published.map((p) => `- [${p.title}](${p.url}) (${p.readings} readings, $${p.cost})`));
 section('Honorable mentions', out.mentions.map((p) => `- [${p.title}](${p.url}): ${p.missing ?? ''} ($${p.cost})`));

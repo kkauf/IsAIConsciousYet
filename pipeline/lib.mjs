@@ -14,7 +14,6 @@ export const PRICES = {
   openrouter: {
     'deepseek/deepseek-v4.1-flash': [0.045, 0.5], 'qwen/qwen3.8-flash': [0.15, 0.47],
     'openai/gpt-5.4-nano': [0.2, 1.25], 'google/gemini-3.5-flash-lite': [0.3, 2.5], 'google/gemini-3.8-flash': [0.825, 4.125],
-    'anthropic/claude-haiku-5.5': [0.1, 0.5], // checked 2026-11-14
   },
   // Claude API list price, USD per million tokens in / out; a prompt over 100k tokens bills at the long-context price.
   // Paid from the API credits of KK's Claude plan (docs/pipeline.md § Model switch), so the ledger counts credit.
@@ -53,10 +52,10 @@ const BILLING = {
   // Not "billing" alone: Google's per-minute quota 429 says "check your plan and billing details" too.
   parallel: { name: 'Parallel', line: 'Parallel account out of credit (top up at platform.parallel.ai)',
     test: (status, text) => status === 402 || /insufficient credit/i.test(text) },
-  // Credit balance used up, or the workspace spend limit reached: the run goes on through OpenRouter (claude()).
-  // A rejected key (401, e.g. revoked or expired) falls back the same way.
-  anthropic: { name: 'Claude API', line: 'Claude API key rejected, plan credits used up or workspace spend limit reached (platform.claude.com/settings/billing)',
-    test: (status, text) => status === 401 || ([400, 402, 403, 429].includes(status) && /credit balance|spend(ing)? limit|billing|usage limit/i.test(text)) },
+  // Missing or rejected/unauthorized key (401/403), empty credit balance (400/402), disabled organization, or workspace
+  // spend/usage limit reached: stop Claude for the rest of the run so queued cases stay pending for the next run.
+  anthropic: { name: 'Claude API', line: 'Claude API key missing or rejected, plan credits used up or workspace spend limit reached (check secret ANTHROPIC_API_KEY, or top up / raise the limit at platform.claude.com/settings/billing)',
+    test: (status, text) => status === 401 || status === 402 || status === 403 || ([400, 429].includes(status) && /credit balance|credits?\b.*\b(depleted|exhausted|empty|used up|too low)|spend(ing)? (cap|limit)|billing|usage limit|organization\b.*\bdisabled/i.test(text)) },
   openrouter: { name: 'OpenRouter', line: 'OpenRouter account out of credit (top up at openrouter.ai/settings/credits)',
     test: (status, text) => status === 402 || /insufficient (credit|balance|funds)/i.test(text) },
   jev: { name: 'Jev (TypeSafe)', line: 'Jev (TypeSafe) account out of credit or over its spend limit',
@@ -239,16 +238,18 @@ export async function gemini(step, opts) {
 }
 
 // ── Claude API (Anthropic SDK), paid by the API credits of KK's Claude plan ──
-// The same request the OpenRouter route sent for Claude in production: the schema in the system prompt, default
-// effort, one more ask when the reply is not JSON or misses a required key. Constrained output (output_config.format)
-// and effort low were measured worse: on the Sol concealment case they kept the GovKM reading 1 time in 12, this
-// form 4 in 5 (OpenRouter 5 in 6), 2026-11-14. Without ANTHROPIC_API_KEY, or once the key is rejected, the credits
-// run out or the workspace spend limit is reached, the same model runs through OpenRouter for the rest of the run.
+// The same request shape measured in production: the schema in the system prompt, default effort, one more ask when
+// the reply is not JSON or misses a required key. Constrained output (output_config.format) and effort low were
+// measured worse: on the Sol concealment case they kept the GovKM reading 1 time in 12, this form 4 in 5, 2026-11-14.
+// Missing or rejected key, empty credits or workspace spend limit stops Claude as a BillingStop (no OpenRouter fallback).
 let anthropicClient;
-const viaOpenRouter = (model) => `anthropic/${model.replace(/-(\d+)-(\d+)$/, '-$1.$2')}`;
 async function claude(step, { system, prompt, schema, model }) {
-  if (!process.env.ANTHROPIC_API_KEY || stopped.has('anthropic')) return openrouter(step, { system, prompt, schema, model: viaOpenRouter(model) });
-  anthropicClient ??= new Anthropic({ maxRetries: 2, timeout: 240000, fetch: (...a) => globalThis.fetch(...a) }); // the current fetch (tests stub it)
+  billingGuard('anthropic');
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) throw noteBillingStop('anthropic', 'missing env ANTHROPIC_API_KEY');
+  if (!anthropicClient || anthropicClient.apiKey !== apiKey) {
+    anthropicClient = new Anthropic({ apiKey, maxRetries: 2, timeout: 240000, fetch: (...a) => globalThis.fetch(...a) }); // the current fetch (tests stub it)
+  }
   const p = PRICES.anthropic[model] ?? PRICES.anthropic['claude-haiku-5-5'];
   const ask = async () => {
     const res = await anthropicClient.messages.create({
@@ -270,8 +271,8 @@ async function claude(step, { system, prompt, schema, model }) {
     if (out === undefined || missingKeys(schema, out).length) { const again = await ask(); if (again !== undefined && !missingKeys(schema, again).length) out = again; }
   } catch (e) {
     if (e instanceof Anthropic.APIError && BILLING.anthropic.test(e.status, String(e.message))) {
-      console.log(`${noteBillingStop('anthropic', `${e.status}: ${String(e.message).slice(0, 160)}`).message}; this run uses ${viaOpenRouter(model)} on OpenRouter`);
-      return openrouter(step, { system, prompt, schema, model: viaOpenRouter(model) });
+      const said = e.error?.error?.message ?? e.error?.message ?? e.message;
+      throw noteBillingStop('anthropic', `${e.status}: ${String(said).replace(/\s+/g, ' ').trim()}`);
     }
     throw e instanceof Anthropic.APIError ? new Error(`claude ${e.status ?? ''} at ${step}: ${String(e.message).slice(0, 300)}`) : e;
   }

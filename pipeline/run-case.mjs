@@ -8,8 +8,8 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { parallelTask, parallelExtract, directFetch, relevantWindow, gemini, jev, waybackSnapshot, findQuote, shortHash, markAboutNature, describeParty, ledger, ledgerTotal, draftModel, selectModel, isBillingStop, billingStops } from './lib.mjs';
+import { parallelTask, parallelExtract, directFetch, relevantWindow, gemini, jev, waybackSnapshot, findQuote, shortHash, markAboutNature, describeParty, ledger, ledgerTotal, draftModel, selectModel, providerOf, isBillingStop, noteBillingStop } from './lib.mjs';
+import { root } from './state.mjs';
 import { CASE_FILE_SCHEMA, QUESTIONS, PARTY_TYPES, validate } from './contract.mjs';
 
 const PIPELINE_VERSION = '0.3';
@@ -21,7 +21,6 @@ const MENTAL_VERBS = /\b(want(s|ed)?|decid(e|es|ed)|fear(s|ed)?|felt|feel(s)?|tr
 // position ("such behaviour does not indicate experience"), so no model writes this.
 const CONSCIOUSNESS_NOTE = 'This event is evidence about what the system did. It does not establish or rule out that the system experiences anything. The readings on this page disagree about what the behaviour shows.';
 
-const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const args = process.argv.slice(2);
 const seedPath = args.find((a) => !a.startsWith('--'));
 const processor = args.includes('--processor') ? args[args.indexOf('--processor') + 1] : 'pro';
@@ -65,6 +64,11 @@ async function pool(items, n, fn, label = () => ({})) {
     }
   }));
   return out;
+}
+
+// Fail fast before paying for research when Claude is configured and ANTHROPIC_API_KEY is missing.
+if ((providerOf(selectModel()) === 'anthropic' || providerOf(draftModel()) === 'anthropic') && !process.env.ANTHROPIC_API_KEY) {
+  throw noteBillingStop('anthropic', 'missing env ANTHROPIC_API_KEY');
 }
 
 // ── 1 Research (parallel.ai task) ────────────────────────────────────────────
@@ -446,9 +450,6 @@ if (caseFile) {
   }
 }
 
-// A Claude API stop that fell back to OpenRouter (lib.mjs claude()); auto.mjs puts it in the run summary.
-const claudeStop = billingStops().find((b) => b.provider === 'anthropic');
-if (claudeStop) report.claudeFallback = { provider: 'anthropic', message: claudeStop.message, ...(claudeStop.detail ? { detail: claudeStop.detail } : {}) };
 // Written last: report.overwrote is set by the publish step, and auto.mjs reads it.
 await writeFile(path.join(runDir, 'report.json'), JSON.stringify(report, null, 2));
 
