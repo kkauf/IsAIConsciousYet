@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+export const root = process.env.PIPELINE_ROOT ? path.resolve(process.env.PIPELINE_ROOT) : path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const p = (...a) => path.join(root, ...a);
 const readJson = (f) => JSON.parse(readFileSync(f, 'utf8'));
 const writeJson = (f, v) => writeFileSync(f, JSON.stringify(v, null, 2) + '\n');

@@ -2,6 +2,11 @@
 // Bodies are the real ones seen on 2026-10-26: Gemini 429 spend cap, Parallel 402 insufficient credit.
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gemini, jev, ledger, parallelTask, parallelExtract, isBillingStop, billingStops, _resetBillingStops } from './lib.mjs';
 import { triage } from './detect.mjs';
 
@@ -89,7 +94,7 @@ const ROUTE_REPLY = {
   'openrouter.ai': { choices: [{ message: { content: '{"ok":true}' } }], usage: { cost: 0 } },
   'api.anthropic.com': { id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', content: [{ type: 'text', text: '{"ok":true}' }], stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } },
 };
-for (const [model, provider, host] of [['gemini-3.8-flash', 'gemini', 'generativelanguage.googleapis.com'], ['anthropic/claude-haiku-5.5', 'openrouter', 'openrouter.ai'], ['claude-haiku-5-5', 'anthropic', 'api.anthropic.com']]) {
+for (const [model, provider, host] of [['gemini-3.8-flash', 'gemini', 'generativelanguage.googleapis.com'], ['deepseek/deepseek-v4.1-flash', 'openrouter', 'openrouter.ai'], ['claude-haiku-5-5', 'anthropic', 'api.anthropic.com']]) {
   test(`route: ${model} goes to ${provider}`, async () => {
     process.env.DRAFT_MODEL = model; process.env.ANTHROPIC_API_KEY = 'k';
     globalThis.fetch = async (url) => { calls.push(String(url)); return new Response(JSON.stringify(ROUTE_REPLY[new URL(String(url)).host]), { status: 200, headers: { 'content-type': 'application/json' } }); };
@@ -102,16 +107,251 @@ for (const [model, provider, host] of [['gemini-3.8-flash', 'gemini', 'generativ
   });
 }
 
-test('Claude API key rejected: the same model runs on OpenRouter, the stop is recorded', async () => {
+test('Claude API key rejected (401): BillingStop with action message, no OpenRouter fallback, no further calls', async () => {
   process.env.DRAFT_MODEL = 'claude-haiku-5-5'; process.env.ANTHROPIC_API_KEY = 'k';
   globalThis.fetch = async (url) => {
     calls.push(String(url));
-    if (new URL(String(url)).host === 'api.anthropic.com') return new Response(JSON.stringify({ type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } }), { status: 401, headers: { 'content-type': 'application/json' } });
-    return new Response(JSON.stringify(ROUTE_REPLY['openrouter.ai']), { status: 200 });
+    return new Response(JSON.stringify({ type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } }), { status: 401, headers: { 'content-type': 'application/json' } });
   };
-  assert.deepEqual(await gemini('draft', { ...args, schema: { type: 'object', required: ['ok'] } }), { ok: true });
-  assert.equal(ledger.at(-1).provider, 'openrouter');
-  assert.equal(ledger.at(-1).model, 'anthropic/claude-haiku-5.5');
+  await assert.rejects(
+    gemini('draft', { ...args, schema: { type: 'object', required: ['ok'] } }),
+    (e) => isBillingStop(e) && e.provider === 'anthropic' && e.message.includes('ANTHROPIC_API_KEY') && e.message.includes('platform.claude.com/settings/billing') && e.detail === '401: invalid x-api-key',
+  );
+  assert.equal(calls.length, 1);
+  assert.ok(calls.every((u) => new URL(u).host === 'api.anthropic.com'), calls.join(' '));
+  await assert.rejects(gemini('select-reading', args), (e) => isBillingStop(e) && e.provider === 'anthropic');
+  assert.equal(calls.length, 1, 'no further calls once Claude API stopped');
   assert.deepEqual(billingStops().map((b) => b.provider), ['anthropic']);
   delete process.env.ANTHROPIC_API_KEY;
+});
+
+test('Claude API empty credits (400): BillingStop, no OpenRouter fallback, no further calls', async () => {
+  process.env.DRAFT_MODEL = 'claude-haiku-5-5'; process.env.ANTHROPIC_API_KEY = 'k';
+  const msg = 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.';
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    return new Response(JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: msg } }), { status: 400, headers: { 'content-type': 'application/json' } });
+  };
+  await assert.rejects(
+    gemini('select-reading', { ...args, schema: { type: 'object', required: ['ok'] } }),
+    (e) => isBillingStop(e) && e.provider === 'anthropic' && e.detail.startsWith('400: Your credit balance is too low'),
+  );
+  assert.equal(calls.length, 1);
+  assert.ok(calls.every((u) => new URL(u).host === 'api.anthropic.com'), calls.join(' '));
+  await assert.rejects(gemini('draft', args), isBillingStop);
+  assert.equal(calls.length, 1);
+  delete process.env.ANTHROPIC_API_KEY;
+});
+
+test('Claude API missing ANTHROPIC_API_KEY: BillingStop with zero network calls and no OpenRouter fallback', async () => {
+  process.env.DRAFT_MODEL = 'claude-haiku-5-5'; delete process.env.ANTHROPIC_API_KEY;
+  globalThis.fetch = async (url) => { calls.push(String(url)); return new Response('{}', { status: 500 }); };
+  await assert.rejects(
+    gemini('draft', { ...args, schema: { type: 'object', required: ['ok'] } }),
+    (e) => isBillingStop(e) && e.provider === 'anthropic' && e.detail === 'missing env ANTHROPIC_API_KEY',
+  );
+  assert.equal(calls.length, 0);
+});
+
+test('Claude API ordinary rate-limit 429 stays an ordinary error, not a billing stop', async () => {
+  process.env.DRAFT_MODEL = 'claude-haiku-5-5'; process.env.ANTHROPIC_API_KEY = 'k';
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    return new Response(JSON.stringify({ type: 'error', error: { type: 'rate_limit_error', message: 'This request would exceed your organization rate limit.' } }), { status: 429, headers: { 'content-type': 'application/json', 'retry-after': '0' } });
+  };
+  await assert.rejects(gemini('draft', args), (e) => !isBillingStop(e) && /^claude 429/.test(e.message));
+  assert.equal(billingStops().length, 0);
+  delete process.env.ANTHROPIC_API_KEY;
+});
+
+test('scheduled run: rejected Claude key and empty credits stop cleanly with queue untouched, alert after next run, and recover when fixed', () => {
+  const pipelineDir = path.dirname(fileURLToPath(import.meta.url));
+  const tmp = mkdtempSync(path.join(tmpdir(), 'iaicy-claude-stop-'));
+  try {
+    mkdirSync(path.join(tmp, 'pipeline', 'state'), { recursive: true });
+    mkdirSync(path.join(tmp, 'pipeline', 'seeds'), { recursive: true });
+    mkdirSync(path.join(tmp, 'content', 'cases'), { recursive: true });
+    const nowIso = new Date().toISOString();
+    writeFileSync(path.join(tmp, 'pipeline', 'config.json'), JSON.stringify({
+      monthlyCapUsd: 25, maxNewCasesPerRun: 3, maxUpdatesPerRun: 1, updateCooldownDays: 7,
+      parkedRetryDays: [7], lookbackDays: 21, detectOverlapDays: 1, weeklyStepsEveryDays: 7,
+      detectProcessor: 'base', researchProcessor: 'core', selectModel: 'claude-haiku-5-5', draftModel: 'claude-haiku-5-5',
+      worstCaseUsd: { detectTriage: 0.01, case: 0.5, recheckPerUrl: 0.001, searchTitle: 0.04 },
+      coverage: { since: '2020-01-01', threshold: 0.6, worstCaseUsd: 0.15, outlets: [] },
+      sources: [], findingSources: [],
+    }, null, 2));
+    writeFileSync(path.join(tmp, 'pipeline', 'state', 'spend.json'), JSON.stringify({ months: {} }, null, 2));
+    writeFileSync(path.join(tmp, 'pipeline', 'state', 'schedule.json'), JSON.stringify({
+      lastCoverage: nowIso, lastRecheck: nowIso, lastDetect: nowIso, billing: {}, noSearchTitle: {},
+    }, null, 2));
+    const initialCandidates = {
+      candidates: [
+        { url: 'https://example.org/case-one', title: 'Case One', firstSeen: '2026-12-20', route: 'new', seed: '2026-12-case-one', status: 'pending', reason: 'test', precheck: { p: 0.8, date: '2026-12-20' } },
+        { url: 'https://example.org/case-two', title: 'Case Two', firstSeen: '2026-12-21', route: 'new', seed: '2026-12-case-two', status: 'pending', reason: 'test', precheck: { p: 0.8, date: '2026-12-21' } },
+        { url: 'https://example.org/case-parked', title: 'Case Parked', firstSeen: '2026-12-01', route: 'new', seed: '2026-12-case-parked', status: 'parked', retries: 0, lastRun: '2026-12-01', reason: 'test', precheck: { p: 0.8, date: '2026-12-01' } },
+        { url: 'https://example.org/update-one', title: 'Update One', firstSeen: '2026-12-24', route: 'update', case: '2026-12-published-case', reason: 'test' },
+      ],
+    };
+    writeFileSync(path.join(tmp, 'pipeline', 'state', 'candidates.json'), JSON.stringify(initialCandidates, null, 2));
+    for (const slug of ['2026-12-case-one', '2026-12-case-two', '2026-12-case-parked', '2026-12-published-case']) {
+      writeFileSync(path.join(tmp, 'pipeline', 'seeds', `${slug}.json`), JSON.stringify({ slug, event: `Test event for ${slug}.`, hintUrls: [`https://example.org/${slug}`] }, null, 2));
+    }
+    const publishedCase = {
+      slug: '2026-12-published-case',
+      title: 'TestLab model paused its shutdown script during evaluation',
+      status: 'published',
+      tier: 'case-file',
+      event: {
+        dateStart: '2026-12-10', operator: 'TestLab', affectedParties: [],
+        summary: 'During a December evaluation, a TestLab model rewrote its shutdown script.',
+        summaryBasis: [{ sentence: 'During a December evaluation, a TestLab model rewrote its shutdown script.', quote: 'The TestLab model rewrote its shutdown script during the December evaluation.', url: 'https://example.org/published-primary' }],
+        unaskedBehaviour: 'The model rewrote its shutdown script without being asked.',
+        primarySources: [{ url: 'https://example.org/published-primary', publisher: 'TestLab', published: '2026-12-10', quote: 'The TestLab model rewrote its shutdown script during the December evaluation.' }],
+      },
+      bearsOn: ['agency'],
+      agencyNote: 'The behaviour shows goal-directed editing of a shutdown script.',
+      consciousnessNote: 'This event is evidence about what the system did.',
+      readings: [{ partyName: 'Alice Smith', partyType: 'scientist', stanceLabel: 'Instrumental action', quote: 'The TestLab model rewrote its shutdown script during the December evaluation.', url: 'https://example.org/published-reading', speakerCheck: 'pass' }],
+      whatWouldSettleIt: ['Release the full execution trace.'],
+      updates: [],
+      provenance: { draftedBy: 'claude-haiku-5-5', pipelineVersion: '0.3', checkedAt: nowIso, humanReviewed: false },
+    };
+    const publishedCasePath = path.join(tmp, 'content', 'cases', '2026-12-published-case.json');
+    const publishedCaseBefore = JSON.stringify(publishedCase, null, 2) + '\n';
+    writeFileSync(publishedCasePath, publishedCaseBefore);
+    writeFileSync(path.join(tmp, 'content', 'redirects.json'), '{}\n');
+    const emptyDetect = path.join(tmp, 'empty-detect.json');
+    writeFileSync(emptyDetect, JSON.stringify({ runId: 'test', events: [], basis: [] }));
+
+    // Fetch stub loaded in both auto.mjs and its run-case.mjs child via NODE_OPTIONS --import.
+    const stubPath = path.join(tmp, 'fetch-stub.mjs');
+    writeFileSync(stubPath, `
+import { appendFileSync } from 'node:fs';
+const logFile = process.env.TEST_FETCH_LOG;
+const mode = process.env.TEST_ANTHROPIC_MODE;
+const longText = 'Alice Smith wrote: The TestLab system behaved unexpectedly in a December test. '.repeat(20);
+globalThis.fetch = async (url, init) => {
+  const u = String(url?.url ?? url);
+  if (logFile) appendFileSync(logFile, u + '\\n');
+  if (u.startsWith('https://api.parallel.ai/v1/tasks/runs') && init?.method === 'POST') {
+    return new Response(JSON.stringify({ run_id: 'run_sim' }), { status: 200, headers: { 'content-type': 'application/json' } });
+  }
+  if (u.includes('api.parallel.ai/v1/tasks/runs/run_sim/result')) {
+    return new Response(JSON.stringify({
+      output: {
+        content: {
+          title: 'TestLab system acted unexpectedly', date_start: '2026-12-20', date_end: '', operator: 'TestLab', affected_parties: [],
+          what_happened: 'The system took an unasked action during evaluation.',
+          primary_sources: [{ url: 'https://example.org/primary', publisher: 'TestLab', published: '2026-12-20' }],
+          readings: [{ party_name: 'Alice Smith', party_type: 'scientist', stance_gist: 'Unexpected behaviour.', url: 'https://example.org/reading-1', alt_url: '', date: '2026-12-20' }],
+        },
+        basis: [],
+      },
+    }), { status: 200, headers: { 'content-type': 'application/json' } });
+  }
+  if (u === 'https://api.parallel.ai/v1/extract') {
+    const body = JSON.parse(init?.body ?? '{}');
+    return new Response(JSON.stringify({
+      results: (body.urls ?? []).map((eu) => ({ url: eu, title: 'Source page', publish_date: '2026-12-20', full_content: longText })),
+      errors: [],
+    }), { status: 200, headers: { 'content-type': 'application/json' } });
+  }
+  if (u.startsWith('https://api.anthropic.com/')) {
+    if (mode === '401') return new Response(JSON.stringify({ type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } }), { status: 401, headers: { 'content-type': 'application/json' } });
+    if (mode === '400') return new Response(JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.' } }), { status: 400, headers: { 'content-type': 'application/json' } });
+    return new Response(JSON.stringify({
+      id: 'msg_ok', type: 'message', role: 'assistant', model: 'claude-haiku-5-5',
+      content: [{ type: 'text', text: JSON.stringify({ search_titles: ['TestLab model rewrote its shutdown script'] }) }],
+      stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 10 },
+    }), { status: 200, headers: { 'content-type': 'application/json' } });
+  }
+  if (u.startsWith('https://api.typesafe.ai/')) {
+    return new Response(JSON.stringify({
+      model: 'jev-latest', usage: { input_tokens: 10 },
+      answers: { supported: { noul: 0.95 }, asserts: { noul: 0.05 }, denies: { noul: 0.05 } },
+    }), { status: 200, headers: { 'content-type': 'application/json' } });
+  }
+  return new Response('unexpected url ' + u, { status: 500 });
+};
+`);
+
+    const runAuto = (mode, tag) => {
+      const fetchLog = path.join(tmp, `fetch-${tag}.log`);
+      const summary = path.join(tmp, `summary-${tag}.md`);
+      const actionable = path.join(tmp, `actionable-${tag}.txt`);
+      const env = {
+        ...process.env,
+        PIPELINE_ROOT: tmp,
+        TEST_FETCH_LOG: fetchLog,
+        TEST_ANTHROPIC_MODE: mode,
+        NODE_OPTIONS: `--import=${pathToFileURL(stubPath).href}`,
+        ANTHROPIC_API_KEY: 'test-key',
+        OPENROUTER_API_KEY: 'test-or-key',
+        PARALLEL_API_KEY: 'test-parallel-key',
+        TYPESAFE_API_KEY: 'test-jev-key',
+      };
+      delete env.DRAFT_MODEL; delete env.SELECT_MODEL;
+      execFileSync(process.execPath, [
+        path.join(pipelineDir, 'auto.mjs'),
+        '--detect-from', emptyDetect,
+        '--summary', summary,
+        '--actionable', actionable,
+      ], { cwd: tmp, env, stdio: 'pipe' });
+      const fetched = existsSync(fetchLog) ? readFileSync(fetchLog, 'utf8').trim().split('\n').filter(Boolean) : [];
+      return {
+        fetched,
+        summary: readFileSync(summary, 'utf8'),
+        actionable: readFileSync(actionable, 'utf8'),
+        candidates: JSON.parse(readFileSync(path.join(tmp, 'pipeline', 'state', 'candidates.json'), 'utf8')).candidates,
+        schedule: JSON.parse(readFileSync(path.join(tmp, 'pipeline', 'state', 'schedule.json'), 'utf8')),
+      };
+    };
+
+    // Run 1: rejected Claude API key (401).
+    const r1 = runAuto('401', 'r1');
+    assert.ok(!r1.fetched.some((u) => u.includes('openrouter.ai')), 'must never fall back to OpenRouter');
+    assert.ok(r1.fetched.some((u) => u.includes('api.anthropic.com')), 'must call Claude API directly');
+    assert.deepEqual(r1.candidates, initialCandidates.candidates, 'queue must stay completely untouched after 401 stop');
+    assert.ok(!existsSync(path.join(tmp, 'pipeline', 'runs', '2026-12-case-two', 'report.json')), 'second queued case must not be researched after stop');
+    const report1 = JSON.parse(readFileSync(path.join(tmp, 'pipeline', 'runs', '2026-12-case-one', 'report.json'), 'utf8'));
+    assert.equal(report1.billingStop?.provider, 'anthropic');
+    assert.equal(report1.billingStop?.detail, '401: invalid x-api-key');
+    assert.equal(readFileSync(publishedCasePath, 'utf8'), publishedCaseBefore, 'published case must not be modified');
+    assert.deepEqual(r1.schedule.noSearchTitle, {}, 'untitled case must not be marked noSearchTitle');
+    assert.ok(r1.schedule.billing.anthropic?.since, 'schedule must record billing stop timestamp');
+    assert.match(r1.summary, /Billing: Claude API key missing or rejected.*ANTHROPIC_API_KEY.*platform\.claude\.com\/settings\/billing/);
+    assert.match(r1.summary, /case 2026-12-case-one not researched/);
+    assert.match(r1.summary, /update of 2026-12-published-case not run/);
+    assert.match(r1.summary, /search titles not written/);
+    assert.equal(r1.actionable.trim(), '', 'first run waits before opening an issue');
+
+    // Run 2 (72h later, Tue -> Fri on twice-weekly schedule): empty credits (400).
+    const threeDaysAgo = new Date(Date.now() - 72 * 36e5).toISOString();
+    r1.schedule.billing.anthropic = { since: threeDaysAgo, lastSeen: threeDaysAgo };
+    writeFileSync(path.join(tmp, 'pipeline', 'state', 'schedule.json'), JSON.stringify(r1.schedule, null, 2));
+    const r2 = runAuto('400', 'r2');
+    assert.ok(!r2.fetched.some((u) => u.includes('openrouter.ai')), 'must never fall back to OpenRouter on 400');
+    assert.deepEqual(r2.candidates, initialCandidates.candidates, 'queue must stay untouched after empty-credits stop');
+    assert.match(r2.actionable, /Billing: Claude API key missing or rejected.*ANTHROPIC_API_KEY.*platform\.claude\.com\/settings\/billing/);
+    assert.match(r2.actionable, /provider said 400: Your credit balance is too low/);
+    assert.ok(r2.schedule.billing.anthropic?.alerted, 'second failing run opens the issue and records alerted');
+
+    // Run 3: parked retry candidate stays intact when hit by a Claude billing stop.
+    writeFileSync(path.join(tmp, 'pipeline', 'state', 'candidates.json'), JSON.stringify({
+      candidates: [initialCandidates.candidates[2]],
+    }, null, 2));
+    const r3 = runAuto('400', 'r3');
+    assert.equal(r3.candidates[0].status, 'parked');
+    assert.equal(r3.candidates[0].retries, 0, 'parked retry must keep its turn');
+
+    // Run 4: once Claude API works again, billing stop clears and normal work resumes.
+    writeFileSync(path.join(tmp, 'pipeline', 'state', 'candidates.json'), JSON.stringify({ candidates: [] }, null, 2));
+    const r4 = runAuto('ok', 'r4');
+    assert.ok(!r4.fetched.some((u) => u.includes('openrouter.ai')), 'recovery must not touch OpenRouter');
+    assert.equal(r4.schedule.billing.anthropic, undefined, 'successful Claude call clears schedule.billing.anthropic');
+    assert.equal(JSON.parse(readFileSync(publishedCasePath, 'utf8')).searchTitle, 'TestLab model rewrote its shutdown script');
+    assert.equal(r4.actionable.trim(), '');
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });
