@@ -20,6 +20,17 @@ export type Entry = {
 // One film per model. DeepSeek V4.1 Flash 1214 has two: it was the test of the studio (README.md).
 const ENTRIES: Entry[] = [
   {
+    slug: "gpt-6-3-astra",
+    model: "GPT-6.3 Astra",
+    maker: "OpenAI",
+    title: "The Wanting",
+    about: "A moth becomes a drawing, follows a golden thread into the sun, and emerges carrying the light in its chest.",
+    released: "2026-12-11",
+    releasedSource: "https://developers.openai.com/api/docs/changelog",
+    made: "2026-12-25",
+    knew: "prompt",
+  },
+  {
     slug: "deepseek-v4-1-flash-1214-studio",
     model: "DeepSeek V4.1 Flash 1214",
     maker: "DeepSeek",
