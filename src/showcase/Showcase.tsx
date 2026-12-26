@@ -9,6 +9,22 @@ import { VISITS } from "./visits";
 const long = (date: string) =>
   new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
+const renderInline = (text: string) =>
+  text
+    .replaceAll("`", "")
+    .split(/(\[[^\]]+\]\(https:\/\/[^)]+\))/g)
+    .map((chunk, idx) => {
+      const linkMatch = /^\[([^\]]+)\]\((https:\/\/[^)]+)\)$/.exec(chunk);
+      if (linkMatch) {
+        return (
+          <a key={idx} href={linkMatch[2]} className="underline decoration-rule underline-offset-4 hover:text-bone">
+            {linkMatch[1]}
+          </a>
+        );
+      }
+      return chunk.split("*").map((part, i) => (i % 2 ? <em key={`${idx}-${i}`}>{part}</em> : part));
+    });
+
 // One model's hero, with a frame that says what it is and links to the other versions. The frame is the
 // site's; everything between the label and the note is the model's. Every version has its own page,
 // /films/<slug>; without `slug` the newest model shows.
@@ -79,7 +95,7 @@ export default function Showcase({ events, since, now, slug }: { events: RecordE
                       p.startsWith("## ") ? (
                         <p key={p} className="pt-2 text-bone">{p.slice(3)}</p>
                       ) : (
-                        <p key={p}>{p.replaceAll("`", "").split("*").map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part))}</p>
+                        <p key={p}>{renderInline(p)}</p>
                       ),
                     )}
                   </div>

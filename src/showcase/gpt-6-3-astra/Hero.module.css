@@ -1,0 +1,249 @@
+.film {
+  --height: calc(100svh - 64px);
+  --gutter: 8.25%;
+  position: relative;
+  background: #040912;
+  color: #fff6dd;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-weight: 350;
+  font-optical-sizing: auto;
+}
+
+.stage {
+  position: sticky;
+  top: 64px;
+  overflow: hidden;
+  isolation: isolate;
+  height: var(--height);
+  min-height: 240px;
+  container-type: size;
+  background: radial-gradient(ellipse at 68% 46%, #16344b, #030715 78%);
+}
+
+.print, .sky {
+  position: absolute;
+  pointer-events: none;
+}
+
+.print {
+  overflow: visible;
+  width: min(102cqh, 62cqw);
+  top: 49%;
+  left: 68%;
+  transform: translate(-50%, -50%);
+}
+
+.sky {
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0;
+}
+
+.stage[data-ready] .sky {
+  opacity: 1;
+}
+
+.stage[data-ready] .print {
+  display: none;
+}
+
+.copy {
+  position: absolute;
+  top: 50%;
+  left: var(--gutter);
+  transform: translateY(-50%);
+  font-size: min(4cqh, 3cqw);
+  line-height: 1.24;
+  letter-spacing: -0.016em;
+  word-spacing: 0.02em;
+  text-wrap: balance;
+}
+
+.copy em {
+  font-style: italic;
+  font-weight: 360;
+  color: #ffb57e;
+}
+
+.copy br {
+  display: none;
+}
+
+.copy .title {
+  font-size: min(12cqh, 8.7cqw);
+  line-height: 0.91;
+  font-weight: 340;
+  letter-spacing: -0.036em;
+  margin: 0 0 0.44em;
+}
+
+.title br {
+  display: initial;
+}
+
+.signature {
+  margin-top: 1.5em;
+  font-family: var(--font-public-sans), system-ui, sans-serif;
+  font-size: clamp(13px, 1.75cqh, 17px);
+  letter-spacing: 0;
+  font-weight: 400;
+  color: #dbd2c2;
+}
+
+.arrow {
+  display: none;
+  cursor: pointer;
+  color: #fff6dd;
+  border-radius: 100%;
+  outline-offset: 5px;
+  position: absolute;
+  left: var(--gutter);
+  bottom: 6%;
+}
+
+.arrow:is(:hover, :focus-visible) {
+  color: #ffaf73;
+}
+
+@container (aspect-ratio < 1.12) {
+  .print {
+    left: 47%;
+    top: 29%;
+    width: min(97cqw, 63cqh);
+  }
+
+  .copy {
+    top: 55%;
+    transform: none;
+    text-align: center;
+    left: 0;
+    width: 100%;
+    font-size: min(3.4cqh, 6.2cqw);
+  }
+
+  .copy .title {
+    font-size: min(6.9cqh, 10.5cqw);
+    line-height: 1;
+    padding-inline: 0.4em;
+  }
+
+  .copy .title br {
+    display: none;
+  }
+
+  .signature {
+    margin-top: 1em;
+  }
+
+  .arrow {
+    left: auto;
+    right: 6%;
+    bottom: 4%;
+  }
+}
+
+@container (height < 525px) {
+  .arrow svg {
+    width: clamp(32px, 12cqh, 42px);
+    height: clamp(32px, 12cqh, 42px);
+  }
+
+  .signature {
+    margin-top: 0.8em;
+  }
+}
+
+@container (height < 365px) {
+  .copy .signature {
+    margin-top: 0.5em;
+    font-size: 12px;
+  }
+}
+
+/* Reserve the scrolling distance in the first paint. The print has
+   the entire poem, so it needs no scrolling or JavaScript. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .film {
+    height: calc(var(--height) + 365svh);
+  }
+
+  .film .copy {
+    inset: 0;
+    transform: none;
+    line-height: 0.97;
+    font-size: min(12.6cqh, 8.2cqw);
+    letter-spacing: -0.03em;
+  }
+
+  .film .copy br {
+    display: initial;
+  }
+
+  .film .copy > * {
+    position: absolute;
+    opacity: var(--alpha, 0);
+    transform: translateY(var(--offset, 0));
+    left: var(--gutter);
+    top: 39%;
+    will-change: transform, opacity;
+  }
+
+  .film .title {
+    top: 29%;
+    font-size: min(14.9cqh, 8.7cqw);
+    opacity: var(--alpha, 1);
+  }
+
+  .film .drawing {
+    left: 59%;
+  }
+
+  .film .answer {
+    left: 0;
+    top: 75%;
+    width: 100%;
+    text-align: center;
+    font-size: min(10.5cqh, 7.8cqw);
+  }
+
+  .film .arrow {
+    display: block;
+  }
+
+  @container (aspect-ratio < 1.12) {
+    .film .copy {
+      font-size: min(11.5cqh, 15cqw);
+    }
+
+    .film .title {
+      top: 58%;
+      font-size: min(12.4cqh, 17.6cqw);
+      text-align: left;
+      padding: 0;
+      line-height: 0.95;
+    }
+
+    .film .drawing, .film .flying {
+      left: 0;
+      width: 100%;
+      top: 65%;
+    }
+
+    .film .flying {
+      top: 13%;
+    }
+
+    .film .answer {
+      top: 65%;
+      padding: 0 0.7em;
+      font-size: min(10cqh, 13.2cqw);
+    }
+  }
+
+  @container (height < 365px) and (aspect-ratio >= 1.12) {
+    .film .answer {
+      top: 73%;
+    }
+  }
+}

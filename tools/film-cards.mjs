@@ -7,6 +7,7 @@ import { chromium } from "@playwright/test";
 
 // How far through the film the still is taken (0 to 1) and how long to wait there, in ms.
 const STILLS = {
+  "gpt-6-3-astra": [0.72, 700],
   "deepseek-v4-1-flash-1214-studio": [0.78, 1500],
   "deepseek-v4-1-flash-1214": [1, 10500],
   "glm-5-4": [0, 5000],
