@@ -52,10 +52,10 @@ const BILLING = {
   // Not "billing" alone: Google's per-minute quota 429 says "check your plan and billing details" too.
   parallel: { name: 'Parallel', line: 'Parallel account out of credit (top up at platform.parallel.ai)',
     test: (status, text) => status === 402 || /insufficient credit/i.test(text) },
-  // Missing or rejected key (401), empty credit balance (400/402), or workspace spend/usage limit reached:
-  // stop Claude for the rest of the run so queued cases stay pending for the next run.
+  // Missing or rejected/unauthorized key (401/403), empty credit balance (400/402), disabled organization, or workspace
+  // spend/usage limit reached: stop Claude for the rest of the run so queued cases stay pending for the next run.
   anthropic: { name: 'Claude API', line: 'Claude API key missing or rejected, plan credits used up or workspace spend limit reached (check secret ANTHROPIC_API_KEY, or top up / raise the limit at platform.claude.com/settings/billing)',
-    test: (status, text) => status === 401 || status === 402 || ([400, 403, 429].includes(status) && /credit balance|credits?\b.*\b(depleted|exhausted|empty|used up|too low)|spend(ing)? (cap|limit)|billing|usage limit/i.test(text)) },
+    test: (status, text) => status === 401 || status === 402 || status === 403 || ([400, 429].includes(status) && /credit balance|credits?\b.*\b(depleted|exhausted|empty|used up|too low)|spend(ing)? (cap|limit)|billing|usage limit|organization\b.*\bdisabled/i.test(text)) },
   openrouter: { name: 'OpenRouter', line: 'OpenRouter account out of credit (top up at openrouter.ai/settings/credits)',
     test: (status, text) => status === 402 || /insufficient (credit|balance|funds)/i.test(text) },
   jev: { name: 'Jev (TypeSafe)', line: 'Jev (TypeSafe) account out of credit or over its spend limit',

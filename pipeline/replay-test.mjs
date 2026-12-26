@@ -3,10 +3,10 @@
 // forward (content/cases/<slug>.json is moved aside during the run and restored after), Wayback is stubbed.
 // Models come from env SELECT_MODEL / DRAFT_MODEL as in run-case.mjs.
 //
-//   DRAFT_MODEL=anthropic/claude-haiku-5.5 pipeline/run.sh replay-test.mjs --label haiku
+//   DRAFT_MODEL=claude-haiku-5-5 pipeline/run.sh replay-test.mjs --label haiku
 //   DRAFT_MODEL=... pipeline/run.sh replay-test.mjs --label haiku --compare baseline --run --cap 3   (run with a spend cap, then compare)
 //   pipeline/run.sh replay-test.mjs --label haiku --compare baseline      (summary only, no calls)
-//   DRAFT_MODEL=anthropic/claude-haiku-5.5 pipeline/run.sh replay-test.mjs --probe   (one tiny call: route + ZDR check)
+//   DRAFT_MODEL=claude-haiku-5-5 pipeline/run.sh replay-test.mjs --probe   (one tiny call: route check)
 // Output: pipeline/runs/_replay/<label>/<slug>.json (report + case file) and summary.json.
 
 import { spawn } from 'node:child_process';

@@ -143,6 +143,32 @@ test('Claude API empty credits (400): BillingStop, no OpenRouter fallback, no fu
   delete process.env.ANTHROPIC_API_KEY;
 });
 
+test('Claude API key lacks permission (403) or disabled org (400): BillingStop, no OpenRouter fallback', async () => {
+  process.env.DRAFT_MODEL = 'claude-haiku-5-5'; process.env.ANTHROPIC_API_KEY = 'k';
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    return new Response(JSON.stringify({ type: 'error', error: { type: 'permission_error', message: 'Your API key does not have permission to use the specified resource.' } }), { status: 403, headers: { 'content-type': 'application/json' } });
+  };
+  await assert.rejects(
+    gemini('select-reading', { ...args, schema: { type: 'object', required: ['ok'] } }),
+    (e) => isBillingStop(e) && e.provider === 'anthropic' && e.detail.startsWith('403: Your API key does not have permission'),
+  );
+  assert.equal(calls.length, 1);
+  assert.ok(calls.every((u) => new URL(u).host === 'api.anthropic.com'));
+
+  _resetBillingStops(); calls = [];
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    return new Response(JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: 'This organization has been disabled.' } }), { status: 400, headers: { 'content-type': 'application/json' } });
+  };
+  await assert.rejects(
+    gemini('draft', { ...args, schema: { type: 'object', required: ['ok'] } }),
+    (e) => isBillingStop(e) && e.provider === 'anthropic' && e.detail === '400: This organization has been disabled.',
+  );
+  assert.equal(calls.length, 1);
+  delete process.env.ANTHROPIC_API_KEY;
+});
+
 test('Claude API missing ANTHROPIC_API_KEY: BillingStop with zero network calls and no OpenRouter fallback', async () => {
   process.env.DRAFT_MODEL = 'claude-haiku-5-5'; delete process.env.ANTHROPIC_API_KEY;
   globalThis.fetch = async (url) => { calls.push(String(url)); return new Response('{}', { status: 500 }); };
@@ -258,6 +284,7 @@ globalThis.fetch = async (url, init) => {
   }
   if (u.startsWith('https://api.anthropic.com/')) {
     if (mode === '401') return new Response(JSON.stringify({ type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } }), { status: 401, headers: { 'content-type': 'application/json' } });
+    if (mode === '403') return new Response(JSON.stringify({ type: 'error', error: { type: 'permission_error', message: 'Your API key does not have permission to use the specified resource.' } }), { status: 403, headers: { 'content-type': 'application/json' } });
     if (mode === '400') return new Response(JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.' } }), { status: 400, headers: { 'content-type': 'application/json' } });
     return new Response(JSON.stringify({
       id: 'msg_ok', type: 'message', role: 'assistant', model: 'claude-haiku-5-5',
@@ -275,7 +302,7 @@ globalThis.fetch = async (url, init) => {
 };
 `);
 
-    const runAuto = (mode, tag) => {
+    const runAuto = (mode, tag, { omitAnthropicKey = false } = {}) => {
       const fetchLog = path.join(tmp, `fetch-${tag}.log`);
       const summary = path.join(tmp, `summary-${tag}.md`);
       const actionable = path.join(tmp, `actionable-${tag}.txt`);
@@ -285,12 +312,14 @@ globalThis.fetch = async (url, init) => {
         TEST_FETCH_LOG: fetchLog,
         TEST_ANTHROPIC_MODE: mode,
         NODE_OPTIONS: `--import=${pathToFileURL(stubPath).href}`,
+        DRAFT_MODEL: 'claude-haiku-5-5',
+        SELECT_MODEL: 'claude-haiku-5-5',
         ANTHROPIC_API_KEY: 'test-key',
         OPENROUTER_API_KEY: 'test-or-key',
         PARALLEL_API_KEY: 'test-parallel-key',
         TYPESAFE_API_KEY: 'test-jev-key',
       };
-      delete env.DRAFT_MODEL; delete env.SELECT_MODEL;
+      if (omitAnthropicKey) delete env.ANTHROPIC_API_KEY;
       execFileSync(process.execPath, [
         path.join(pipelineDir, 'auto.mjs'),
         '--detect-from', emptyDetect,
@@ -336,7 +365,17 @@ globalThis.fetch = async (url, init) => {
     assert.match(r2.actionable, /provider said 400: Your credit balance is too low/);
     assert.ok(r2.schedule.billing.anthropic?.alerted, 'second failing run opens the issue and records alerted');
 
-    // Run 3: parked retry candidate stays intact when hit by a Claude billing stop.
+    // Run 3: 403 permission_error also stops cleanly with queue and parked retry untouched.
+    const r3a = runAuto('403', 'r3a');
+    assert.ok(!r3a.fetched.some((u) => u.includes('openrouter.ai')), 'must never fall back to OpenRouter on 403');
+    assert.deepEqual(r3a.candidates, initialCandidates.candidates, 'queue must stay untouched after 403 permission stop');
+
+    // Run 3b: missing ANTHROPIC_API_KEY stops before paying for any Parallel research.
+    const r3b = runAuto('ok', 'r3b', { omitAnthropicKey: true });
+    assert.equal(r3b.fetched.length, 0, 'missing ANTHROPIC_API_KEY must stop before any paid API call');
+    assert.deepEqual(r3b.candidates, initialCandidates.candidates, 'queue must stay untouched when key is missing');
+
+    // Run 3c: parked retry candidate stays intact when hit by a Claude billing stop.
     writeFileSync(path.join(tmp, 'pipeline', 'state', 'candidates.json'), JSON.stringify({
       candidates: [initialCandidates.candidates[2]],
     }, null, 2));

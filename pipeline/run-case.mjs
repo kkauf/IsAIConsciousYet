@@ -8,7 +8,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { parallelTask, parallelExtract, directFetch, relevantWindow, gemini, jev, waybackSnapshot, findQuote, shortHash, markAboutNature, describeParty, ledger, ledgerTotal, draftModel, selectModel, isBillingStop } from './lib.mjs';
+import { parallelTask, parallelExtract, directFetch, relevantWindow, gemini, jev, waybackSnapshot, findQuote, shortHash, markAboutNature, describeParty, ledger, ledgerTotal, draftModel, selectModel, providerOf, isBillingStop, noteBillingStop } from './lib.mjs';
 import { root } from './state.mjs';
 import { CASE_FILE_SCHEMA, QUESTIONS, PARTY_TYPES, validate } from './contract.mjs';
 
@@ -64,6 +64,11 @@ async function pool(items, n, fn, label = () => ({})) {
     }
   }));
   return out;
+}
+
+// Fail fast before paying for research when Claude is configured and ANTHROPIC_API_KEY is missing.
+if ((providerOf(selectModel()) === 'anthropic' || providerOf(draftModel()) === 'anthropic') && !process.env.ANTHROPIC_API_KEY) {
+  throw noteBillingStop('anthropic', 'missing env ANTHROPIC_API_KEY');
 }
 
 // ── 1 Research (parallel.ai task) ────────────────────────────────────────────

@@ -144,9 +144,9 @@ Reading { partyName, partyType: 'operator' | 'affected' | 'evaluator' | 'scienti
 Source  { url, archivedUrl, publisher, published, quote, sourceChanged? }
 ```
 
-## Scheduled run (built 2026-09-26, twice daily since 2026-09-28)
+## Scheduled run (built 2026-09-26, twice weekly since 2026-12-16)
 
-`pipeline/auto.mjs`, twice a day at 06:00 and 18:00 UTC and on demand (`workflow_dispatch`). Weekly until 2026-09-28; Konstantin moved it to daily or more that day because events and their follow-ups arrive within days (the OpenAI training pause after the DNS incident of 2026-09-20). By hand: `pipeline/run.sh auto.mjs --dry-run --summary /tmp/summary.md`.
+`pipeline/auto.mjs`, twice a week on Tue & Fri at 06:00 UTC and on demand (`workflow_dispatch`). Weekly until 2026-09-28, twice daily from 2026-09-28 to 2026-12-16, then twice weekly to trim maintenance noise. By hand: `pipeline/run.sh auto.mjs --dry-run --summary /tmp/summary.md`.
 
 ```
 cap check ─► DETECT (3 parallel.ai tasks, since the last run) ─► TRIAGE (1 Jev call per batch) ─► queue in candidates.json
@@ -251,7 +251,7 @@ Route since 2026-11-14 (KK, T3: "Haiku can run through my sub api credits"; ledg
 
 - Key: Actions secret `ANTHROPIC_API_KEY`; copy in 1Password vault Agents, "Anthropic API key - IACY pipeline". Console organization "Konstantin's Individual Org", workspace `iacy-pipeline` (only this key, monthly spend limit $10), key `iacy-pipeline`, expiry "Never". The key is linked to KK's user: "The key is deactivated if you leave the organization." The two older keys of the organization (getfound-chat, kh-test-recordings) were made with the dialog's default 30 days; a key does not have to expire.
 - Request: the schema in the system prompt, default effort, one more ask when the reply is not JSON or misses a key: the same request the OpenRouter route sent in production. Measured on the Sol concealment case, which turns on one borderline reading (GovKM): constrained output (`output_config.format`) at effort low, medium or high kept it 1 time in 12, this form 4 in 5, OpenRouter 5 in 6. A stance label still over 8 words after its rewrite gets one more rewrite on length alone (`run-case.mjs`; Claude models take no temperature).
-- Billing stop (no OpenRouter fallback since 2026-12-25, EARTH-3701): OpenRouter refuses `anthropic/*` with 404 (`This model's author is excluded by your account's model author settings`), so the Claude-to-OpenRouter fallback was removed. When `ANTHROPIC_API_KEY` is missing or rejected (401), or when credits are empty or the workspace spend limit is reached (400/402/403/429), `claude()` throws `BillingStop` with an actionable message (`check secret ANTHROPIC_API_KEY, or top up / raise the limit at platform.claude.com/settings/billing`). `run-case.mjs` exits 3 with `report.billingStop`, `auto.mjs` leaves queued cases, updates and untitled cases untouched for the next run, skips further Claude steps in the same run, and opens an issue once the stop lasts past the next run. Other models configured with a slash still use OpenRouter as before.
+- Billing stop (no OpenRouter fallback since 2026-12-25, EARTH-3701): OpenRouter refuses `anthropic/*` with 404 (`This model's author is excluded by your account's model author settings`), so the Claude-to-OpenRouter fallback was removed. When `ANTHROPIC_API_KEY` is missing or rejected/unauthorized (401/403), the organization is disabled, or credits are empty / the workspace spend limit is reached (400/402/429), `claude()` throws `BillingStop` with an actionable message (`check secret ANTHROPIC_API_KEY, or top up / raise the limit at platform.claude.com/settings/billing`). `run-case.mjs` also checks for a missing key before paying for research, exits 3 with `report.billingStop`, and `auto.mjs` leaves queued cases, updates and untitled cases untouched for the next run, skips further Claude steps in the same run, and opens an issue once the stop lasts past the next run. Other models configured with a slash still use OpenRouter as before.
 - Cost: the ledger counts the credit at list price (provider `anthropic`), so the $25 monthly cap still holds. 3 cached cases, 2026-11-14: $0.019 per case on the Claude API, $0.021 on OpenRouter; same verdict on the repeated passes (agents-email 3 of 4 published direct, 4 of 4 OpenRouter, the miss from the neutrality lint as on 2026-11-08; cyber-eval published on both), kept quotes 20 vs 20.
 - Revert: delete `"selectModel"` and `"draftModel"` in `pipeline/config.json` to run Gemini direct, or point them at another non-Anthropic OpenRouter model.
 
@@ -305,4 +305,4 @@ Adding an outlet: add it to the config, then `--backfill --outlets <domain>`, so
 
 ## Decisions
 
-Spend cap ($25/month since 2026-09-28), cadence (detect twice daily since 2026-09-28), build order, and the removed `site-owner` slot: `docs/plan.md` § Decisions.
+Spend cap ($25/month since 2026-09-28), cadence (twice weekly since 2026-12-16, was twice daily from 2026-09-28), build order, and the removed `site-owner` slot: `docs/plan.md` § Decisions.

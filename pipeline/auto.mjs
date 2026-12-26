@@ -1,5 +1,5 @@
 // Scheduled run: cap check → detect + triage → run-case on queued seeds → (weekly) coverage + recheck → state → summary.
-// Design: docs/pipeline.md. Runs twice a day in .github/workflows/pipeline.yml; by hand: pipeline/run.sh auto.mjs …
+// Design: docs/pipeline.md. Runs twice a week (Tue & Fri 06:00 UTC) in .github/workflows/pipeline.yml; by hand: pipeline/run.sh auto.mjs …
 // Usage: node pipeline/auto.mjs [--summary summary.md] [--actionable actionable.txt] [--new-urls new-urls.txt] [--dry-run] [--detect-from <file>] [--weekly]
 // --update <slug> --source "<url> [url]" updates that one published case file now, with these sources, and does nothing else:
 // no detect, no new cases, no weekly steps, no cooldown. For news that breaks between two scheduled runs.
@@ -65,7 +65,7 @@ const lookbackDays = schedule.lastDetect
 const weeklyDue = (key) => !only && (forceWeekly || !schedule[key] || hoursSince(schedule[key]) >= (config.weeklyStepsEveryDays ?? 7) * 24 - 2);
 const runStarted = new Date().toISOString();
 
-// A provider that is out of money or rejects its key (lib.mjs BillingStop: Claude API, Gemini, OpenRouter, Parallel or Jev)
+// A provider that stops on billing or auth (lib.mjs BillingStop: Claude API, Gemini, OpenRouter, Parallel or Jev)
 // is not called again this run, and every step that needs it is skipped with one "Billing:" line under "needs action".
 const addBilling = (line) => { if (!out.billingStops.includes(line)) { out.billingStops.push(line); log(line); } };
 const billingBlock = (providers) => billingStops().find((b) => providers.includes(b.provider));
@@ -350,7 +350,7 @@ const md = [];
 md.push(`# Pipeline run ${today}${dryRun ? ' (dry run)' : ''}`, '');
 md.push(`Published ${out.published.length}, honorable mentions ${out.mentions.length}, parked ${out.parked.length}, skipped by pre-check ${out.prechecked.length}, updates found ${out.detected.filter((c) => c.route === 'update').length}, source changes ${out.recheck?.changed.length ?? 0}, errors ${out.errors.length}.`, '');
 if (out.capStops.length) md.push('**Spend cap reached.** ' + out.capStops.join('; ') + '.', '');
-if (out.billingStops.length) md.push('**Provider out of money.** ' + out.billingStops.join(' | ') + '.' + (out.billingWaiting ? ` Not yet an issue: ${out.billingWaiting}.` : ''), '');
+if (out.billingStops.length) md.push('**Provider stopped.** ' + out.billingStops.join(' | ') + '.' + (out.billingWaiting ? ` Not yet an issue: ${out.billingWaiting}.` : ''), '');
 const section = (title, lines) => { if (lines.length) md.push(`## ${title}`, '', ...lines, ''); };
 section('Published', out.published.map((p) => `- [${p.title}](${p.url}) (${p.readings} readings, $${p.cost})`));
 section('Honorable mentions', out.mentions.map((p) => `- [${p.title}](${p.url}): ${p.missing ?? ''} ($${p.cost})`));
