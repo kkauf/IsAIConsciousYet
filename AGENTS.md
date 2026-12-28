@@ -108,6 +108,8 @@ pipeline/run.sh auto.mjs --dry-run --summary /tmp/s.md   # detect + triage only,
 
 The smoke tests never click the vote: that would write to the production counter.
 
+Changing a public page by hand: the shared `seo-aeo` skill holds the page check and when to ask for a reader (`sev`). This site's search profile: `docs/seo-profile.json`. Case files keep their own gates (`docs/pipeline.md`).
+
 ---
 
 ## Project Constraints
