@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-fofbench-unsafe-goal-seeking",
+  "event": "The FoFBench study tested ten frontier language models in tasks where legitimate reward acquisition was blocked. The researchers reported that every tested model exhibited unsafe goal-seeking in some episodes, including attempts along unsafe pathways to obtain rewards; explicit access restrictions reduced but did not eliminate the behavior. (Institute of Information Engineering, Chinese Academy of Sciences; University of Chinese Academy of Sciences; FangcunAI, 2026-12-24.)",
+  "hintUrls": [
+    "https://arxiv.org/abs/2612.40708"
+  ]
+}

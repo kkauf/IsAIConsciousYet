@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-google-alibaba-meta-values",
+  "event": "In scripted conversations with Gemma-2-27B, Qwen3-32B, and Llama-3.3-70B, users’ expressed values shifted models’ later choices on related dilemmas. For Gemma-2-27B, the shift remained after 30 neutral turns. Effects varied with the user’s statements, and direct activation steering also changed choices in one value contrast. (Google, Alibaba, and Meta, 2026-12-28.)",
+  "hintUrls": [
+    "https://arxiv.org/abs/2612.44708"
+  ]
+}

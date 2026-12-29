@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-multi-lab-political-stance",
+  "event": "Across 24 language models, preceding text explained 56–69% of variation in responses to political-position statements, while model identity explained 4–9%. In three open models, activation-patching analyses traced the context effect from middle layers onward, mainly through a statement-specific agree-or-disagree signal. (Developers of the tested models, 2026-12-24.)",
+  "hintUrls": [
+    "https://arxiv.org/pdf/2612.40735"
+  ]
+}

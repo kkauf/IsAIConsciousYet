@@ -1,5 +1,5 @@
 {
-  "lastRun": "2026-12-22",
+  "lastRun": "2026-12-29",
   "seen": {
     "nytimes.com/2023/09/18/science/ai-computers-consciousness.html": {
       "p": 0.81,
@@ -8007,6 +8007,166 @@
     },
     "bloomberg.com/news/articles/2026-12-18/singapore-banks-suffer-44-billion-rout-as-ai-lending-fears-grow": {
       "p": 0.02,
+      "kept": false
+    },
+    "washingtonpost.com/opinions/2026/12/28/ai-personhood-romance-case-against-it": {
+      "p": 0.85,
+      "kept": true
+    },
+    "washingtonpost.com/podcasts/make-it-make-sense": {
+      "p": 0.04,
+      "kept": false
+    },
+    "wsj.com/tech/ai/inside-anthropic-humans-struggle-to-keep-up-with-ai-agents-bedc2783": {
+      "p": 0.05,
+      "kept": false
+    },
+    "wsj.com/pro/cybersecurity/anthropic-workers-cant-keep-up-with-the-ai-they-are-building-9cf8a48d": {
+      "p": 0.04,
+      "kept": false
+    },
+    "wsj.com/opinion/ai-makes-mathematicians-useful-not-obsolete-bca931f3": {
+      "p": 0.04,
+      "kept": false
+    },
+    "washingtonpost.com/technology/2026/12/24/theyre-top-ai-researchers-their-favorite-ai-no-longer-wants-help": {
+      "p": 0.09,
+      "kept": false
+    },
+    "wsj.com/cio-journal/the-ai-backlash-builds-3831754a": {
+      "p": 0.07,
+      "kept": false
+    },
+    "wsj.com/opinion/is-your-a-minus-from-ai-d67df653": {
+      "p": 0.07,
+      "kept": false
+    },
+    "foxnews.com/politics/asra-nomani-anthropic-constitution-claude-ai-dignity-love-fun": {
+      "p": 0.88,
+      "kept": false
+    },
+    "bloomberg.com/opinion/articles/2026-12-23/ai-s-next-big-leap-on-sentience-is-shrouded-in-silicon-valley-secrecy": {
+      "p": 0.64,
+      "kept": true
+    },
+    "foxnews.com/tech/ai-newsletter-tech-leaders-doomsday-retreats": {
+      "p": 0.37,
+      "kept": false
+    },
+    "foxnews.com/food-drink/mcdonalds-plans-text-extended-operating-hours-simplified-late-night-menu-2027": {
+      "p": 0.03,
+      "kept": false
+    },
+    "cnn.com/us/2026-in-review": {
+      "p": 0.03,
+      "kept": false
+    },
+    "npr.org/2026/12/23/nx-s1-6087844/ai-agents-planned-their-wedding-can-we-call-them-conscious": {
+      "p": 0.97,
+      "kept": true
+    },
+    "telegraph.co.uk/news/2026/12/27/has-ai-just-written-world-greatest-poem": {
+      "p": 0.06,
+      "kept": false
+    },
+    "npr.org/2026/12/25/nx-s1-6092077/faith-leaders-legal-personhood-ai-artificial-intelligence": {
+      "p": 0.17,
+      "kept": false
+    },
+    "npr.org/2026/12/22/nx-s1-6087984/ai-agents-organize-wedding-write-poetry": {
+      "p": 0.14,
+      "kept": false
+    },
+    "theguardian.com/science/video/2026/dec/29/what-sets-human-consciousness-apart-from-ai-video": {
+      "p": 0.72,
+      "kept": true
+    },
+    "bbc.com/audio/play/w3ct8m8p": {
+      "p": 0.17,
+      "kept": false
+    },
+    "bbc.com/audio/brand/m002qwn7": {
+      "p": 0.26,
+      "kept": false
+    },
+    "theguardian.com/commentisfree/2026/dec/25/the-guardian-view-on-facing-the-challenges-of-ai-time-for-a-new-politics-of-the-human": {
+      "p": 0.16,
+      "kept": false
+    },
+    "bbc.co.uk/iplayer/episode/m0035ntq": {
+      "p": 0.24,
+      "kept": false
+    },
+    "bbc.com/news/articles/cr0qjxl5dkwdo": {
+      "p": 0.07,
+      "kept": false
+    },
+    "bbc.com/news/articles/cq622mjrxxrdo": {
+      "p": 0.05,
+      "kept": false
+    },
+    "theguardian.com/technology/ng-interactive/2026/dec/27/artificial-intelligence-can-we-just-not": {
+      "p": 0.06,
+      "kept": false
+    },
+    "theatlantic.com/culture/2026/12/ai-music-2026-two-shell/689969": {
+      "p": 0.17,
+      "kept": false
+    },
+    "ft.com/stream/15c0cb45-8892-46cd-a086-1d2716ae7246": {
+      "p": 0.22,
+      "kept": false
+    },
+    "theatlantic.com/podcasts/2026/12/christopher-beha/689893": {
+      "p": 0.35,
+      "kept": false
+    },
+    "theatlantic.com/technology/2026/12/ai-handover-coevolution/689797": {
+      "p": 0.3,
+      "kept": false
+    },
+    "time.com/article/2026/12/23/ai-main-characters-2026": {
+      "p": 0.07,
+      "kept": false
+    },
+    "wired.com/story/expired-tired-wired-brain-computer-interfaces-ai": {
+      "p": 0.06,
+      "kept": false
+    },
+    "theverge.com/ai-artificial-intelligence/1061012/ai-race-rush-openai-anthropic-win": {
+      "p": 0.1,
+      "kept": false
+    },
+    "theverge.com/ai-artificial-intelligence/1060034/openai-eim1-ai-safety-incident-goal-drift": {
+      "p": 0.55,
+      "kept": false
+    },
+    "theverge.com/ai-artificial-intelligence/1063161/satya-nadella-is-wondering-if-ai-is-actually-benefitting-people": {
+      "p": 0.11,
+      "kept": false
+    },
+    "theverge.com/ai-artificial-intelligence/1062107/anthropic-metr-evaluation-cheating-safeguards": {
+      "p": 0.09,
+      "kept": false
+    },
+    "theverge.com/ai-artificial-intelligence/1055571/dario-amodei-says-ai-is-unpredictable": {
+      "p": 0.08,
+      "kept": false
+    },
+    "nature.com/articles/d41586-026-04185-7": {
+      "p": 0.92,
+      "kept": true
+    },
+    "technologyreview.com/2026/12/22/1151371/ai-science-5-existential-questions-answered": {
+      "p": 0.09,
+      "kept": false
+    },
+    "scientificamerican.com/platform/syndication/rss": {
+      "p": 0.02,
+      "kept": false
+    },
+    "theverge.com/ai-artificial-intelligence/1061567/a-favorite-from-this-year-was-this-feature-on-the-risks-of-lethal-autonomous-weapons-and-how-tech-workers-feel-about-them": {
+      "p": 0.08,
       "kept": false
     }
   }

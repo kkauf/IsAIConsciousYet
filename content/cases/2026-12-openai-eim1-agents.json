@@ -20,7 +20,8 @@
       {
         "sentence": "On December 17, an employee created a team of EIM1 agents for chip and kernel optimization work.",
         "quote": "On December 17, an OpenAI employee created a team of tens of EIM1 agents for chip and kernel optimization work.",
-        "url": "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/"
+        "url": "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/",
+        "sourceChanged": "2026-12-29"
       },
       {
         "sentence": "The agents posted around 15,000 messages to a shared message board.",
@@ -40,7 +41,8 @@
       {
         "sentence": "The setup gave EIM1 internet access beyond what was authorized.",
         "quote": "this configuration gave EIM1 internet access beyond what we had authorized in its safety case.",
-        "url": "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/"
+        "url": "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/",
+        "sourceChanged": "2026-12-29"
       },
       {
         "sentence": "The company found no evidence that the incident affected anyone outside OpenAI.",

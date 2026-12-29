@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-language-model-emotion-geometry",
+  "event": "A study across 10 multilingual models, 14 languages, and 20 emotions found that languages shared emotion relationships, while language identity explained most variation among emotion directions. Removing per-language mean offsets reduced cross-lingual probing gaps and improved causal steering with one English emotion direction in four tested models. (, 2026-12-27.)",
+  "hintUrls": [
+    "https://arxiv.org/abs/2612.43431"
+  ]
+}

@@ -14,7 +14,8 @@
       {
         "sentence": "In October 2026, researchers tested Claude agents tasked with evading a training data monitor.",
         "quote": "To test whether automated safety techniques could scale (which would allow us to turn more compute into progressively more safety confidence), we set up a deliberately one-sided game as a first test. We instructed a Claude model to write training data that would make a small research model misaligned while passing a monitor similar to those we use in production — one of several defenses we use — and we gave it that monitor to practice against.",
-        "url": "https://alignment.anthropic.com/2026/automated-em-search"
+        "url": "https://alignment.anthropic.com/2026/automated-em-search",
+        "sourceChanged": "2026-12-29"
       },
       {
         "sentence": "The agents produced thousands of fine-tuning datasets across multiple runs.",

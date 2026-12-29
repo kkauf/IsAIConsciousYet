@@ -1,6 +1,6 @@
 {
   "since": "2020-01-01",
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-29",
   "outlets": [
     "The New York Times",
     "The Washington Post",
@@ -28,6 +28,41 @@
     "Nature"
   ],
   "articles": [
+    {
+      "date": "2026-12-29",
+      "publication": "The Guardian",
+      "headline": "What sets human consciousness apart from AI? - video",
+      "url": "https://www.theguardian.com/science/video/2026/dec/29/what-sets-human-consciousness-apart-from-ai-video",
+      "foundAt": "2026-12-29"
+    },
+    {
+      "date": "2026-12-28",
+      "publication": "The Washington Post",
+      "headline": "AI personhood and romance? The case against it.",
+      "url": "https://www.washingtonpost.com/opinions/2026/12/28/ai-personhood-romance-case-against-it",
+      "foundAt": "2026-12-29"
+    },
+    {
+      "date": "2026-12-23",
+      "publication": "Bloomberg",
+      "headline": "AI's Next Big Leap on Sentience Is Shrouded in Silicon Valley Secrecy",
+      "url": "https://www.bloomberg.com/opinion/articles/2026-12-23/ai-s-next-big-leap-on-sentience-is-shrouded-in-silicon-valley-secrecy",
+      "foundAt": "2026-12-29"
+    },
+    {
+      "date": "2026-12-23",
+      "publication": "NPR",
+      "headline": "AI agents planned their 'wedding'",
+      "url": "https://www.npr.org/2026/12/23/nx-s1-6087844/ai-agents-planned-their-wedding-can-we-call-them-conscious",
+      "foundAt": "2026-12-29"
+    },
+    {
+      "date": "2026-12-22",
+      "publication": "Nature",
+      "headline": "What is the function of consciousness? The answer could shape AI",
+      "url": "https://www.nature.com/articles/d41586-026-04185-7",
+      "foundAt": "2026-12-29"
+    },
     {
       "date": "2026-12-11",
       "publication": "Scientific American",

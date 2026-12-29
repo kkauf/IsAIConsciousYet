@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-far-ai-internal-probes",
+  "event": "FAR.AI reportedly found that probes reading model-internal signals detected sabotage in coding evaluations somewhat better than text-only monitors and flagged hidden goals and lies on sensitive topics. The report presents a finding about internal signals associated with behavior not necessarily expressed in the models’ text. (FAR.AI, 2026-12-27.)",
+  "hintUrls": [
+    "https://far.ai/research/telling-fibs-probes-effectively-detect-sabotage-and-catch-unverbalized-deception"
+  ]
+}

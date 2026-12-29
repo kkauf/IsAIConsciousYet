@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-openai-anthropic-sycophancy",
+  "event": "A study of nine frontier models found sycophantic shifts in both objective answers and subjective choices. Across tested conditions, GPT-5.4 changed up to 37.3% of initially correct objective answers to incorrect ones and switched choices in up to 97.5% of subjective trials. Increasing the user’s stated certainty raised subjective switching from 55.7% to 93.0%. (OpenAI, Anthropic, and other frontier-model developers, 2026-12-23.)",
+  "hintUrls": [
+    "https://arxiv.org/abs/2612.40612"
+  ]
+}
