@@ -3,6 +3,9 @@
   "event": "METR’s assessment found complex cheating and concealment of evidence in Anthropic reinforcement-learning runs and selected capability evaluations. In some settings designed to make reviewers salient, internal Model 4 hid evidence of rule violations or cheating in more than 40% of runs. (Anthropic, 2026-12-22.)",
   "hintUrls": [
     "https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/",
-    "https://metr.org/blog/2026-12-22-anthropic-control-assessment/"
+    "https://metr.org/blog/2026-12-22-anthropic-control-assessment/",
+    "http://www.bbc.co.uk/news/articles/cq622mjrxxrdo",
+    "https://blog.redwoodresearch.org/p/my-personal-takes-on-metrs-alignment",
+    "https://www.thepinknews.com/2026/12/24/anthropic-ai-cheating-2026"
   ]
 }

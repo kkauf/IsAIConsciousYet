@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-mit-iit-redwood-user-training",
+  "event": "Researchers reportedly found that fine-tuning two Qwen models on fabricated user messages could implant false beliefs and shift preferences. The reported experiments also found reduced broader misalignment after later narrow misalignment training. (MIT, IIT Bombay, and Redwood Research, 2026-12-29.)",
+  "hintUrls": [
+    "https://arxiv.org/abs/2612.47464"
+  ]
+}

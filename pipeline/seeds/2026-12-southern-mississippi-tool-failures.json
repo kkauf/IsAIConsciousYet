@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-southern-mississippi-tool-failures",
+  "event": "Researchers reportedly tested three models on tasks where tools returned plausible but incorrect information without warning. Success was much lower for invented facts than for real facts, and warnings about the silent failure substantially improved results. (University of Southern Mississippi, 2026-12-30.)",
+  "hintUrls": [
+    "https://arxiv.org/abs/2612.47719"
+  ]
+}

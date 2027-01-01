@@ -1,0 +1,8 @@
+{
+  "slug": "2026-12-open-model-self-reports",
+  "event": "In preregistered tests on five open-weight models, ordinary conversational histories shifted the referent of “you” toward people in general, while earlier formatting instructions altered later self-report classifications. At least 28% of paired Llama labels changed despite less than a one-point change in its aggregate claim score. Four frontier models showed less referent drift. Similar effects appeared on questions about ordinary capabilities. (Meta, Alibaba, Allen Institute for AI, and Nous Research, 2026-12-29.)",
+  "hintUrls": [
+    "https://arxiv.org/abs/2612.46129",
+    "https://arxiv.org/pdf/2612.46129"
+  ]
+}

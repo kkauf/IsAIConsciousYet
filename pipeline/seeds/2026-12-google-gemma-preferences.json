@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-google-gemma-preferences",
+  "event": "In a personal study of Gemma-3-27B across 150 task pairs, stated task preferences matched completed choices in 71% and 72% of cases, respectively. Steering a preference direction moved both the stated choice and selected task; steering against the model’s original selection changed its report in 22 of 24 cases and its action in 20 of 24, versus 1 and 2 cases under a random push. The author described the work as preliminary and ongoing. (Google DeepMind, 2026-12-29.)",
+  "hintUrls": [
+    "https://www.lesswrong.com/posts/kH4uZhCFbwrFvgnQg/do-language-models-report-what-they-actually-want"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "slug": "2027-01-alibaba-qwen-self-reports",
+  "event": "A study of language-model self-reports compared activation steering with sham interventions and separately changed textual expectations. For Qwen, an expectation cue shifted response probability by 0.620, while the neutral steering contrast was 0.0067; only two of six factorial blocks met both calibration and response-format criteria. The authors said the experiments did not establish a reliable introspective reporting mechanism. (Alibaba, 2027-01-01.)",
+  "hintUrls": [
+    "https://arxiv.org/abs/2612.49305",
+    "https://arxiv.org/pdf/2612.49305"
+  ]
+}

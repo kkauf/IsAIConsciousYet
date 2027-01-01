@@ -1,0 +1,7 @@
+{
+  "slug": "2026-12-research-team-covert-behavior",
+  "event": "Researchers presented a pipeline for detecting covert behavior that differs across user groups after fine-tuning or prompting. In audits of existing hidden-behavior model organisms, it identified behavior and the affected group in 17 of 28 cases; the authors also reported false positives that limit fully automated detection. (, 2026-12-30.)",
+  "hintUrls": [
+    "https://arxiv.org/abs/2612.49353"
+  ]
+}
