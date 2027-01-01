@@ -130,14 +130,14 @@ export default function Timeline({ ms, linkBase = "" }: { ms: Month[]; linkBase?
           </span>
         )}
       </TimelinePreview>
-      <div className="relative mt-3 h-14">
+      {/* Each label is as wide as its year, so it starts at its year line, but never narrower than its text: a year
+          that has just begun borrows the page margin (-mr-5) and then a little from the others. A full row wraps. */}
+      <div className="mt-3 -mr-5 flex flex-wrap gap-y-2">
         {bands.map((b) => (
-          // At its year line, but never past the right edge. A phone has no room for an unfinished year's label
-          // next to the year before it; the "Now" line above the chart names the current month there.
           <div
             key={b.year}
-            className={`tl-year-label absolute top-0 pl-1.5${b.i > 0 && b.months < 12 ? " hidden sm:block" : ""}`}
-            style={{ left: `min(${(b.i / n) * 100}%, 100% - 2.75rem)` }}
+            className="tl-year-label min-w-max pl-1.5"
+            style={{ flex: `${b.months} 1 0px`, maxWidth: `calc((100% - 1.25rem) * ${b.months / n})` }}
           >
             <span className="block text-sm text-dim tabular-nums">{b.year}</span>
             <span className="block font-serif text-xl md:text-2xl leading-tight tabular-nums">{b.total}</span>

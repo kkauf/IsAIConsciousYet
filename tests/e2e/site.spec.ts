@@ -93,15 +93,18 @@ test("machine-readable routes list every case file", async ({ request }) => {
   expect((await request.get("/opengraph-image")).headers()["content-type"]).toContain("image/png");
 });
 
-test("timeline year labels stay inside the page and never overlap", async ({ page }) => {
-  for (const width of [390, 640, 1440]) {
+test("timeline shows every year's label inside the page, none overlapping", async ({ page }) => {
+  for (const width of [320, 390, 640, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/timeline");
-    await expect(page.locator(".tl-year-label").first()).toBeVisible();
-    const boxes = await page.locator(".tl-year-label:visible").evaluateAll((els) =>
-      els.map((e) => e.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right })));
-    expect(boxes.length).toBeGreaterThan(1);
-    boxes.forEach((b, i) => expect(b.right).toBeLessThanOrEqual(boxes[i + 1]?.left ?? width));
+    const labels = page.locator(".tl-year-label");
+    await expect(labels.last()).toBeVisible();
+    const boxes = await labels.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right, top: r.top })));
+    boxes.forEach((b, i) => {
+      const next = boxes[i + 1];
+      // Half a pixel of tolerance for subpixel rounding; a label on the next row has no neighbour to its right.
+      expect(b.right).toBeLessThanOrEqual((next?.top === b.top ? next.left : width) + 0.5);
+    });
   }
 });
 
