@@ -130,9 +130,15 @@ export default function Timeline({ ms, linkBase = "" }: { ms: Month[]; linkBase?
           </span>
         )}
       </TimelinePreview>
-      <div className="relative mt-3 h-14">
+      {/* Each label is as wide as its year, so it starts at its year line, but never narrower than its text: a year
+          that has just begun borrows the page margin (-mr-5) and then a little from the others. A full row wraps. */}
+      <div className="mt-3 -mr-5 flex flex-wrap gap-y-2">
         {bands.map((b) => (
-          <div key={b.year} className="absolute top-0 pl-1.5" style={{ left: `${(b.i / n) * 100}%` }}>
+          <div
+            key={b.year}
+            className="tl-year-label min-w-max pl-1.5"
+            style={{ flex: `${b.months} 1 0px`, maxWidth: `calc((100% - 1.25rem) * ${b.months / n})` }}
+          >
             <span className="block text-sm text-dim tabular-nums">{b.year}</span>
             <span className="block font-serif text-xl md:text-2xl leading-tight tabular-nums">{b.total}</span>
           </div>
