@@ -93,6 +93,18 @@ test("machine-readable routes list every case file", async ({ request }) => {
   expect((await request.get("/opengraph-image")).headers()["content-type"]).toContain("image/png");
 });
 
+test("timeline year labels stay inside the page and never overlap", async ({ page }) => {
+  for (const width of [390, 640, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/timeline");
+    await expect(page.locator(".tl-year-label").first()).toBeVisible();
+    const boxes = await page.locator(".tl-year-label:visible").evaluateAll((els) =>
+      els.map((e) => e.getBoundingClientRect()).map((r) => ({ left: r.left, right: r.right })));
+    expect(boxes.length).toBeGreaterThan(1);
+    boxes.forEach((b, i) => expect(b.right).toBeLessThanOrEqual(boxes[i + 1]?.left ?? width));
+  }
+});
+
 test("timeline draws every article and case file, and the filter hides the other kind", async ({ page, request }) => {
   const coverage = JSON.parse(readFileSync("content/coverage.json", "utf8"));
   await page.goto("/timeline");

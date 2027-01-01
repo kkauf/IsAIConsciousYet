@@ -132,7 +132,13 @@ export default function Timeline({ ms, linkBase = "" }: { ms: Month[]; linkBase?
       </TimelinePreview>
       <div className="relative mt-3 h-14">
         {bands.map((b) => (
-          <div key={b.year} className="absolute top-0 pl-1.5" style={{ left: `${(b.i / n) * 100}%` }}>
+          // At its year line, but never past the right edge. A phone has no room for an unfinished year's label
+          // next to the year before it; the "Now" line above the chart names the current month there.
+          <div
+            key={b.year}
+            className={`tl-year-label absolute top-0 pl-1.5${b.i > 0 && b.months < 12 ? " hidden sm:block" : ""}`}
+            style={{ left: `min(${(b.i / n) * 100}%, 100% - 2.75rem)` }}
+          >
             <span className="block text-sm text-dim tabular-nums">{b.year}</span>
             <span className="block font-serif text-xl md:text-2xl leading-tight tabular-nums">{b.total}</span>
           </div>
